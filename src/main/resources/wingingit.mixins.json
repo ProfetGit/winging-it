@@ -15,6 +15,7 @@
     "client.BusyHandsMixin",
     "client.BusyPlayerMixin",
     "client.FirstPersonHandsMixin",
+    "client.ItemInHandLayerMixin",
     "client.LocalPlayerMixin",
     "client.ParticleLightMixin",
     "client.PlayerClientMixin",
