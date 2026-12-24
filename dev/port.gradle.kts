@@ -20,7 +20,6 @@ val oldMixins = listOf("ItemInHandLayerMixin", "ItemInHandRendererMixin", "Playe
 
 val left = mutableListOf<String>()
 if (old) {
-    left += modernMixins.map { "**/mixin/client/$it.java" }
     left += "**/client/settings/Stage3d.java"
     if (atLeast(1, 20, 5)) left += "**/wingingit/old/net/**"
     // the unit tests run on the newest version only
