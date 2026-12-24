@@ -33,8 +33,14 @@ public final class FirstPerson {
         if (p == null || !GlidePose.of(p).shown()) return false;
         GlidePose.Shown s = GlidePose.of(p).at(partial);
         if (s.cloth() <= 0) return false;
-        float a = s.up(), sway = (float) Math.sin(s.wave() * 0.4f), share = (float) Config.get().view.wing;
-        if (share <= 0) return true;
+        draw(ps, collector, state, mc.getEntityRenderDispatcher().getRenderer(state), s, (float) Config.get().view.wing);
+        return true;
+    }
+
+    /** The wing and both arms as you see them, {@code share} of it in view: at 0 all of it stays above. */
+    public static void draw(PoseStack ps, SubmitNodeCollector collector, AvatarRenderState state, AvatarRenderer<?> r, GlidePose.Shown s, float share) {
+        if (share <= 0) return;
+        float a = s.up(), sway = (float) Math.sin(s.wave() * 0.4f);
         ps.pushPose();
         // comes in from above, leans into the turn
         ps.translate(0, 0.5f * (1 - a) + 0.45f * (1 - share) + 0.006f * sway + 0.02f * s.snap(), 0.02f * s.snap());
@@ -45,12 +51,10 @@ public final class FirstPerson {
         GliderMesh.draw(new Draw(ps, collector), s, state.lightCoords);
         ps.popPose();
         if (!state.isInvisible) {
-            AvatarRenderer<?> r = mc.getEntityRenderDispatcher().getRenderer(state);
             arm(ps, collector, state, r, 1);
             arm(ps, collector, state, r, -1);
         }
         ps.popPose();
-        return true;
     }
 
     private static void arm(PoseStack ps, SubmitNodeCollector collector, AvatarRenderState state, AvatarRenderer<?> r, int side) {

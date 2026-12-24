@@ -37,7 +37,7 @@ public final class GliderMesh {
     /** Daylight comes through the wool: its underside is lit from above too, a little dimmer than the top. */
     private static final float THROUGH = 0.86f;
     /** Shader packs cast the wing's shadow on its own underside: this much warm light (of 15) by day makes up for it. */
-    private static final int SUNLIT = 10;
+    private static final int SUNLIT = 13;
     /** Black wool is never pitch black, or the quilting is lost. */
     private static final int DARKEST = 0x3A;
 
