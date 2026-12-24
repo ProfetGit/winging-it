@@ -1,5 +1,6 @@
 package io.github.profetgit.wingingit.client;
 
+import io.github.profetgit.wingingit.WingingIt;
 import io.github.profetgit.wingingit.flight.Glide;
 import io.github.profetgit.wingingit.flight.GlidePhysics;
 import io.github.profetgit.wingingit.item.GliderItem;
@@ -26,10 +27,11 @@ public final class GlidePose {
      * feet behind the wing (below zero: swung out in front), {@code lean} the body right of the wing. {@code fill} is
      * the cloth's load (0 slack, 1 flying, above in lift), {@code snap} the shiver after it opens, {@code ripple} 0..1,
      * {@code wave} the phase of everything that flutters, {@code left}, {@code right} and {@code roof} how far that part
-     * folds out of the way, {@code flare} the feet reaching for the ground, {@code legs} how far they lag behind the body.
+     * folds out of the way, {@code flare} the feet reaching for the ground, {@code legs} how far they lag behind the body,
+     * {@code torn} holes in the cloth.
      */
     public record Shown(float open, float bank, float nose, float trail, float lean, float fill, float snap, float ripple, float wave,
-                        float left, float right, float roof, float flare, float fast, float legs, float course, int color) {
+                        float left, float right, float roof, float flare, float fast, float legs, float course, int color, boolean torn) {
         /** Eased unfolding, for the arms and the tilt. */
         public float up() {
             return open * open * (3 - 2 * open);
@@ -53,6 +55,7 @@ public final class GlidePose {
     private float turned;
     private boolean flying, hasCourse;
     private int color = GliderItem.CREAM;
+    private boolean torn;
 
     public static GlidePose of(Player p) {
         return ((Holder) p).wingingit$pose();
@@ -76,7 +79,10 @@ public final class GlidePose {
         }
         open = next;
         if (open <= 0) return;
-        if (Glide.held(p)) color = GliderItem.color(p.getMainHandItem().is(io.github.profetgit.wingingit.WingingIt.GLIDER) ? p.getMainHandItem() : p.getOffhandItem());
+        if (g.stack().is(WingingIt.GLIDER)) {
+            color = GliderItem.color(g.stack());
+            torn = GliderItem.torn(g.stack());
+        }
 
         GlidePhysics f = g.flight;
         Sky sky = ClientSky.of(p.level());
@@ -175,6 +181,6 @@ public final class GlidePose {
         return new Shown(Mth.lerp(partial, openO, open), bank.at(partial), nose.at(partial), trail.at(partial), lean.at(partial), fill.at(partial),
             snap.at(partial), ripple.at(partial), Mth.lerp(partial, waveO, wave), left.at(partial), right.at(partial), roof.at(partial),
             flare.at(partial), fast.at(partial), legs.at(partial) - trail.at(partial),
-            Mth.lerp(partial, courseO, course), color);
+            Mth.lerp(partial, courseO, course), color, torn);
     }
 }

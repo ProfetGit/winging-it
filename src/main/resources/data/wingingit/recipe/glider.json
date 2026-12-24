@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "#": "#minecraft:wool",
+    "-": "minecraft:string",
+    "|": "minecraft:stick"
+  },
+  "pattern": [
+    "###",
+    "-|-",
+    " | "
+  ],
+  "result": {
+    "id": "wingingit:glider"
+  }
+}

@@ -135,6 +135,27 @@
           }
         ]
       },
+      "rejoin": {
+        "jvm_props": {"wingingit.rules": "{\"lift\":{\"hayHeight\":120}}"},
+        "clients": [
+          {"user": "Pilot", "role": "leaver", "vars": {"mode": "mp-leaver"}, "seconds": 300},
+          {"user": "Pilot", "role": "back", "vars": {"mode": "mp-back"}, "seconds": 300, "after": "Pilot left the game"}
+        ],
+        "steps": [
+          {"wait": "Pilot joined the game", "timeout": 240, "send": [
+            "gamerule spawn_mobs false",
+            "gamemode survival Pilot",
+            "setblock 8 -61 8 hay_block",
+            "setblock 8 -60 8 campfire",
+            "item replace entity Pilot weapon.mainhand with wingingit:glider"
+          ]},
+          {"sleep": 2, "send": ["tp Pilot 8.5 -60 6.9 0 0"]},
+          {"wait": "Pilot left the game", "timeout": 300}
+        ],
+        "checks": [
+          {"name": "no_float_kick", "absent": "\\w+ was kicked for floating"}
+        ]
+      },
       "climb": {
         "jvm_props": {
           "wingingit.rules": "{\"lift\":{\"hayHeight\":120}}"

@@ -4,5 +4,17 @@
   "subtitles.wingingit.glider.unfold": "Glider opens",
   "subtitles.wingingit.glider.fold": "Glider folds",
   "subtitles.wingingit.glider.bounce": "Glider bumps",
-  "subtitles.wingingit.glider.flap": "Cloth flaps"
+  "subtitles.wingingit.glider.flap": "Cloth flaps",
+  "tooltip.wingingit.torn": "Torn. Mend it with wool",
+  "hint.wingingit.title": "Jump in mid-air to open",
+  "hint.wingingit.message": "Hold the glider, then press %s",
+  "card.wingingit.distance": "%s blocks",
+  "card.wingingit.high": "+%s high",
+  "stat.wingingit.glide_one_cm": "Distance by Glider",
+  "advancements.wingingit.winging_it.title": "Winging It",
+  "advancements.wingingit.winging_it.description": "Open a glider in mid-air",
+  "advancements.wingingit.free_lift.title": "Free Lift",
+  "advancements.wingingit.free_lift.description": "Climb 40 blocks in one flight",
+  "advancements.wingingit.no_rockets_needed.title": "No Rockets Needed",
+  "advancements.wingingit.no_rockets_needed.description": "Glide 1,000 blocks without landing"
 }

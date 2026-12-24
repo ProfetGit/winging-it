@@ -1,0 +1,28 @@
+{
+  "parent": "wingingit:free_lift",
+  "criteria": {
+    "flight": {
+      "conditions": {
+        "distance": 1000
+      },
+      "trigger": "wingingit:flight"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.wingingit.no_rockets_needed.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:firework_rocket"
+    },
+    "title": {
+      "translate": "advancements.wingingit.no_rockets_needed.title"
+    }
+  },
+  "requirements": [
+    [
+      "flight"
+    ]
+  ]
+}

@@ -22,7 +22,8 @@ import net.minecraft.util.Mth;
  * each with a loose hem behind it. The cloth is grey wool that takes the dye, the rest keeps its own colours.
  */
 public final class GliderMesh {
-    private static final Identifier CLOTH = WingingIt.id("textures/entity/glider_cloth.png"), FRAME = WingingIt.id("textures/entity/glider_frame.png"),
+    private static final Identifier CLOTH = WingingIt.id("textures/entity/glider_cloth.png"), TORN = WingingIt.id("textures/entity/glider_cloth_torn.png"),
+        FRAME = WingingIt.id("textures/entity/glider_frame.png"),
         FILE = WingingIt.id("meshes/glider.json");
     /** Degrees a panel is rolled in when folded, from the middle out. */
     private static final float[] ROLL = {-52, -128, -132};
@@ -78,7 +79,8 @@ public final class GliderMesh {
                     JsonObject quad = q.getAsJsonObject();
                     float[] v = new float[20];
                     JsonArray n = quad.getAsJsonArray("v");
-                    for (int i = 0; i < 20; i++) v[i] = n.get(i).getAsFloat();
+                    // the file goes clockwise, the game wants the outside counter-clockwise
+                    for (int i = 0; i < 20; i++) v[(3 - i / 5) * 5 + i % 5] = n.get(i).getAsFloat();
                     p.quads.add(quad(quad.get("t").getAsString().equals("cloth"), v));
                 }
                 byName.put(p.name, p);
@@ -121,18 +123,18 @@ public final class GliderMesh {
             else d.pose.rotateDegrees(Axis.ZP, turn * p.side);
             d.pose.translate(-p.px, -p.py, -p.pz);
         }
-        quads(d, p, true, s.color(), light);
-        quads(d, p, false, -1, light);
+        quads(d, p, true, s.torn() ? TORN : CLOTH, s.color(), light);
+        quads(d, p, false, FRAME, -1, light);
         for (Part q : p.under) part(d, q, s, light);
         d.pose.popPose();
     }
 
-    private static void quads(Draw d, Part p, boolean cloth, int color, int light) {
+    private static void quads(Draw d, Part p, boolean cloth, Identifier texture, int color, int light) {
         boolean any = false;
         for (Quad q : p.quads) any |= q.cloth == cloth;
         if (!any) return;
         int below = ARGB.scaleRGB(color, THROUGH);
-        d.cutout(cloth ? CLOTH : FRAME, out -> {
+        d.cutout(texture, out -> {
             for (Quad q : p.quads) {
                 if (q.cloth != cloth) continue;
                 int c = q.under ? below : color;

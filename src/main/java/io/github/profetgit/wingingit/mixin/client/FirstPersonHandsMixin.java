@@ -11,7 +11,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(FirstPersonHandsAndItemsRenderer.class)
+/** Runs before Punchy (priority 1000), which draws its own hands from the same spot. */
+@Mixin(value = FirstPersonHandsAndItemsRenderer.class, priority = 500)
 public abstract class FirstPersonHandsMixin {
     @Inject(method = "submitHandsWithItems", at = @At("HEAD"), cancellable = true)
     private void wingingit$bar(float partial, PoseStack ps, SubmitNodeCollector collector, PlayerRenderState player,

@@ -1,0 +1,27 @@
+{
+  "parent": "wingingit:winging_it",
+  "criteria": {
+    "flight": {
+      "conditions": {
+        "climb": 40
+      },
+      "trigger": "wingingit:flight"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.wingingit.free_lift.description"
+    },
+    "icon": {
+      "id": "minecraft:campfire"
+    },
+    "title": {
+      "translate": "advancements.wingingit.free_lift.title"
+    }
+  },
+  "requirements": [
+    [
+      "flight"
+    ]
+  ]
+}

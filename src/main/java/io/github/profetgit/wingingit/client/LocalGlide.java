@@ -28,6 +28,7 @@ public final class LocalGlide {
         if (g.open()) return true;
         if (!ClientSky.known() || g.wait > 0 || p.onGround() || Glide.barred(p)) return false;
         if (!Glide.room(p, ClientSky.of(p.level()), g, 2, p.getDeltaMovement())) return false;
+        if (Glide.ready(p) == null) return Hint.torn(p);
         Vec3 v = p.getDeltaMovement().scale(20);
         running = p.zza > 0 || p.input.hasForwardImpulse();
         g.set(true);

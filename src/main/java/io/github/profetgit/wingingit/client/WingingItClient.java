@@ -39,6 +39,8 @@ public final class WingingItClient implements ClientModInitializer {
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof AvatarRenderer<?> avatar) helper.register(new GliderLayer(avatar));
         });
+        Hint.init();
+        LandingCard.init();
         LevelRenderEvents.COLLECT_SUBMITS.register(ctx -> WindLines.submit(new Draw(ctx.poseStack(), ctx.submitNodeCollector())));
         LOG.info("Winging It client loaded");
     }
@@ -52,7 +54,9 @@ public final class WingingItClient implements ClientModInitializer {
         }
         // your own glider opens and folds here first; the server only ever takes it away
         if (p == mc.player && msg.open()) return;
-        Glide.of(p).set(msg.open());
+        Glide g = Glide.of(p);
+        g.set(msg.open());
+        if (!msg.open()) g.wait = Math.max(g.wait, msg.reopenIn());
     }
 
     private static void tick(Minecraft mc) {

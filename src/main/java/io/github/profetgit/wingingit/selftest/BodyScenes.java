@@ -129,6 +129,18 @@ final class BodyScenes {
             s.run(Pilot.ride(v[0], v[1], v[2])).each(i == 0 ? 45 : 4, Pilot::follow);
             shot(s, "look_" + i, 1);
         }
+        int[] dyes = {0xB02E26, 0x3C44AA, 0x1D1D21, 0x5E7C16, 0xFED83D};
+        for (int i = 0; i < dyes.length; i++) {
+            s.run(Pilot.spawn(0.5, 90, 0.5, 0, dyes[i])).run(mc -> Pilot.now.open(0, -2, 9)).run(Pilot.ride(i == 2 ? 0 : 25, i == 4 ? 30 : -14, 4.6f)).each(45, Pilot::follow);
+            shot(s, "dye_" + i, 1);
+        }
+        s.run(Pilot.spawn(0.5, 90, 0.5, 0, -1)).run(mc -> Pilot.now.getMainHandItem().setDamageValue(479)).run(mc -> Pilot.now.open(0, -2, 9)).run(Pilot.ride(0, -14, 5)).each(45, Pilot::follow);
+        shot(s, "torn", 1);
+        s.run(Pilot.spawn(0.5, 90, 0.5, 0, -1)).run(mc -> Pilot.now.open(0, -2, 9));
+        for (int far : new int[] {10, 30}) {
+            s.run(Pilot.ride(0, -20, far)).each(30, Pilot::follow);
+            shot(s, "far_" + far, 1);
+        }
         // opening after a run off an edge, from the side
         s.run(Pilot.spawn(0.5, 90, 0.5, 0, 0xB02E26)).run(mc -> Pilot.now.setDeltaMovement(0, 0.1, 0.28)).run(Pilot.ride(80, 4, 5.2f)).each(9, Pilot::follow)
             .run(mc -> SelfTest.startCapture("m_open", 150)).each(2, Pilot::follow).run(mc -> Pilot.now.open(0, -3.4, 5.6)).each(60, Pilot::follow);
