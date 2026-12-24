@@ -53,5 +53,9 @@
   {"regex": "\\.getPlayers\\(\\)\\.getFirst\\(\\)", "to": ".getPlayers().get(0)", "when": "<1.20.5"},
   {"regex": ", mc\\.screen\\);", "to": ");", "when": "<1.21", "files": "^TestCompat\\."},
   {"regex": "getBlockState\\(p\\.below\\(\\)\\)\\.isSolidRender\\(\\)", "to": "getBlockState(p.below()).isSolidRender(level, p.below())", "when": "<1.21.2", "files": "^PlayWorld\\."},
-  {"regex": "\\bunder\\.isSolidRender\\(\\)", "to": "under.isSolidRender(level, fire.below())", "when": "<1.21.2", "files": "^PlayWorld\\."}
+  {"regex": "\\bunder\\.isSolidRender\\(\\)", "to": "under.isSolidRender(level, fire.below())", "when": "<1.21.2", "files": "^PlayWorld\\."},
+  {"regex": "\\bmc\\.level\\.addEntity\\(p\\)", "to": "mc.level.addPlayer(p.getId(), p)", "when": "<1.20.2", "files": "^Pilot\\."},
+  {"regex": "\\bmc\\.isGameLoadFinished\\(\\)", "to": "(mc.getOverlay() == null)", "when": "<1.20.5", "files": "^SelfTest\\."},
+  {"regex": "InteractionHand\\.OFF_HAND, 0, 0, 0\\)", "to": "InteractionHand.OFF_HAND, 0)", "when": "<1.21", "files": "^SurvivalScenes\\."},
+  {"regex": "getAdvancements\\(\\)\\.get\\(", "to": "getAdvancements().getAdvancement(", "when": "<1.20.2", "files": "^SurvivalScenes\\."}
 ]

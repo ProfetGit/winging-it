@@ -17,7 +17,9 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+//? if >=1.20.5 {
 import net.minecraft.core.component.DataComponents;
+//?}
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
@@ -92,9 +94,14 @@ final class SurvivalScenes {
                 ItemStack dyed = craft(server, 2, 1, List.of(made, of(Items.DYE.red())));
                 record("a dye colours it and keeps its wear", dyed.is(WingingIt.GLIDER) && GliderItem.color(dyed) != GliderItem.CREAM
                     && dyed.getDamageValue() == 100, dyed + " " + Integer.toHexString(GliderItem.color(dyed)));
+                //? if >=1.21 {
                 var enchantments = player(server).registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
                 for (var key : List.of(Enchantments.UNBREAKING, Enchantments.MENDING))
                     record(key.identifier().getPath() + " applies", enchantments.getOrThrow(key).value().canEnchant(made), "refused");
+                //?} else {
+                /*for (var enchantment : List.of(Enchantments.UNBREAKING, Enchantments.MENDING))
+                    record(enchantment.getDescriptionId() + " applies", enchantment.canEnchant(made), "refused");
+                *///?}
 
                 ItemStack mended = anvil(server, glider(479), of(Items.WOOL.green()));
                 record("one wool mends a quarter", mended.getDamageValue() == 359 && !GliderItem.torn(mended), "damage " + mended.getDamageValue());
@@ -109,8 +116,13 @@ final class SurvivalScenes {
             .run(mc -> mc.player.getInventory().setSelectedSlot(0))
             .run(Scenarios.cmd("tp @p -100.5 {g} 0.5 0 30")).waitTicks(20)
             .run(mc -> mc.options.keyUse.setDown(true)).waitTicks(3).run(mc -> mc.options.keyUse.setDown(false)).waitTicks(10)
+            //? if >=1.20.5 {
             .check("a cauldron washes the dye out", mc -> held(mc).is(WingingIt.GLIDER) && !held(mc).has(DataComponents.DYED_COLOR)
                 ? null : "holding " + held(mc) + " colour " + held(mc).get(DataComponents.DYED_COLOR))
+            //?} else {
+            /*.check("a cauldron washes the dye out", mc -> held(mc).is(WingingIt.GLIDER) && held(mc).getTagElement("display") == null
+                ? null : "holding " + held(mc) + " " + held(mc).getTag())
+            *///?}
             .run(Scenarios.cmd("setblock -101 {g} 2 air"));
     }
 
@@ -216,8 +228,12 @@ final class SurvivalScenes {
             .run(Scenarios.tap(true)).waitTicks(2).run(Scenarios.tap(false)).waitTicks(5)
             .check("a torn one stays shut", mc -> !Scenarios.open(mc) && !Scenarios.server(mc) ? null : "opened")
             .check("the tooltip says why", mc -> {
+                //? if >=1.21 {
                 String lines = String.join(" | ", held(mc).getTooltipLines(Item.TooltipContext.of(mc.level), mc.player, TooltipFlag.NORMAL)
                     .stream().map(Component::getString).toList());
+                //?} else {
+                /*String lines = String.join(" | ", held(mc).getTooltipLines(mc.player, TooltipFlag.NORMAL).stream().map(Component::getString).toList());
+                *///?}
                 return lines.contains("Torn. Mend it with wool") ? null : lines;
             })
             .run(Scenarios.cmd("tp @p -100.5 {g} 0.5 0 0")).run(Scenarios.heal()).waitTicks(30)

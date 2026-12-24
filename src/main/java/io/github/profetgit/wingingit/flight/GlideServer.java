@@ -238,7 +238,11 @@ public final class GlideServer {
 
     /** The first glider a player ever has comes with a word on how to open it. */
     private static void hint(ServerPlayer p) {
+        //? if >=1.21 {
         if (p.hasAttached(HINTED) || !p.getInventory().contains(s -> s.is(WingingIt.GLIDER))) return;
+        //?} else {
+        /*if (p.hasAttached(HINTED) || p.getInventory().countItem(WingingIt.GLIDER) == 0) return;
+        *///?}
         p.setAttached(HINTED, true);
         ServerPlayNetworking.send(p, new GlideHint());
     }

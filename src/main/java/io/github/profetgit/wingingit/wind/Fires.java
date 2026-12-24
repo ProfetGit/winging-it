@@ -29,7 +29,12 @@ public final class Fires {
         List<Fire> out = new ArrayList<>();
         for (int cx = Mth.floor(x - range) >> 4; cx <= Mth.floor(x + range) >> 4; cx++)
             for (int cz = Mth.floor(z - range) >> 4; cz <= Mth.floor(z + range) >> 4; cz++) {
+                //? if >=1.20.5 {
                 if (!level.hasChunk(cx, cz) || !(level.getChunk(cx, cz) instanceof LevelChunk chunk)) continue;
+                //?} else {
+                /*if (!level.hasChunk(cx, cz)) continue;
+                LevelChunk chunk = level.getChunk(cx, cz);
+                *///?}
                 for (BlockEntity be : chunk.getBlockEntities().values()) {
                     if (!(be instanceof CampfireBlockEntity)) continue;
                     BlockState s = be.getBlockState();
