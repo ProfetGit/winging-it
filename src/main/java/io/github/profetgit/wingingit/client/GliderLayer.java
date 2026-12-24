@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
 
 /** The open wing over a player, its bar in the raised hands. */
 public final class GliderLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
@@ -50,6 +51,14 @@ public final class GliderLayer extends RenderLayer<AvatarRenderState, PlayerMode
         ps.rotateDegrees(Axis.ZP, (s.lean() - s.bank()) * a);
         ps.rotateDegrees(Axis.XP, pitch(s) * a);
         ps.translate(0, -BAR * scale, 0);
+    }
+
+    /** Turns the bundle in one hand to lie across both. The hand's own axes: x to the player's right, y ahead, z up the arm. */
+    public static void across(PoseStack ps, GlidePose.Shown s, HumanoidArm arm) {
+        float a = s.across(), side = arm == HumanoidArm.RIGHT ? 1 : -1;
+        if (a <= 0) return;
+        ps.translate(-0.375f * side * a, 0, 0);
+        ps.rotateDegrees(Axis.ZP, 90 * side * a);
     }
 
     /** Arms up on the bar, legs trailing, eyes on the way ahead. */
