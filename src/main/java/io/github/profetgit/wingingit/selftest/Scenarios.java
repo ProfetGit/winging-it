@@ -255,6 +255,7 @@ final class Scenarios {
 
     static Script multiplayer(String mode) {
         Script s = new Script();
+        if (mode.equals("mp-leaver") || mode.equals("mp-back")) return SurvivalScenes.rejoin(mode);
         if (mode.equals("mp-pilot")) {
             s.until("wind", 200, mc -> ClientSky.known())
                 .until("glider in hand", 1200, mc -> Glide.held(mc.player) && mc.player.onGround() && mc.player.getX() > 8)
