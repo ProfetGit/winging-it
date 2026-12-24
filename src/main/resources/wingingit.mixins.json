@@ -15,7 +15,8 @@
     "client.LocalPlayerMixin",
     "client.ParticleLightMixin",
     "client.PlayerClientMixin",
-    "client.PlayerModelMixin"
+    "client.PlayerModelMixin",
+    "client.WiderViewMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -80,6 +80,7 @@ public final class LocalGlide {
             if (kept < 0.5 && f.speed > THUD) {
                 close(p);
                 Glide.of(p).wait = 12;
+                GliderSounds.bounce(p);
                 p.setDeltaMovement(-want.x * 0.35, 0.12, -want.z * 0.35);
                 return true;
             }

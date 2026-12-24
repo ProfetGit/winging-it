@@ -1,69 +1,162 @@
 package io.github.profetgit.wingingit.client;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.mojang.math.Axis;
 import io.github.profetgit.wingingit.WingingIt;
 import java.io.Reader;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 
 /**
- * The stand-in wing (dev/art/glider.py makes it from the November model): quads in blocks, the grip bar at the origin,
- * nose to -z, up +y. The wings fold towards the keel while it opens.
+ * The wing (dev/art/export.py writes meshes/glider.json from the Blockbench model): parts in blocks, the grip bar at the
+ * origin, nose to -z, up +y. A fixed bar, the middle cloth, and on each side three cloth panels hinged one to the next,
+ * each with a loose hem behind it. The cloth is grey wool that takes the dye, the rest keeps its own colours.
  */
 public final class GliderMesh {
-    private static final Identifier TEXTURE = WingingIt.id("textures/entity/glider.png"), FILE = WingingIt.id("meshes/glider.json");
-    private static float[][] quads;
-    private static float[][] normals;
+    private static final Identifier CLOTH = WingingIt.id("textures/entity/glider_cloth.png"), FRAME = WingingIt.id("textures/entity/glider_frame.png"),
+        FILE = WingingIt.id("meshes/glider.json");
+    /** Degrees a panel is rolled in when folded, from the middle out. */
+    private static final float[] ROLL = {-52, -128, -132};
+    /** When each panel starts to unroll, as a share of the opening. */
+    private static final float[] START = {0, 0.2f, 0.42f};
+
+    /** Degrees each panel folds up beside a wall. */
+    private static final float[] TUCK = {62, 45, 50};
+
+    /** Four corners of x, y, z, u, v; the normal follows. */
+    private record Quad(boolean cloth, float[] v, float nx, float ny, float nz) {}
+
+    private static final class Part {
+        String name;
+        float px, py, pz;
+        /** -1 left, 1 right, 0 in the middle; 1..3 for the panels, 0 for the rest; a loose hem. */
+        int side, step;
+        boolean hem;
+        final List<Part> under = new ArrayList<>();
+        final List<Quad> quads = new ArrayList<>();
+    }
+
+    private static List<Part> roots;
 
     private GliderMesh() {}
 
-    private static float[][] quads() {
-        if (quads != null) return quads;
-        float[][] q;
-        try (Reader r = Minecraft.getInstance().getResourceManager().openAsReader(FILE)) {
-            q = new Gson().fromJson(r, float[][].class);
-        } catch (Exception e) {
-            WingingIt.LOG.error("Winging It: the glider model can't be read", e);
-            q = new float[0][];
-        }
-        normals = new float[q.length][];
-        for (int i = 0; i < q.length; i++) {
-            float[] a = q[i];
-            float ux = a[6] - a[1], uy = a[7] - a[2], uz = a[8] - a[3], vx = a[16] - a[1], vy = a[17] - a[2], vz = a[18] - a[3];
-            float nx = vy * uz - vz * uy, ny = vz * ux - vx * uz, nz = vx * uy - vy * ux;
-            float len = Math.max(1e-9f, (float) Math.sqrt(nx * nx + ny * ny + nz * nz));
-            normals[i] = new float[] {nx / len, ny / len, nz / len};
-        }
-        return quads = q;
+    /** Read again after a resource reload. */
+    public static void forget() {
+        roots = null;
     }
 
-    /** Draws it at the pose's origin, {@code open} 0..1. */
-    public static void draw(Draw d, float open, int light) {
-        float[][] all = quads();
-        float o = open * open * (3 - 2 * open);
-        for (int side = -1; side <= 1; side++) {
-            int s = side;
-            d.pose.pushPose();
-            if (side != 0 && o < 1) {
-                // folded back along the keel, swinging out from the nose
-                d.pose.translate(side * 0.06f, 0.7f, -0.7f);
-                d.pose.rotateDegrees(Axis.YP, -side * 78 * (1 - o));
-                d.pose.rotateDegrees(Axis.ZP, -side * 30 * (1 - o));
-                d.pose.scale(0.45f + 0.55f * o, 1, 1);
-                d.pose.translate(-side * 0.06f, -0.7f, 0.7f);
-            }
-            d.cutout(TEXTURE, out -> {
-                for (int i = 0; i < all.length; i++) {
-                    float[] q = all[i], n = normals[i];
-                    if ((int) q[0] != s) continue;
-                    for (int v = 0; v < 4; v++) {
-                        int k = 1 + v * 5;
-                        out.corner(q[k], q[k + 1], q[k + 2], q[k + 3], q[k + 4], -1, light, n[0], n[1], n[2]);
-                    }
+    private static List<Part> roots() {
+        if (roots != null) return roots;
+        List<Part> out = new ArrayList<>();
+        try (Reader r = Minecraft.getInstance().getResourceManager().openAsReader(FILE)) {
+            Map<String, Part> byName = new HashMap<>();
+            for (JsonElement e : new Gson().fromJson(r, JsonObject.class).getAsJsonArray("parts")) {
+                JsonObject o = e.getAsJsonObject();
+                Part p = new Part();
+                p.name = o.get("name").getAsString();
+                JsonArray at = o.getAsJsonArray("pivot");
+                p.px = at.get(0).getAsFloat();
+                p.py = at.get(1).getAsFloat();
+                p.pz = at.get(2).getAsFloat();
+                p.hem = p.name.endsWith("_flap");
+                String bone = p.hem ? p.name.substring(0, p.name.length() - 5) : p.name;
+                p.side = bone.startsWith("left") ? -1 : bone.startsWith("right") ? 1 : 0;
+                p.step = p.side == 0 ? 0 : bone.charAt(bone.length() - 1) - '0';
+                for (JsonElement q : o.getAsJsonArray("quads")) {
+                    JsonObject quad = q.getAsJsonObject();
+                    float[] v = new float[20];
+                    JsonArray n = quad.getAsJsonArray("v");
+                    for (int i = 0; i < 20; i++) v[i] = n.get(i).getAsFloat();
+                    p.quads.add(quad(quad.get("t").getAsString().equals("cloth"), v));
                 }
-            });
-            d.pose.popPose();
+                byName.put(p.name, p);
+                Part parent = o.has("parent") && !o.get("parent").isJsonNull() ? byName.get(o.get("parent").getAsString()) : null;
+                (parent == null ? out : parent.under).add(p);
+            }
+        } catch (Exception e) {
+            WingingIt.LOG.error("Winging It: the glider model can't be read", e);
         }
+        return roots = out;
+    }
+
+    private static Quad quad(boolean cloth, float[] v) {
+        float ux = v[5] - v[0], uy = v[6] - v[1], uz = v[7] - v[2], wx = v[15] - v[0], wy = v[16] - v[1], wz = v[17] - v[2];
+        float nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
+        float len = Math.max(1e-9f, Mth.sqrt(nx * nx + ny * ny + nz * nz));
+        return new Quad(cloth, v, nx / len, ny / len, nz / len);
+    }
+
+    /** Draws it at the pose's origin, the bar in the hands. */
+    public static void draw(Draw d, GlidePose.Shown s, int light) {
+        float a = s.up();
+        d.pose.pushPose();
+        // rolled up it is a bundle held at the bar
+        float size = 0.55f + 0.45f * a;
+        d.pose.translate(0, -0.28f * (1 - a), 0);
+        d.pose.scale(size, size * (1 - 0.62f * s.roof()), size);
+        for (Part p : roots()) part(d, p, s, light);
+        d.pose.popPose();
+    }
+
+    private static void part(Draw d, Part p, GlidePose.Shown s, int light) {
+        d.pose.pushPose();
+        float turn = p.hem ? hem(p, s) : p.side == 0 ? 0 : panel(p, s);
+        if (turn != 0) {
+            d.pose.translate(p.px, p.py, p.pz);
+            // up is up on both sides; the hem swings about its own front edge
+            if (p.hem) d.pose.rotateDegrees(Axis.XP, turn);
+            else d.pose.rotateDegrees(Axis.ZP, turn * p.side);
+            d.pose.translate(-p.px, -p.py, -p.pz);
+        }
+        quads(d, p, true, s.color(), light);
+        quads(d, p, false, -1, light);
+        for (Part q : p.under) part(d, q, s, light);
+        d.pose.popPose();
+    }
+
+    private static void quads(Draw d, Part p, boolean cloth, int color, int light) {
+        boolean any = false;
+        for (Quad q : p.quads) any |= q.cloth == cloth;
+        if (!any) return;
+        d.cutout(cloth ? CLOTH : FRAME, out -> {
+            for (Quad q : p.quads) {
+                if (q.cloth != cloth) continue;
+                for (int k = 0; k < 20; k += 5) out.corner(q.v[k], q.v[k + 1], q.v[k + 2], q.v[k + 3], q.v[k + 4], color, light, q.nx, q.ny, q.nz);
+            }
+        });
+    }
+
+    /** How far a panel is turned up from flat, degrees. */
+    private static float panel(Part p, GlidePose.Shown s) {
+        int i = p.step - 1;
+        float k = Mth.clamp((s.open() - START[i]) / (1 - START[2]), 0, 1);
+        k = 1 - (1 - k) * (1 - k);
+        float far = (i + 1) / 3f;
+        // loaded cloth bows upward, tips most; slack cloth hangs; a dive pulls it flat
+        float up = (s.fill() - 0.75f) * (4 + 7 * far) - s.fast() * 3 * far;
+        up += s.snap() * (5 + 11 * far);
+        // a ripple runs outwards
+        up += Mth.sin(s.wave() - i * 1.15f + p.side * 0.5f) * (0.7f + 6 * s.ripple()) * far;
+        // the side on the outside of a turn carries more
+        up += s.bank() * -p.side * 0.07f * far;
+        up += (p.side < 0 ? s.left() : s.right()) * TUCK[i];
+        return ROLL[i] * (1 - k) + up * k;
+    }
+
+    /** The loose hem behind a panel: hangs when slow, streams when fast, always moving a little. */
+    private static float hem(Part p, GlidePose.Shown s) {
+        float phase = p.step * 0.9f + p.side * 1.7f;
+        float calm = Mth.sin(s.wave() * 1.35f - phase) * (3 + 4 * s.fast() + 13 * s.ripple());
+        float quick = Mth.sin(s.wave() * 3.1f - phase * 1.6f) * (1.2f + 4 * s.fast());
+        float hang = 9 - 9 * s.fast() - 5 * (s.fill() - 0.75f) + 8 * s.ripple() - 20 * s.snap();
+        return (hang + calm + quick) * s.open();
     }
 }

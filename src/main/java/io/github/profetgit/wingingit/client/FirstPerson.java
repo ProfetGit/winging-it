@@ -2,6 +2,7 @@ package io.github.profetgit.wingingit.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import io.github.profetgit.wingingit.Config;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -13,7 +14,7 @@ import org.joml.Vector3f;
 /** Your own view: both hands on the bar and the front edge of the wing along the top. The camera itself never rolls. */
 public final class FirstPerson {
     /** Where the bar sits before the eye, and how far the wing tips forward so its front edge comes into view. */
-    static final float UP = 0.63f, AHEAD = 1.1f, TIP = 24;
+    static final float UP = 0.67f, AHEAD = 1.1f, TIP = 24;
 
     private FirstPerson() {}
 
@@ -22,17 +23,18 @@ public final class FirstPerson {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
         if (p == null || !GlidePose.of(p).shown()) return false;
-        GlidePose.Shown s = GlidePose.of(p).at(partial, p.tickCount + partial);
+        GlidePose.Shown s = GlidePose.of(p).at(partial);
         if (s.open() <= 0) return false;
-        float a = s.open() * s.open() * (3 - 2 * s.open()), sway = (float) Math.sin(s.sway() * 1.9f);
+        float a = s.up(), sway = (float) Math.sin(s.wave() * 0.4f), share = (float) Config.get().view.wing;
+        if (share <= 0) return true;
         ps.pushPose();
         // comes in from above, leans into the turn
-        ps.translate(0, 0.5f * (1 - a) + 0.006f * sway, 0);
+        ps.translate(0, 0.5f * (1 - a) + 0.45f * (1 - share) + 0.006f * sway + 0.02f * s.snap(), 0.02f * s.snap());
         ps.rotateDegrees(Axis.ZP, -s.bank() * 0.45f);
         ps.pushPose();
         ps.translate(0, UP, -AHEAD);
         ps.rotateDegrees(Axis.XP, -TIP + s.nose() * 0.12f);
-        GliderMesh.draw(new Draw(ps, collector), s.open(), state.lightCoords);
+        GliderMesh.draw(new Draw(ps, collector), s, state.lightCoords);
         ps.popPose();
         if (!state.isInvisible) {
             AvatarRenderer<?> r = mc.getEntityRenderDispatcher().getRenderer(state);
@@ -44,7 +46,7 @@ public final class FirstPerson {
     }
 
     private static void arm(PoseStack ps, SubmitNodeCollector collector, AvatarRenderState state, AvatarRenderer<?> r, int side) {
-        Vector3f hand = new Vector3f(side * 0.375f, UP + 0.02f, -AHEAD + 0.01f), shoulder = new Vector3f(side * 0.78f, 0.22f, 0);
+        Vector3f hand = new Vector3f(side * 0.375f, UP + 0.02f, -AHEAD + 0.01f), shoulder = new Vector3f(side * 0.50f, 0.50f, 0);
         Vector3f along = new Vector3f(hand).sub(shoulder).normalize();
         ps.pushPose();
         ps.translate(hand.x, hand.y, hand.z);

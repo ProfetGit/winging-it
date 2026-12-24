@@ -6,7 +6,7 @@ import net.minecraft.world.item.ItemStack;
 /** The glider: a rolled bundle in the hand, an open wing overhead in the air. */
 public final class GliderItem extends Item {
     /** Undyed wool. */
-    public static final int CREAM = 0xFFE9DCC3;
+    public static final int CREAM = 0xFFF2E2C0;
 
     public GliderItem(Properties properties) {
         super(properties);

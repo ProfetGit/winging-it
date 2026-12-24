@@ -1,4 +1,8 @@
 {
   "wingingit.name": "Winging It",
-  "item.wingingit.glider": "Glider"
+  "item.wingingit.glider": "Glider",
+  "subtitles.wingingit.glider.unfold": "Glider opens",
+  "subtitles.wingingit.glider.fold": "Glider folds",
+  "subtitles.wingingit.glider.bounce": "Glider bumps",
+  "subtitles.wingingit.glider.flap": "Cloth flaps"
 }

@@ -7,11 +7,12 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.util.Mth;
 
 /** The open wing over a player, its bar in the raised hands. */
 public final class GliderLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
-    /** Degrees the body trails behind the wing. */
-    static final float TRAIL = 16;
+    /** How much of the flight path the wing tips with. */
+    private static final float NOSE = 0.8f;
     /** Height of the bar over the feet, blocks, in the player's own scale. */
     static final float BAR = 1.86f;
 
@@ -27,30 +28,44 @@ public final class GliderLayer extends RenderLayer<AvatarRenderState, PlayerMode
         // model space hangs upside down with the feet at 1.5: raised hands close at -0.5
         ps.translate(0, -0.5f, 0);
         ps.scale(-1, -1, 1);
-        ps.rotateDegrees(Axis.XP, TRAIL * s.open());
+        // the body swings under the bar; the wing keeps its own way
+        float a = s.up();
+        ps.rotateDegrees(Axis.XP, -pitch(s) * a);
+        ps.rotateDegrees(Axis.ZP, -s.lean() * a);
+        ps.rotateDegrees(Axis.XP, s.nose() * NOSE * a);
         ps.translate(0, -0.03f, 0);
-        GliderMesh.draw(new Draw(ps, collector), s.open(), light);
+        GliderMesh.draw(new Draw(ps, collector), s, light);
         ps.popPose();
     }
 
-    /** Tilts the whole player with the wing, about the bar. */
+    /** The body's own tilt, degrees: below zero the feet are behind. */
+    private static float pitch(GlidePose.Shown s) {
+        return s.nose() * NOSE - s.trail();
+    }
+
+    /** Swings the whole player about the bar in their hands. */
     public static void tilt(PoseStack ps, GlidePose.Shown s, float scale) {
-        float a = s.open() * s.open() * (3 - 2 * s.open());
+        float a = s.up();
         ps.translate(0, BAR * scale, 0);
-        ps.rotateDegrees(Axis.ZP, -s.bank() * a);
-        ps.rotateDegrees(Axis.XP, (s.nose() * 0.8f - TRAIL) * a);
+        ps.rotateDegrees(Axis.ZP, (s.lean() - s.bank()) * a);
+        ps.rotateDegrees(Axis.XP, pitch(s) * a);
         ps.translate(0, -BAR * scale, 0);
     }
 
-    /** Arms up on the bar, legs trailing. */
+    /** Arms up on the bar, legs trailing, eyes on the way ahead. */
     public static void pose(PlayerModel m, GlidePose.Shown s) {
-        float a = s.open() * s.open() * (3 - 2 * s.open());
-        float sway = (float) Math.sin(s.sway() * 2.1f), other = (float) Math.sin(s.sway() * 1.6f + 1.3f);
-        set(m.rightArm, a, -3.10f, 0, 0.06f);
-        set(m.leftArm, a, -3.10f, 0, -0.06f);
-        set(m.rightLeg, a, 0.22f + 0.06f * sway, 0, 0.04f + 0.02f * other);
-        set(m.leftLeg, a, 0.30f + 0.06f * other, 0, -0.04f + 0.02f * sway);
+        float a = s.up(), slow = 1 - s.fast(), rad = (float) (Math.PI / 180);
+        float one = Mth.sin(s.wave() * 0.37f), two = Mth.sin(s.wave() * 0.29f + 1.3f);
+        float hands = s.reach();
+        set(m.rightArm, hands, -3.10f, 0, 0.06f);
+        set(m.leftArm, hands, -3.10f, 0, -0.06f);
+        float lag = Mth.clamp(s.legs(), -40, 40) * 0.8f * rad, reach = s.flare();
+        set(m.rightLeg, a, 0.10f + lag + 0.10f * one * slow - 0.95f * reach, 0, 0.05f + (0.03f * two + s.lean() * 0.012f) * slow);
+        set(m.leftLeg, a, 0.17f + lag + 0.10f * two * slow - 0.62f * reach, 0, -0.05f + (0.03f * one + s.lean() * 0.012f) * slow);
         m.body.xRot *= 1 - a;
+        // the neck makes up for most of the body's tilt
+        m.head.xRot = Mth.clamp(m.head.xRot + pitch(s) * 0.9f * a * rad, -1.45f, 1.2f);
+        m.head.zRot += (s.bank() - s.lean()) * 0.45f * a * rad;
     }
 
     private static void set(net.minecraft.client.model.geom.ModelPart part, float a, float x, float y, float z) {
