@@ -37,7 +37,7 @@ public final class GliderMesh {
     /** Daylight comes through the wool: its underside is lit from above too, a little dimmer than the top. */
     private static final float THROUGH = 0.86f;
     /** Shader packs cast the wing's shadow on its own underside: this much warm light (of 15) by day makes up for it. */
-    private static final int SUNLIT = 13;
+    private static final int SUNLIT = 15;
     /** Black wool is never pitch black, or the quilting is lost. */
     private static final int DARKEST = 0x3A;
 
@@ -86,7 +86,9 @@ public final class GliderMesh {
                     JsonArray n = quad.getAsJsonArray("v");
                     // the file goes clockwise, the game wants the outside counter-clockwise
                     for (int i = 0; i < 20; i++) v[(3 - i / 5) * 5 + i % 5] = n.get(i).getAsFloat();
-                    p.quads.add(quad(quad.get("t").getAsString().equals("cloth"), v));
+                    String kind = quad.get("t").getAsString();
+                    // a seam is the sliver of a side that shows between two boxes: it takes the light of the cloth round it
+                    p.quads.add(kind.equals("seam") ? new Quad(true, true, v, 0, 1, 0) : quad(kind.equals("cloth"), v));
                 }
                 byName.put(p.name, p);
                 Part parent = o.has("parent") && !o.get("parent").isJsonNull() ? byName.get(o.get("parent").getAsString()) : null;
@@ -115,7 +117,9 @@ public final class GliderMesh {
         d.pose.translate(0, -0.10f * (1 - a), 0);
         d.pose.scale(size, size * (1 - 0.62f * s.roof()), size);
         int color = lift(s.color()), through = through(light);
-        for (Part p : roots()) part(d, p, s, color, light, through);
+        // shader packs darken what faces away from the sun once more
+        int below = through == light ? ARGB.scaleRGB(color, THROUGH) : ARGB.linearLerp(0.14f, color, -1);
+        for (Part p : roots()) part(d, p, s, color, below, light, through);
         d.pose.popPose();
     }
 
@@ -134,7 +138,7 @@ public final class GliderMesh {
         return light & ~0xFF | Math.max(light & 0xFF, glow << 4);
     }
 
-    private static void part(Draw d, Part p, GlidePose.Shown s, int color, int light, int through) {
+    private static void part(Draw d, Part p, GlidePose.Shown s, int color, int below, int light, int through) {
         d.pose.pushPose();
         float turn = p.hem ? hem(p, s) : p.side == 0 ? 0 : panel(p, s);
         if (turn != 0) {
@@ -144,17 +148,16 @@ public final class GliderMesh {
             else d.pose.rotateDegrees(Axis.ZP, turn * p.side);
             d.pose.translate(-p.px, -p.py, -p.pz);
         }
-        quads(d, p, true, s.torn() ? TORN : CLOTH, color, light, through);
-        quads(d, p, false, FRAME, -1, light, light);
-        for (Part q : p.under) part(d, q, s, color, light, through);
+        quads(d, p, true, s.torn() ? TORN : CLOTH, color, below, light, through);
+        quads(d, p, false, FRAME, -1, -1, light, light);
+        for (Part q : p.under) part(d, q, s, color, below, light, through);
         d.pose.popPose();
     }
 
-    private static void quads(Draw d, Part p, boolean cloth, Identifier texture, int color, int light, int through) {
+    private static void quads(Draw d, Part p, boolean cloth, Identifier texture, int color, int below, int light, int through) {
         boolean any = false;
         for (Quad q : p.quads) any |= q.cloth == cloth;
         if (!any) return;
-        int below = ARGB.scaleRGB(color, THROUGH);
         d.cutout(texture, out -> {
             for (Quad q : p.quads) {
                 if (q.cloth != cloth) continue;
@@ -174,7 +177,7 @@ public final class GliderMesh {
         float up = (s.fill() - 0.75f) * (4 + 7 * far) - s.fast() * 3 * far;
         up += s.snap() * (5 + 11 * far);
         // a ripple runs outwards
-        up += Mth.sin(s.wave() - i * 1.15f + p.side * 0.5f) * (0.7f + 6 * s.ripple()) * far;
+        up += Mth.sin(s.wave() - i * 1.15f + p.side * 0.5f) * (0.7f + 8.5f * s.ripple()) * far;
         // the side on the outside of a turn carries more
         up += s.bank() * -p.side * 0.07f * far;
         up += (p.side < 0 ? s.left() : s.right()) * TUCK[i];
@@ -184,7 +187,7 @@ public final class GliderMesh {
     /** The loose hem behind a panel: hangs when slow, streams when fast, always moving a little. */
     private static float hem(Part p, GlidePose.Shown s) {
         float phase = p.step * 0.9f + p.side * 1.7f;
-        float calm = Mth.sin(s.wave() * 1.35f - phase) * (3 + 4 * s.fast() + 13 * s.ripple());
+        float calm = Mth.sin(s.wave() * 1.35f - phase) * (3 + 4 * s.fast() + 18 * s.ripple());
         float quick = Mth.sin(s.wave() * 3.1f - phase * 1.6f) * (1.2f + 4 * s.fast());
         float hang = 9 - 9 * s.fast() - 5 * (s.fill() - 0.75f) + 8 * s.ripple() - 20 * s.snap();
         return (hang + calm + quick) * s.cloth();

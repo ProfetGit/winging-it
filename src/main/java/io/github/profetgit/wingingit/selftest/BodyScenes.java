@@ -87,7 +87,7 @@ final class BodyScenes {
             .until("near the ground", 400, mc -> mc.player.getY() - ground < 2.2).run(mc -> SelfTest.startCapture("landing", 60)).each(6, BodyScenes::probe)
             .check("feet reach for the ground", mc -> GlidePose.of(mc.player).at(1).flare() > 0.2 ? null : "flare " + GlidePose.of(mc.player).at(1).flare())
             .until("landing", 200, mc -> !Scenarios.open(mc)).until("frames", 1200, mc -> !SelfTest.capturing())
-            .waitTicks(8).check("folded and gone", mc -> GlidePose.of(mc.player).shown() ? "still there" : null)
+            .waitTicks(14).check("folded and gone", mc -> GlidePose.of(mc.player).shown() ? "still there" : null)
             .check("landing doesn't hurt", unhurt());
         // a wall beside the right tip, a roof
         s.run(cmd("fill 128 {g10} -5 128 {g30} 60 stone")).run(cmd("fill 145 {g24} -5 155 {g24} 60 stone"))

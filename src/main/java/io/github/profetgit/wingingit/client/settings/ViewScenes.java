@@ -149,9 +149,9 @@ final class ViewScenes {
         @Override
         void draw(Gfx g, Ctx c, float ms) {
             boolean jumping = ms >= 1400 && ms < 2000, second = ms >= 1900 && ms < 2050;
-            shadow(g, 38, 93, 66);
+            shadow(g, 33, 102, 58);
             stage(g, (ps, out) -> {
-                camera(ps, 0, 77, 15, 8);
+                camera(ps, 0, 88, 13, 8);
                 for (int x = 1; x < 4; x++) box(ps, out, block("grass_block_side"), GRASS, GRASS_TINT, FULL, x, -1, -0.5f, 1, 1, 1);
                 float x, y, open = 0, nose = 0, walk = Float.NaN;
                 if (ms < 600) {

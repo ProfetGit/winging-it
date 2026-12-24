@@ -211,6 +211,7 @@ final class Scenarios {
             .check("opens off the ledge", mc -> open(mc) ? null : "still folded");
         s.each(160, Scenarios::soar);
         still(s, "ridge_flying");
+        s.run(mc -> SelfTest.startCapture("ridge_inside", 120)).each(50, Scenarios::soar);
         s.run(camera(CameraType.THIRD_PERSON_BACK)).each(20, Scenarios::soar);
         still(s, "ridge_flying_3p");
         s.run(camera(CameraType.FIRST_PERSON)).run(cmd("tick rate 60")).each(1600, Scenarios::soar).run(cmd("tick rate 20"))

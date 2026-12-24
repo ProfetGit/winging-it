@@ -101,6 +101,8 @@ final class AirScenes {
             .run(Scenarios.look(-60, 5)).waitTicks(30)
             .run(mc -> WingingItClient.LOG.info("[selftest] storm gust {} step {} wind {} lines {}", gust, gustStep, blown, WindLines.count()));
         Scenarios.still(s, "storm");
+        s.until("a gust", 600, mc -> ClientSky.of(mc.level).gust() > 0.3);
+        Scenarios.clip(s, "storm_clip");
         launch(s, 200.5, 60, 100.5);
         fly(s, "storm", 200, mc -> Scenarios.aim(mc.player, -90, 0));
         s.check("a gust never lifts", mc -> top - Scenarios.ground <= 61 ? null : "rose to " + (top - Scenarios.ground));
@@ -238,6 +240,7 @@ final class AirScenes {
                 pilot.accept(mc);
                 Player p = mc.player;
                 aloft++;
+                if (aloft == 260 && ticks >= 700) SelfTest.startCapture(name.replace(' ', '_') + "_inside", 120);
                 top = Math.max(top, p.getY());
                 GlidePhysics f = Glide.of(p).flight;
                 if (f.caught() && aloft > 15) jolt = Math.max(jolt, Math.abs(f.lift - lastLift));

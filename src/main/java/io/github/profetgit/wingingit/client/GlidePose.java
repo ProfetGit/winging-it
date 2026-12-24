@@ -37,6 +37,11 @@ public final class GlidePose {
             return smooth(open / 0.42f);
         }
 
+        /** On the way up the bundle turns across both hands. */
+        public float across() {
+            return smooth((open - 0.08f) / 0.28f);
+        }
+
         /** Then it unrolls: 0 while it is still a bundle in the hand. */
         public float cloth() {
             return Mth.clamp((open - 0.36f) / 0.64f, 0, 1);
