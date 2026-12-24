@@ -387,7 +387,7 @@ public final class WindLines {
         if (to - from < pixel) return;
         double fade = Math.min(1, Math.min(time / FADE_IN, (l.end() + length - head) / l.speed / FADE_OUT));
         if (fade <= 0) return;
-        int n = Math.max(1, (int) Math.ceil((to - from) / (l.brief ? STEP / 3 : STEP)));
+        int n = Math.max(1, (int) Math.ceil((to - from) / (l.brief ? Math.max(STEP / 3, pixel * 1.5) : STEP)));
         float shade = Mth.lerp(partial, l.shadeO, l.shade);
         // the drawing changes with the stroke's own travel, one step at a time like any vanilla sprite
         float v0 = Math.floorMod(l.frame + (int) (time / 5), FRAMES) * TALL / (float) (FRAMES * TALL), v1 = v0 + 1f / FRAMES;
@@ -416,15 +416,19 @@ public final class WindLines {
             a[i] = (float) (facing * cfg.alpha * (l.brief ? 1 : 0.6 + 0.4 * l.strong()) * Mth.lerp(partial, l.weightO, l.weight) * fade * near * deep * Math.max(0, ends));
         }
         for (int i = 0; i < n; i++) {
-            // always the same side out: the back of this type is shaded dark
-            Vec3 out3 = top[i + 1].subtract(top[i]).cross(bottom[i].subtract(top[i]));
-            boolean away = out3.dot(top[i]) > 0;
-            int first = away ? i + 1 : i, second = away ? i : i + 1;
-            corner(out, top[second], u[second], v0, a[second], shade);
-            corner(out, top[first], u[first], v0, a[first], shade);
-            corner(out, bottom[first], u[first], v1, a[first], shade);
-            corner(out, bottom[second], u[second], v1, a[second], shade);
+            corners(out, top[i], u[i], v0, a[i], top[i + 1], u[i + 1], v0, a[i + 1], bottom[i + 1], u[i + 1], v1, a[i + 1], shade);
+            corners(out, top[i], u[i], v0, a[i], bottom[i + 1], u[i + 1], v1, a[i + 1], bottom[i], u[i], v1, a[i], shade);
         }
+    }
+
+    /** One triangle, always the same side out: the back of this type is shaded dark, and a twisted strip shows both. */
+    private static void corners(Draw.Quads out, Vec3 a, float ua, float va, float aa, Vec3 b, float ub, float vb, float ab, Vec3 c, float uc, float vc, float ac, float shade) {
+        boolean away = b.subtract(a).cross(c.subtract(a)).dot(a) > 0;
+        corner(out, a, ua, va, aa, shade);
+        if (away) corner(out, b, ub, vb, ab, shade);
+        corner(out, c, uc, vc, ac, shade);
+        if (!away) corner(out, b, ub, vb, ab, shade);
+        corner(out, away ? c : b, away ? uc : ub, away ? vc : vb, away ? ac : ab, shade);
     }
 
     /** 0 where the stroke points straight at the eye, 1 where it is seen from the side. */

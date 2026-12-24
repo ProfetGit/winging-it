@@ -28,7 +28,7 @@ abstract class Scene extends Preview {
     static final int W = 198, H = 150, FULL = 0xF000F0;
     private static final Identifier GLOW = WingingIt.id("textures/gui/preview/glow.png"), SHADOW = WingingIt.id("textures/gui/preview/shadow_item.png");
     private static final Identifier LONG_ART = WingingIt.id("textures/misc/wind_line.png"), SHORT_ART = WingingIt.id("textures/misc/wind_line_short.png");
-    private static final Identifier ICON = WingingIt.id("textures/item/glider.png"), ICON_CLOTH = WingingIt.id("textures/item/glider_overlay.png");
+    private static final Identifier ICON = WingingIt.id("textures/item/glider.png"), ICON_STRAPS = WingingIt.id("textures/item/glider_overlay.png");
     static final Identifier STONE = block("stone"), GRASS = block("grass_block_top"), DIRT = block("dirt");
     static final int GRASS_TINT = 0xFF91BD59;
 
@@ -80,8 +80,8 @@ abstract class Scene extends Preview {
 
     /** The glider's own picture; outside a world the game has no item to draw. */
     static void glider(Gfx g, int x, int y) {
-        g.blit(ICON, x, y, 0, 0, 16, 16, 16, 16);
-        g.blit(ICON_CLOTH, x, y, 0, 0, 16, 16, 16, 16, 0xFF000000 | GliderItem.CREAM);
+        g.blit(ICON, x, y, 0, 0, 16, 16, 16, 16, 0xFF000000 | GliderItem.CREAM);
+        g.blit(ICON_STRAPS, x, y, 0, 0, 16, 16, 16, 16);
     }
 
     /** A soft contact shadow centred under something. */
