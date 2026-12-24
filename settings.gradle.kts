@@ -16,6 +16,10 @@ stonecutter {
         fun target(mc: String, vararg loaders: String) =
             loaders.forEach { version("$mc-$it", mc).buildscript = "build.$it.gradle.kts" }
 
+        fun legacy(mc: String) = version("$mc-fabric", mc).apply { buildscript = "build.fabric-legacy.gradle.kts" }
+
+        legacy("1.21.1")
+        legacy("1.20.1")
         target("26.3", "fabric")
         vcsVersion = "26.3-fabric"
     }

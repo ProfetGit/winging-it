@@ -17,8 +17,10 @@ import java.util.List;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
+//? if >=26.1 {
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
+//?}
 
 /** The settings screen: every control clicked, the file read back, and stills of every preview. */
 final class UiScenes {
@@ -287,11 +289,16 @@ final class UiScenes {
     }
 
     private static void click(Minecraft mc, int[] at) {
-        var event = new MouseButtonEvent(at[0], at[1], new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0));
         var screen = hub(mc);
         screen.debugHover(at[0], at[1]);
+        //? if >=26.1 {
+        var event = new MouseButtonEvent(at[0], at[1], new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0));
         screen.mouseClicked(event, false);
         screen.mouseReleased(event);
+        //?} else {
+        /*screen.mouseClicked(at[0], at[1], InputConstants.MOUSE_BUTTON_LEFT);
+        screen.mouseReleased(at[0], at[1], InputConstants.MOUSE_BUTTON_LEFT);
+        *///?}
     }
 
     private static JsonObject file() {

@@ -63,6 +63,8 @@ tasks.processResources {
         "author" to project.property("mod.author"),
         "homepage" to project.property("mod.homepage"),
         "fabric_loader" to project.property("deps.fabric_loader"),
+        "mc_range" to ((findProperty("deps.mc_range") as String?) ?: "~$mc"),
+        "java" to "25",
     )
     inputs.properties(props)
     filesMatching("fabric.mod.json") { expand(props) }
@@ -71,6 +73,10 @@ tasks.processResources {
 tasks.named<Jar>("jar") {
     from(rootProject.file("LICENSE"))
 }
+
+// What older versions leave out (dev/port.gradle.kts)
+extra["mcVersion"] = mc
+apply(from = rootProject.file("dev/port.gradle.kts"))
 
 // The shared Profet settings screen, nested in the jar (tools/ProfetSettings/STATUS.md)
 apply(from = rootProject.file("../../tools/ProfetSettings/mod/consumer.gradle.kts"))

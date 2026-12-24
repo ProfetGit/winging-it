@@ -2,7 +2,13 @@ package io.github.profetgit.wingingit.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+//? if >=26.1 {
 import net.minecraft.client.model.player.PlayerModel;
+//?} else {
+/*import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
+*///?}
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
@@ -10,12 +16,17 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.util.Mth;
 
 /** The open wing over a player, its bar in the raised hands. */
+//? if >=26.1 {
 public final class GliderLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+//?} else {
+/*public final class GliderLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
+*///?}
     /** How much of the flight path the wing tips with. */
     private static final float NOSE = 0.8f;
     /** Height of the bar over the feet, blocks, in the player's own scale. */
     static final float BAR = 1.86f;
 
+    //? if >=26.1 {
     public GliderLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
         super(parent);
     }
@@ -23,7 +34,24 @@ public final class GliderLayer extends RenderLayer<AvatarRenderState, PlayerMode
     @Override
     public void submit(PoseStack ps, SubmitNodeCollector collector, int light, AvatarRenderState state, float yRot, float xRot) {
         GlidePose.Shown s = state.getData(GlidePose.KEY);
-        if (s == null || s.cloth() <= 0) return;
+        if (s != null && s.cloth() > 0) wing(ps, collector, light, s);
+    }
+    //?} else {
+    /*public GliderLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
+        super(parent);
+    }
+
+    @Override
+    public void render(PoseStack ps, MultiBufferSource buffers, int light, AbstractClientPlayer p, float limbPos, float limbSpeed, float partial,
+                       float age, float yRot, float xRot) {
+        if (!GlidePose.of(p).shown()) return;
+        GlidePose.Shown s = GlidePose.of(p).at(partial);
+        if (s.cloth() > 0) wing(ps, new SubmitNodeCollector(buffers), light, s);
+    }
+    *///?}
+
+    /** The wing in the model's own space. */
+    public static void wing(PoseStack ps, SubmitNodeCollector collector, int light, GlidePose.Shown s) {
         ps.pushPose();
         // model space hangs upside down with the feet at 1.5: raised hands close at -0.5
         ps.translate(0, -0.5f, 0);

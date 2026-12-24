@@ -9,7 +9,11 @@ import io.github.profetgit.wingingit.net.GlideState;
 import io.github.profetgit.wingingit.net.Landed;
 import io.github.profetgit.wingingit.net.WorldWind;
 import net.fabricmc.api.ModInitializer;
+//? if >=26.1 {
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+//?} else {
+/*import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+*///?}
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -50,10 +54,22 @@ public final class WingingIt implements ModInitializer {
     public void onInitialize() {
         Config.load();
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id("glider"));
+        //? if >=26.1 {
         GLIDER = Registry.register(BuiltInRegistries.ITEM, key, new GliderItem(new Item.Properties().setId(key)
             .durability(GliderItem.DURABILITY).repairable(ItemTags.WOOL).enchantable(1)));
         CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("tools_and_utilities")))
             .register(out -> out.accept(GLIDER));
+        //?} else {
+        /*GLIDER = Registry.register(BuiltInRegistries.ITEM, key, new GliderItem(new Item.Properties().durability(GliderItem.DURABILITY)));
+        ItemGroupEvents.modifyEntriesEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("tools_and_utilities")))
+            .register(out -> out.accept(GLIDER));
+        // washing the dye out: a tag says so in the newest game, a list before
+        //? if >=1.21 {
+        net.minecraft.core.cauldron.CauldronInteraction.WATER.map().put(GLIDER, net.minecraft.core.cauldron.CauldronInteraction.DYED_ITEM);
+        //?} else {
+        /^net.minecraft.core.cauldron.CauldronInteraction.WATER.put(GLIDER, net.minecraft.core.cauldron.CauldronInteraction.DYED_ITEM);
+        ^///?}
+        *///?}
 
         PayloadTypeRegistry.serverboundPlay().register(GlideRequest.TYPE, GlideRequest.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(GlideState.TYPE, GlideState.CODEC);
@@ -79,7 +95,12 @@ public final class WingingIt implements ModInitializer {
         AttackBlockCallback.EVENT.register((player, level, hand, pos, side) -> gate(player));
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> gate(player));
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> gate(player));
+        //? if >=26.1 {
         UseItemCallback.EVENT.register((player, level, hand) -> gate(player));
+        //?} else {
+        /*UseItemCallback.EVENT.register((player, level, hand) ->
+            new net.minecraft.world.InteractionResultHolder<>(gate(player), player.getItemInHand(hand)));
+        *///?}
     }
 
     private static InteractionResult gate(Player player) {

@@ -32,7 +32,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
+//? if >=1.21 {
 import net.minecraft.world.item.crafting.CraftingInput;
+//?}
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantments;
 
@@ -189,7 +191,13 @@ final class SurvivalScenes {
                 ? null : "open " + Scenarios.open(mc) + " damage " + held(mc).getDamageValue())
             .server(server -> {
                 ServerPlayer p = player(server);
+                //? if >=26.1 {
                 p.getMainHandItem().hurtAndBreak(50, p.level(), p, item -> {});
+                //?} else if >=1.21 {
+                /*p.getMainHandItem().hurtAndBreak(50, p.serverLevel(), p, item -> {});
+                *///?} else {
+                /*p.getMainHandItem().hurtAndBreak(50, p, item -> {});
+                *///?}
                 record("nothing breaks it", p.getMainHandItem().is(WingingIt.GLIDER) && p.getMainHandItem().getDamageValue() == 479,
                     "holding " + p.getMainHandItem() + " damage " + p.getMainHandItem().getDamageValue());
             })
@@ -227,12 +235,22 @@ final class SurvivalScenes {
             this.stack = stack.copy();
         }
 
+        //? if >=26.1 {
         @Override
         public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
             graphics.item(stack, width / 2 - 40, height / 2);
             graphics.itemDecorations(font, stack, width / 2 - 40, height / 2);
             graphics.setTooltipForNextFrame(font, stack, width / 2 - 20, height / 2);
         }
+        //?} else {
+        /*@Override
+        public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+            super.render(graphics, mouseX, mouseY, a);
+            graphics.renderItem(stack, width / 2 - 40, height / 2);
+            graphics.renderItemDecorations(font, stack, width / 2 - 40, height / 2);
+            graphics.renderTooltip(font, stack, width / 2 - 20, height / 2);
+        }
+        *///?}
     }
 
     // ------------------------------------------------------------------ mounting and dying
@@ -348,9 +366,21 @@ final class SurvivalScenes {
     }
 
     private static ItemStack craft(MinecraftServer server, int width, int height, List<ItemStack> items) {
+        //? if >=26.1 {
         CraftingInput input = CraftingInput.of(width, height, items);
         return server.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, server.overworld())
             .map(r -> r.value().assemble(input)).orElse(ItemStack.EMPTY);
+        //?} else if >=1.21 {
+        /*CraftingInput input = CraftingInput.of(width, height, items);
+        return server.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, server.overworld())
+            .map(r -> r.value().assemble(input, server.registryAccess())).orElse(ItemStack.EMPTY);
+        *///?} else {
+        /*var table = new net.minecraft.world.inventory.TransientCraftingContainer(
+            new net.minecraft.world.inventory.CraftingMenu(99, player(server).getInventory()), width, height);
+        for (int i = 0; i < items.size(); i++) table.setItem(i, items.get(i));
+        return server.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, table, server.overworld())
+            .map(r -> r.assemble(table, server.registryAccess())).orElse(ItemStack.EMPTY);
+        *///?}
     }
 
     private static ItemStack anvil(MinecraftServer server, ItemStack first, ItemStack second) {

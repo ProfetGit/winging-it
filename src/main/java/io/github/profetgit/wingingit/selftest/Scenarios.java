@@ -368,7 +368,7 @@ final class Scenarios {
         return mc -> {
             var server = mc.getSingleplayerServer();
             var m = java.util.regex.Pattern.compile("\\{g(\\d*)}").matcher(line);
-            String text = m.replaceAll(r -> String.valueOf(ground + (r.group(1).isEmpty() ? 0 : Integer.parseInt(r.group(1)))));
+            String text = TestCompat.command(m.replaceAll(r -> String.valueOf(ground + (r.group(1).isEmpty() ? 0 : Integer.parseInt(r.group(1))))));
             server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), text));
         };
     }

@@ -11,10 +11,21 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+//? if >=26.1 {
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+//?} else {
+/*import io.github.profetgit.wingingit.old.client.OldItem;
+import io.github.profetgit.wingingit.old.client.SubmitNodeCollector;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+*///?}
 import net.minecraft.client.Minecraft;
+//? if >=26.1 {
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+//?}
 import net.minecraft.world.entity.player.Player;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,12 +48,27 @@ public final class WingingItClient implements ClientModInitializer {
             ClientSky.clear();
         });
         ClientTickEvents.END_CLIENT_TICK.register(WingingItClient::tick);
+        //? if >=26.1 {
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof AvatarRenderer<?> avatar) helper.register(new GliderLayer(avatar));
         });
+        //?} else {
+        /*LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+            if (renderer instanceof PlayerRenderer avatar) helper.register(new GliderLayer(avatar));
+        });
+        // after water, as on the newest game; the buffer is drawn at once so clouds come behind the lines
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(ctx -> {
+            var buffers = (MultiBufferSource.BufferSource) ctx.consumers();
+            WindLines.submit(new Draw(ctx.matrixStack(), new SubmitNodeCollector(buffers)));
+            buffers.endBatch();
+        });
+        OldItem.register();
+        *///?}
         Hint.init();
         LandingCard.init();
+        //? if >=26.1 {
         LevelRenderEvents.COLLECT_SUBMITS.register(ctx -> WindLines.submit(new Draw(ctx.poseStack(), ctx.submitNodeCollector())));
+        //?}
         WingingSettings.register();
         LOG.info("Winging It client loaded");
     }

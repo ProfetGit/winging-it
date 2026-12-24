@@ -9,9 +9,13 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.RemotePlayer;
+//? if >=1.20.5 {
 import net.minecraft.core.component.DataComponents;
+//?}
 import net.minecraft.world.InteractionHand;
+//? if >=1.21 {
 import net.minecraft.world.entity.player.PlayerSkin;
+//?}
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
@@ -48,7 +52,13 @@ final class Pilot extends RemotePlayer {
         p.yaw = yaw;
         p.turn();
         ItemStack stack = new ItemStack(WingingIt.GLIDER);
+        //? if >=26.1 {
         if (dye >= 0) stack.set(DataComponents.DYED_COLOR, new net.minecraft.world.item.component.DyedItemColor(dye));
+        //?} else if >=1.20.5 {
+        /*if (dye >= 0) stack.set(DataComponents.DYED_COLOR, new net.minecraft.world.item.component.DyedItemColor(dye, true));
+        *///?} else {
+        /*if (dye >= 0) stack.getOrCreateTagElement("display").putInt("color", dye);
+        *///?}
         p.setItemInHand(InteractionHand.MAIN_HAND, stack);
         mc.level.addEntity(p);
         return p;
@@ -99,10 +109,22 @@ final class Pilot extends RemotePlayer {
         }
     }
 
+    //? if >=1.21 {
     @Override
     public PlayerSkin getSkin() {
         return Minecraft.getInstance().player.getSkin();
     }
+    //?} else {
+    /*@Override
+    public net.minecraft.resources.Identifier getSkinTextureLocation() {
+        return Minecraft.getInstance().player.getSkinTextureLocation();
+    }
+
+    @Override
+    public String getModelName() {
+        return Minecraft.getInstance().player.getModelName();
+    }
+    *///?}
 
     /** The tester's eye rides along: {@code side} degrees round from behind, {@code up} degrees above, that far away. */
     static Consumer<Minecraft> ride(float side, float up, float far) {

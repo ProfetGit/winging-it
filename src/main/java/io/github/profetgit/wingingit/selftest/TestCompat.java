@@ -38,8 +38,30 @@ final class TestCompat {
 
     static void createNormalWorld(Minecraft mc, String name, long seed) {
         mc.createWorldOpenFlows().createFreshLevel(name,
+//? if >=1.21.2 {
             new LevelSettings(name, GameType.SURVIVAL, new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT),
+//?} else {
+/*            new LevelSettings(name, GameType.SURVIVAL, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT),
+*///?}
             new WorldOptions(seed, true, false), WorldPresets::createNormalWorldDimensions, mc.gui.screen());
+    }
+
+    /** A scene's command as this version says it: rules, a boat and item data had other names before. */
+    static String command(String line) {
+//? if >=1.21.11 {
+        return line;
+//?} else {
+/*        line = line.replace("show_advancement_messages", "announceAdvancements").replace("fall_damage", "fallDamage")
+            .replace("send_command_feedback", "sendCommandFeedback").replace("oak_boat", "boat");
+        //? if <1.20.5 {
+        /^line = line.replace("glider[dyed_color=11546150]", "glider{display:{color:11546150}}")
+            .replace("glider[damage=200,enchantments={mending:1}]", "glider{Damage:200,Enchantments:[{id:\"minecraft:mending\",lvl:1s}]}")
+            .replaceAll("glider\\[damage=(\\d+)\\]", "glider{Damage:$1}");
+        // no tick command yet: the flight just takes its own time
+        if (line.startsWith("tick ")) return "seed";
+        ^///?}
+        return line;
+*///?}
     }
 
     /** Warm client: closes the current world and returns towards the title screen. */

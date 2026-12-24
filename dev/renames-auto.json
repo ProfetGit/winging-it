@@ -1,0 +1,181 @@
+[
+ {
+  "regex": "net\\.minecraft\\.client\\.gui\\.components\\.toasts\\.ToastManager\\b",
+  "to": "net.minecraft.client.gui.components.toasts.ToastComponent",
+  "when": "<=1.21.1",
+  "name": "net.minecraft.client.gui.components.toasts.ToastManager"
+ },
+ {
+  "regex": "\\bToastManager\\b",
+  "to": "ToastComponent",
+  "when": "<=1.21.1",
+  "name": "ToastManager"
+ },
+ {
+  "regex": "net\\.minecraft\\.client\\.gui\\.screens\\.GenericMessageScreen\\b",
+  "to": "net.minecraft.client.gui.screens.GenericDirtMessageScreen",
+  "when": "<=1.20.1",
+  "name": "net.minecraft.client.gui.screens.GenericMessageScreen"
+ },
+ {
+  "regex": "\\bGenericMessageScreen\\b",
+  "to": "GenericDirtMessageScreen",
+  "when": "<=1.20.1",
+  "name": "GenericMessageScreen"
+ },
+ {
+  "regex": "net\\.minecraft\\.client\\.model\\.player\\.PlayerModel\\b",
+  "to": "net.minecraft.client.model.PlayerModel",
+  "when": "<=1.21.8",
+  "name": "net.minecraft.client.model.player.PlayerModel"
+ },
+ {
+  "regex": "net\\.minecraft\\.client\\.renderer\\.entity\\.player\\.AvatarRenderer\\b",
+  "to": "net.minecraft.client.renderer.entity.player.PlayerRenderer",
+  "when": "<=1.21.8",
+  "name": "net.minecraft.client.renderer.entity.player.AvatarRenderer"
+ },
+ {
+  "regex": "\\bAvatarRenderer\\b",
+  "to": "PlayerRenderer",
+  "when": "<=1.21.8",
+  "name": "AvatarRenderer"
+ },
+ {
+  "regex": "net\\.minecraft\\.client\\.renderer\\.entity\\.state\\.AvatarRenderState\\b",
+  "to": "net.minecraft.client.renderer.entity.state.PlayerRenderState",
+  "when": ">=1.21.4 <=1.21.8",
+  "name": "net.minecraft.client.renderer.entity.state.AvatarRenderState"
+ },
+ {
+  "regex": "\\bAvatarRenderState\\b",
+  "to": "PlayerRenderState",
+  "when": ">=1.21.4 <=1.21.8",
+  "name": "AvatarRenderState"
+ },
+ {
+  "regex": "net\\.minecraft\\.resources\\.Identifier\\b",
+  "to": "net.minecraft.resources.ResourceLocation",
+  "when": "<=1.21.8",
+  "name": "net.minecraft.resources.Identifier"
+ },
+ {
+  "regex": "\\bIdentifier\\b",
+  "to": "ResourceLocation",
+  "when": "<=1.21.8",
+  "name": "Identifier"
+ },
+ {
+  "regex": "net\\.minecraft\\.util\\.Util\\b",
+  "to": "net.minecraft.Util",
+  "when": "<=1.21.8",
+  "name": "net.minecraft.util.Util"
+ },
+ {
+  "regex": "net\\.minecraft\\.world\\.entity\\.player\\.PlayerSkin\\b",
+  "to": "net.minecraft.client.resources.PlayerSkin",
+  "when": ">=1.21.1 <=1.21.8",
+  "name": "net.minecraft.world.entity.player.PlayerSkin"
+ },
+ {
+  "regex": "net\\.minecraft\\.world\\.level\\.portal\\.TeleportTransition\\b",
+  "to": "net.minecraft.world.level.portal.DimensionTransition",
+  "when": "=1.21.1",
+  "name": "net.minecraft.world.level.portal.TeleportTransition"
+ },
+ {
+  "regex": "net\\.minecraft\\.world\\.level\\.portal\\.TeleportTransition\\b",
+  "to": "net.minecraft.world.level.portal.PortalInfo",
+  "when": "<=1.20.1",
+  "name": "net.minecraft.world.level.portal.TeleportTransition"
+ },
+ {
+  "regex": "\\bTeleportTransition\\b",
+  "to": "DimensionTransition",
+  "when": "=1.21.1",
+  "name": "TeleportTransition"
+ },
+ {
+  "regex": "\\bTeleportTransition\\b",
+  "to": "PortalInfo",
+  "when": "<=1.20.1",
+  "name": "TeleportTransition"
+ },
+ {
+  "regex": "(?<=\\.|::)addVertex\\b",
+  "to": "vertex",
+  "when": "<=1.20.1",
+  "name": "addVertex",
+  "files": "^(?:Draw\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)disconnect\\b",
+  "to": "clearLevel",
+  "when": "<=1.20.1",
+  "name": "disconnect",
+  "files": "^(?:TestCompat\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)getMinY\\b",
+  "to": "getMinBuildHeight",
+  "when": "<=1.21.1",
+  "name": "getMinY",
+  "files": "^(?:Heat\\.java|Sky\\.java|WindLines\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)identifier\\b",
+  "to": "location",
+  "when": "<=1.21.8",
+  "name": "identifier",
+  "files": "^(?:SurvivalScenes\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)leftHandItemState\\b",
+  "to": "leftHandItem",
+  "when": ">=1.21.4 <=1.21.8",
+  "name": "leftHandItemState",
+  "files": "^(?:AvatarRendererMixin\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)rightHandItemState\\b",
+  "to": "rightHandItem",
+  "when": ">=1.21.4 <=1.21.8",
+  "name": "rightHandItemState",
+  "files": "^(?:AvatarRendererMixin\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)setColor\\b",
+  "to": "color",
+  "when": "<=1.20.1",
+  "name": "setColor",
+  "files": "^(?:Draw\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)setNormal\\b",
+  "to": "normal",
+  "when": "<=1.20.1",
+  "name": "setNormal",
+  "files": "^(?:Draw\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)setOverlay\\b",
+  "to": "overlayCoords",
+  "when": "<=1.20.1",
+  "name": "setOverlay",
+  "files": "^(?:Draw\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)setUv\\b",
+  "to": "uv",
+  "when": "<=1.20.1",
+  "name": "setUv",
+  "files": "^(?:Draw\\.java)$"
+ },
+ {
+  "regex": "(?<=\\.|::)toastManager\\b",
+  "to": "toast",
+  "when": "<=1.21.1",
+  "name": "toastManager",
+  "files": "^(?:Hint\\.java)$"
+ }
+]

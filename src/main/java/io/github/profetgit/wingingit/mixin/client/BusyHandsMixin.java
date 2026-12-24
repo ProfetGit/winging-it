@@ -24,7 +24,11 @@ public abstract class BusyHandsMixin {
         ci.cancel();
     }
 
+    //? if >=26.1 {
     @Inject(method = "pickBlockOrEntity", at = @At("HEAD"), cancellable = true)
+    //?} else {
+    /*@Inject(method = "pickBlock", at = @At("HEAD"), cancellable = true)
+    *///?}
     private void wingingit$pick(CallbackInfo ci) {
         if (player != null && Glide.of(player).open()) ci.cancel();
     }

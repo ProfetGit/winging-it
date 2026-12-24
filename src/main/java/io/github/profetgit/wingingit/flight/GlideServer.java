@@ -37,9 +37,16 @@ public final class GlideServer {
     private static final double CARD = 200;
 
     /** On the player: the flight under way, and whether the hint was shown. */
+    //? if >=26.1 {
     public static final AttachmentType<Trip> TRIP = AttachmentRegistry.create(WingingIt.id("trip"), b -> b.persistent(Trip.CODEC));
     public static final AttachmentType<Boolean> HINTED = AttachmentRegistry.create(WingingIt.id("hinted"),
         b -> b.persistent(Codec.BOOL).copyOnDeath());
+    //?} else {
+    /*public static final AttachmentType<Trip> TRIP = AttachmentRegistry.<Trip>builder().persistent(Trip.CODEC)
+        .buildAndRegister(WingingIt.id("trip"));
+    public static final AttachmentType<Boolean> HINTED = AttachmentRegistry.<Boolean>builder().persistent(Codec.BOOL).copyOnDeath()
+        .buildAndRegister(WingingIt.id("hinted"));
+    *///?}
     public static final Identifier GLIDE_ONE_CM = WingingIt.id("glide_one_cm");
     public static final FlightTrigger FLIGHT = new FlightTrigger();
 
@@ -51,7 +58,11 @@ public final class GlideServer {
     public static void register() {
         Registry.register(BuiltInRegistries.CUSTOM_STAT, GLIDE_ONE_CM, GLIDE_ONE_CM);
         Stats.CUSTOM.get(GLIDE_ONE_CM, StatFormatter.DISTANCE);
+        //? if >=1.20.5 {
         Registry.register(BuiltInRegistries.TRIGGER_TYPES, WingingIt.id("flight"), FLIGHT);
+        //?} else {
+        /*net.minecraft.advancements.CriteriaTriggers.register(FLIGHT);
+        *///?}
     }
 
     /** The wind's own seed: hashed, so the world's seed can't be read from it. */
@@ -96,7 +107,7 @@ public final class GlideServer {
         if (g.open()) return;
         // half the player's own margin: the server is a few steps behind
         if (g.wait > 2 || Glide.barred(player) || Glide.ready(player) == null || player.onGround()
-            || !Glide.room(player, sky(player.level()), g, 1, player.getKnownMovement())) {
+            || !Glide.room(player, sky(player.level()), g, 1, moving(player))) {
             ServerPlayNetworking.send(player, new GlideState(player.getId(), false, g.wait));
             return;
         }
@@ -106,6 +117,15 @@ public final class GlideServer {
         if (trip == null) player.setAttached(TRIP, trip = new Trip(Trip.takeOff(g.ground, player.getY())));
         trip.open = true;
         tell(player, true, false);
+    }
+
+    /** How the player's own game says it moves. */
+    private static net.minecraft.world.phys.Vec3 moving(ServerPlayer player) {
+        //? if >=1.21 {
+        return player.getKnownMovement();
+        //?} else {
+        /*return ((io.github.profetgit.wingingit.old.KnownMovement) player.connection).wingingit$known();
+        *///?}
     }
 
     /** Folds it; {@code self} when the player's own game doesn't know yet. */
@@ -157,7 +177,13 @@ public final class GlideServer {
             Glide g = Glide.of(p);
             g.tick();
             if (p.onGround()) g.ground = p.getY();
-            if (g.grace > 0 && p.connection.hasClientLoaded()) {
+            //? if >=26.1 {
+            boolean loaded = p.connection.hasClientLoaded();
+            //?} else {
+            /*// not told before 1.21.4: it has had a moment in the world
+            boolean loaded = p.tickCount > 20;
+            *///?}
+            if (g.grace > 0 && loaded) {
                 g.grace--;
                 p.resetFallDistance();
             }
@@ -172,7 +198,7 @@ public final class GlideServer {
 
     private static void fly(ServerPlayer p, Glide g) {
         // the server keeps falling a player in its own head, 4 blocks a tick in the end, and would call that a landing
-        p.setDeltaMovement(p.getKnownMovement());
+        p.setDeltaMovement(moving(p));
         if (g.caught()) p.resetFallDistance();
         if (g.ticks % 20 == 0) tell(p, true, false);
         double lift = sky(p.level()).lift(p.getX(), p.getY(), p.getZ(), g.fires.near(p.level(), p.getX(), p.getZ(), Glide.FIRE_RANGE));
@@ -184,7 +210,13 @@ public final class GlideServer {
         if (Config.get().rules.wear && ++g.air >= WEAR_EVERY) {
             g.air = 0;
             // stops one point short of breaking, and leaves creative and Unbreaking to the game
+            //? if >=26.1 {
             g.stack().hurtWithoutBreaking(1, p);
+            //?} else if >=1.20.5 {
+            /*g.stack().hurtAndBreak(1, p.serverLevel(), p, item -> {});
+            *///?} else {
+            /*if (!p.isCreative()) g.stack().hurt(1, p.getRandom(), p);
+            *///?}
         }
         Trip trip = p.getAttached(TRIP);
         if (trip == null) return;

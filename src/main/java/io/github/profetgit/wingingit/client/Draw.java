@@ -4,8 +4,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.profetgit.wingingit.compat.Shaders;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+//? if >=26.1 {
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.feature.CustomFeatureRenderer;
+//?}
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
@@ -43,15 +45,25 @@ public final class Draw {
         SubmitNodeCollector.CustomGeometryRenderer r = (p, buffer) -> shape.draw(quads(p, buffer));
         // the first kind keeps clouds behind it from painting over it; a shader pack would shade it, so there the glowing kind
         var type = Shaders.on() ? RenderTypes.entityTranslucentEmissive(texture) : RenderTypes.entityTranslucent(texture, false);
+        //? if >=26.1 {
         if (collector instanceof SubmitNodeStorage storage) {
             storage.order(0).afterTerrain.submit(new CustomFeatureRenderer.Submit(pose.last().copy(), type, r));
         } else {
             collector.submitCustomGeometry(pose, type, r);
         }
+        //?} else {
+        /*// the caller draws these after the terrain
+        collector.submitCustomGeometry(pose, type, r);
+        *///?}
     }
 
     private static Quads quads(PoseStack.Pose p, VertexConsumer buffer) {
+        //? if >=1.21 {
         return (x, y, z, u, v, argb, light, nx, ny, nz) -> buffer.addVertex(p, x, y, z).setColor(argb).setUv(u, v)
             .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(p, nx, ny, nz);
+        //?} else {
+        /*return (x, y, z, u, v, argb, light, nx, ny, nz) -> buffer.vertex(p.pose(), x, y, z).color(argb).uv(u, v)
+            .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(p.normal(), nx, ny, nz).endVertex();
+        *///?}
     }
 }

@@ -15,7 +15,9 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
 import net.minecraft.client.player.LocalPlayer;
+//? if >=26.1 {
 import net.minecraft.client.renderer.RenderPipelines;
+//?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -54,7 +56,11 @@ public final class Hint {
         received++;
         if (!Config.get().view.hint) return;
         wanted = true;
+        //? if >=26.1 {
         mc.gui.toastManager().addToast(new HowToOpen(mc.font));
+        //?} else {
+        /*mc.getToasts().addToast(new HowToOpen(mc.font));
+        *///?}
     }
 
     /** Looks like the game's own tutorial toasts, with the glider for a picture. */
@@ -74,6 +80,7 @@ public final class Hint {
                 Component.keybind("key.jump").withStyle(ChatFormatting.BOLD)), 126);
         }
 
+        //? if >=26.1 {
         @Override
         public Visibility getWantedVisibility() {
             return visibility;
@@ -97,5 +104,29 @@ public final class Hint {
             lines.addAll(message);
             for (int i = 0; i < lines.size(); i++) graphics.text(font, lines.get(i), 30, 7 + i * 11, i < title.size() ? TITLE : TEXT, false);
         }
+        //?} else {
+        /*@Override
+        public Visibility render(GuiGraphics graphics, ToastManager manager, long visibleMs) {
+            if (!wanted || visibleMs > SHOWN_MS) visibility = Visibility.HIDE;
+            //? if >=1.21 {
+            graphics.blitSprite(BACKGROUND, 0, 0, width(), height());
+            //?} else {
+            /^// the tutorial toast's strip of the toast sheet: its top, its middle as often as needed, its bottom
+            graphics.blit(Toast.TEXTURE, 0, 0, 0, 96, width(), 16);
+            for (int y = 16; y < height() - 16; y += 8) graphics.blit(Toast.TEXTURE, 0, y, 0, 108, width(), Math.min(8, height() - 16 - y));
+            graphics.blit(Toast.TEXTURE, 0, height() - 16, 0, 112, width(), 16);
+            ^///?}
+            graphics.renderFakeItem(icon, 8, 8);
+            List<FormattedCharSequence> lines = new ArrayList<>(title);
+            lines.addAll(message);
+            for (int i = 0; i < lines.size(); i++) graphics.drawString(manager.getMinecraft().font, lines.get(i), 30, 7 + i * 11, i < title.size() ? TITLE : TEXT, false);
+            return visibility;
+        }
+
+        @Override
+        public int height() {
+            return 10 + (title.size() + message.size()) * 11;
+        }
+        *///?}
     }
 }

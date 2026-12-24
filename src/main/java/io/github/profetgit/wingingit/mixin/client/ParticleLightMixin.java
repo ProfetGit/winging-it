@@ -21,8 +21,13 @@ public abstract class ParticleLightMixin {
     @Shadow protected double y;
     @Shadow protected double z;
 
+    //? if >=26.1 {
     @ModifyReturnValue(method = "getLightCoords", at = @At("RETURN"))
     private int wingingit$notBlack(int light) {
+    //?} else {
+    /*@ModifyReturnValue(method = "getLightColor", at = @At("RETURN"))
+    private int wingingit$notBlack(int light) {
+    *///?}
         // 0 is no light at all: only then is the cell worth a look
         if (light != 0) return light;
         BlockPos pos = BlockPos.containing(x, y, z);
