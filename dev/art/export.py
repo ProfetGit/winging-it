@@ -7,6 +7,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "src/main/resources/assets/wingingit"
+# the cloth's tops and undersides reach this far over the boxes beside them (pixels), and a side hidden behind the next
+# box is marked "seam" so the game gives it the cloth's own light: else both show as dark dotted lines
+LAP = 0.04
+SIDES = {"west": (0, 0), "east": (0, 1), "north": (2, 0), "south": (2, 1)}
 PANEL = {"bar", "keel"} | {f"{s}{i}" for s in ("left", "right") for i in (1, 2, 3)}
 
 
@@ -49,13 +53,34 @@ def main():
     def part(name, parent, pivot):
         return parts.setdefault(name, {"name": name, "parent": parent, "pivot": [round(v / 16, 5) for v in pivot], "quads": []})
 
+    cloths = [(e, [v - (e.get("inflate") or 0) for v in e["from"]], [v + (e.get("inflate") or 0) for v in e["to"]]) for e in elements.values()
+              if any(f.get("texture") is not None and d["textures"][f["texture"]]["name"].startswith("cloth") for f in e["faces"].values())]
+
+    def beside(e, lo, hi, name):
+        """The share of this side that another cloth box of the same height stands against."""
+        axis, end = SIDES[name]
+        other, at, n = 2 - axis, (lo, hi)[end][axis], 0
+        for i in range(12):
+            v = lo[other] + (hi[other] - lo[other]) * (i + 0.5) / 12
+            n += any(o is not e and abs((h if end == 0 else l)[axis] - at) < 0.35 and l[other] < v < h[other] and abs(l[1] - lo[1]) < 0.4 and abs(h[1] - hi[1]) < 0.4
+                     for o, l, h in cloths)
+        return n / 12
+
     def add(e, m, into):
         g = e.get("inflate", 0) or 0
         m = matmul(m, about(e.get("origin", [0, 0, 0]), e.get("rotation") or [0, 0, 0]))
-        for name, pts in corners([v - g for v in e["from"]], [v + g for v in e["to"]]).items():
+        lo, hi = [v - g for v in e["from"]], [v + g for v in e["to"]]
+        near = {name: beside(e, lo, hi, name) for name in SIDES}
+        lap = {name: LAP if near[name] > 0.45 else 0 for name in SIDES}
+        flat = corners([lo[0] - lap["west"], lo[1], lo[2] - lap["north"]], [hi[0] + lap["east"], hi[1], hi[2] + lap["south"]])
+        plain = corners(lo, hi)
+        for name in plain:
             face = e["faces"].get(name)
             if not face or face.get("texture") is None:
                 continue
+            cloth = d["textures"][face["texture"]]["name"].startswith("cloth")
+            pts = (flat if cloth and name in ("up", "down") else plain)[name]
+            seam = cloth and near.get(name, 0) > 0.95
             u0, v0, u1, v1 = face["uv"]
             if u0 == u1 or v0 == v1:
                 continue
@@ -70,7 +95,7 @@ def main():
             for i, (x, y, z) in enumerate(at):
                 u, v = uv[(i - turn) % 4]
                 q += [round(x / 16, 5), round(y / 16, 5), round(z / 16, 5), round(u / w, 6), round(v / h, 6)]
-            into["quads"].append({"t": "cloth" if d["textures"][face["texture"]]["name"].startswith("cloth") else "frame", "v": q})
+            into["quads"].append({"t": "seam" if seam else "cloth" if cloth else "frame", "v": q})
 
     def walk(nodes, m, owner):
         for n in nodes:

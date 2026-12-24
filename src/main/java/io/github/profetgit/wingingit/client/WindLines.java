@@ -42,6 +42,8 @@ public final class WindLines {
     private static final int FADE_IN = 8, FADE_OUT = 14;
     /** Strokes a column of warm air has. All columns together have their own share of lines, so near wind never uses it up. */
     private static final int PER_COLUMN = 12;
+    /** The same for the column you are in, where most of them would be behind you. */
+    private static final int AROUND = 18;
     /** Hot places remembered, and places looked at each tick. */
     private static final int SPOTS = 32, LOOKS = 4;
 
@@ -54,6 +56,8 @@ public final class WindLines {
         double travel, step;
         /** Over hot blocks. */
         boolean heat;
+        /** How stormy it was when it came up: a gale's strokes are bigger and more solid. */
+        double gale;
         /** Turning up a column of warm air: its foot, the size of a drawn pixel and how strong the column is. */
         Thermals.@Nullable Column column;
         double pixel, pixelO;
@@ -67,7 +71,7 @@ public final class WindLines {
 
         /** Rising air is drawn bigger and more solid than wind that only passes by. */
         double strong() {
-            return Math.clamp(rise / 2.5, 0, 1);
+            return Math.clamp(Math.max(rise / 2.5, gale), 0, 1);
         }
 
         double length(double pixel) {
@@ -150,7 +154,7 @@ public final class WindLines {
         double storm = Math.min(1, (level.getRainLevel(1) + level.getThunderLevel(1)) / 2);
         if (!level.canHaveWeather()) storm = 0;
         int blowing = LINES.size() - warm();
-        for (int i = 0; i < 4 + (int) (4 * storm) && blowing + i < cfg.count * (0.8 + 0.2 * storm); i++)
+        for (int i = 0; i < 4 + (int) (10 * storm) && blowing + i < cfg.count * (0.8 + 0.7 * storm); i++)
             spawn(level, sky, eye, mc.gameRenderer.mainCamera().yRot(), cfg.range, storm);
     }
 
@@ -178,7 +182,8 @@ public final class WindLines {
             if (weight <= 0 || warm() >= most || Math.hypot(c.x() - eye.x, c.z() - eye.z) > far) continue;
             int here = 0;
             for (Line l : LINES) if (l.column != null && l.column.x() == c.x() && l.column.z() == c.z()) here++;
-            if (here < PER_COLUMN && RANDOM.nextInt(here < 6 ? 3 : 8) == 0) turning(level, sky, eye, c, weight, here < 6);
+            boolean inside = off(sky, c, eye) < c.radius() * 1.5;
+            if (here < (inside ? AROUND : PER_COLUMN) && RANDOM.nextInt(here < 6 ? 3 : inside ? 4 : 8) == 0) turning(level, sky, eye, c, weight, here < 6);
         }
     }
 
@@ -186,13 +191,32 @@ public final class WindLines {
         return Config.get().lines.size / 16 * Math.clamp(Math.hypot(c.x() - eye.x, c.z() - eye.z) / 18, 1.8, 7);
     }
 
+    /** How far the eye is from the middle of a column, which leans downwind higher up. */
+    private static double off(Sky sky, Thermals.Column c, Vec3 eye) {
+        Wind.Now wind = sky.steady();
+        double lean = c.lean(wind, eye.y);
+        return Math.hypot(c.x() + wind.x() * lean - eye.x, c.z() + wind.z() * lean - eye.z);
+    }
+
     /** One stroke winding up a stretch of a column, leaning downwind with it. */
     private static void turning(ClientLevel level, Sky sky, Vec3 eye, Thermals.Column c, float weight, boolean underway) {
         double top = c.top(sky.rules().lift), span = 16 + RANDOM.nextDouble() * 8;
         // by the golden ratio up the column and by the golden angle round it, so they never bunch
         int k = columns++ % 1000;
-        double y = c.ground() + 1 + (k * 0.618034 % 1) * Math.max(1, top - c.ground() - span - 2);
-        double end = Math.min(top, y + span), angle = 2.4 * k, radius = c.radius() * (0.6 + 0.25 * RANDOM.nextDouble());
+        double low = c.ground() + 1, high = Math.max(low + 1, top - span - 1);
+        // in or near a column most of them pass where the eye is
+        if (k % 4 != 0 && off(sky, c, eye) < 40) {
+            low = Math.clamp(eye.y - 22, low, high - 1);
+            high = Math.clamp(eye.y + 14, low + 1, high);
+        }
+        boolean inside = off(sky, c, eye) < c.radius() * 1.5;
+        // round the one you are in they climb about as fast as you do: level with the eye, wide enough to stay in view
+        if (inside) {
+            low = Math.clamp(eye.y - 9, c.ground() + 1, Math.max(c.ground() + 2, top - 8));
+            high = low + 12;
+        }
+        double y = low + (k * 0.618034 % 1) * (high - low);
+        double end = Math.min(top, y + span), angle = 2.4 * k, radius = c.radius() * (inside ? 1.05 : 0.6) + c.radius() * 0.25 * RANDOM.nextDouble();
         Wind.Now wind = sky.steady();
         List<Vec3> path = new ArrayList<>();
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
@@ -255,6 +279,11 @@ public final class WindLines {
         return Config.get().lines.size / 16 * (l.brief ? 0.8 : 0.8 + 0.6 * l.strong());
     }
 
+    /** A stroke that passes close by is drawn finer, or it would fill the view. */
+    private static double close(Line l, double head, Vec3 eye) {
+        return Mth.clamp(0.45 + at(l.path, Math.clamp(head - 2, 0, l.end())).distanceTo(eye) / 24, 0.55, 1);
+    }
+
     private static void spawn(ClientLevel level, Sky sky, Vec3 eye, float yaw, double range, double storm) {
         Wind.Now wind = sky.wind();
         if (wind.strength() <= 0) return;
@@ -270,7 +299,7 @@ public final class WindLines {
         double y = Math.clamp(eye.y - 16 + RANDOM.nextDouble() * 30, low, high);
         if (RANDOM.nextInt(3) == 0) y = low + RANDOM.nextDouble() * Math.max(1, Math.min(20, high - low));
         double lift = sky.ridge(x, y, z);
-        if (RANDOM.nextDouble() > (0.12 + 0.6 * Math.max(0, lift)) * (1 + storm)) return;
+        if (RANDOM.nextDouble() > (0.12 + 0.6 * Math.max(0, lift)) * (1 + 2 * storm)) return;
         // it starts upwind, so the middle of it passes the spot that was picked
         double back = 5 + RANDOM.nextDouble() * 4;
         x -= wind.x() * back;
@@ -280,6 +309,7 @@ public final class WindLines {
         Line l = new Line();
         l.path = path.toArray(Vec3[]::new);
         l.rise = lift;
+        l.gale = storm;
         l.speed = (4 + wind.strength() * 0.9 + Math.max(0, lift) * 0.8) / 20 * (0.85 + RANDOM.nextDouble() * 0.3);
         add(level, l);
     }
@@ -358,7 +388,9 @@ public final class WindLines {
         int light = Light.at(level, p), lamp = LightCoordsUtil.block(light);
         // fresh land may not have its light yet: under the open sky it is as bright as the sky
         int open = at.y >= level.getHeight(Heightmap.Types.MOTION_BLOCKING, p.getX(), p.getZ()) ? 15 : LightCoordsUtil.sky(light);
-        return Math.min(1, 0.62f + 0.4f * Math.max(Math.max(0, open - level.getSkyDarken()), lamp) / 15f);
+        float dim = Math.min(1, 0.62f + 0.4f * Math.max(Math.max(0, open - level.getSkyDarken()), lamp) / 15f);
+        // against a storm's dark sky they stand out like foam
+        return Math.min(1, dim + 0.25f * level.getThunderLevel(1));
     }
 
     static void submit(Draw d) {
@@ -380,8 +412,8 @@ public final class WindLines {
      */
     private static void draw(Draw.Quads out, Line l, Vec3 cam, float partial) {
         Config.Lines cfg = Config.get().lines;
-        double pixel = l.column != null ? Mth.lerp(partial, l.pixelO, l.pixel) : pixel(l), length = l.length(pixel), time = l.age + partial;
-        double head = l.travel + partial * l.step, tail = head - length;
+        double head = l.travel + partial * l.step, time = l.age + partial;
+        double pixel = (l.column != null ? Mth.lerp(partial, l.pixelO, l.pixel) : pixel(l)) * close(l, head, cam), length = l.length(pixel), tail = head - length;
         double range = l.column != null ? far() : cfg.range;
         double from = Math.max(0, tail), to = Math.min(l.end(), head);
         if (to - from < pixel) return;
@@ -404,12 +436,15 @@ public final class WindLines {
             // where the path runs past the line of sight the strip must not turn over
             if (before == null ? l.flipped : across.dot(before) < 0) across = across.scale(-1);
             before = across;
+            // a lazy ripple runs down the stroke and dies out at its front
+            double k = Mth.clamp((s - tail) / length, 0, 1);
+            at = at.add(across.scale(pixel * 1.3 * (1 - k) * Math.sin((s - tail) / pixel / 13 - time * 0.31)));
             across = across.scale(TALL * pixel / 2);
             top[i] = at.add(across);
             bottom[i] = at.subtract(across);
-            u[i] = (float) Mth.clamp((s - tail) / length, 0, 1);
+            u[i] = (float) k;
             // gone before it reaches the face, thin air at the far end, no hard cut where a path starts or stops
-            double near = Mth.clamp((dist - 2.5) / 4, 0, 1), deep = Mth.clamp((range + 6 - dist) / 10, 0, 1);
+            double near = Mth.clamp((dist - 4) / 5, 0, 1), deep = Mth.clamp((range + 6 - dist) / 10, 0, 1);
             double ends = Math.min(1, Math.min(s / 1.5 + (tail > 0 ? 1 : 0), (l.end() - s) / 2.0 + (head < l.end() ? 1 : 0)));
             // seen from its end a stroke is a smudge: it thins out there
             double facing = Lift.smooth((slant(l, s, cam) - 0.08) / 0.22);
