@@ -25,9 +25,11 @@ local function stroke(name, w)
     local body = w - 11
     for x = 0, body - 1 do
       local k = x / body
-      -- a lazy wave that runs down the line, calmer towards the front where it meets the tip
-      local y = 5 + math.floor(1.5 * (1 - k) * math.sin(x / 13 - (f - 1) * math.pi / 2) + 0.5)
-      local thick = k < 0.16 and 1 or k < 0.42 and 2 or k < 0.72 and 3 or 4
+      -- a taper that grows on one side at a time, so the line never jumps sideways; its steps breathe a little. The
+      -- wave is in the shape the game bends it to (WindLines.draw)
+      local b = k + 0.025 * math.sin((f - 1) * math.pi / 2)
+      local thick = b < 0.18 and 1 or b < 0.44 and 2 or b < 0.74 and 3 or 4
+      local y = thick == 1 and 6 or 5
       for t = 0, thick - 1 do
         local c = (t == thick - 1 and thick > 1) and SOFT or WHITE
         local yy = y + t
