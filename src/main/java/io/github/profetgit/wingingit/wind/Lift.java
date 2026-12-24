@@ -2,8 +2,9 @@ package io.github.profetgit.wingingit.wind;
 
 /**
  * Where the air rises. Ridge: the wind meets ground that climbs in its way, read from the smoothed ground height at
- * five spots along the wind; behind a crest the air sinks a little. Campfire: a round column over the fire. The
- * strongest source counts, they never add up.
+ * five spots along the wind; behind a crest the air sinks a little. Campfire: a round column over the fire. Hot
+ * blocks: the air over lava, magma and fire. Warm air is in {@link Thermals}. The strongest source counts, they never
+ * add up.
  */
 public final class Lift {
     /** Ground height at a place; NaN where the world isn't loaded. */
@@ -14,6 +15,8 @@ public final class Lift {
     /** The numbers a server may change. */
     public static final class Tuning {
         public double ridge = 4, reach = 24, lee = 1, fire = 5.5, fireHeight = 12, hayHeight = 28;
+        /** Warm-air columns and their height; lava, magma and fire, and how high over them and over a lava lake. */
+        public double warm = 3, warmHeight = 96, hot = 3, hotHeight = 16, lakeHeight = 40;
     }
 
     /** Where the five spots lie along the wind: behind the glider (upwind) to in front of it. */
@@ -22,6 +25,8 @@ public final class Lift {
     static final double STEEP = 0.75, FLAT = 0.07;
     /** The column over a fire: full lift within the core, which widens as it rises, then an edge that thins out. */
     public static final double FIRE_CORE = 3, FIRE_WIDEN = 0.15, FIRE_EDGE = 4;
+    /** Over hot blocks the air thins out over this far past their edge. */
+    public static final double HOT_EDGE = 3;
 
     private Lift() {}
 
@@ -55,12 +60,20 @@ public final class Lift {
         return t.fire * (1 - smooth((off - FIRE_CORE - FIRE_WIDEN * Math.max(0, up)) / FIRE_EDGE)) * (1 - smooth((up - tall + 4) / 4));
     }
 
+    /** Rising speed over a hot surface, {@code off} blocks past its edge (0 above it), {@code up} blocks over it. */
+    public static double hot(Tuning t, boolean lake, double off, double up) {
+        double tall = lake ? t.lakeHeight : t.hotHeight;
+        if (up < -0.5 || up > tall) return 0;
+        double thin = Math.min(8, tall / 4);
+        return t.hot * (1 - smooth(off / HOT_EDGE)) * (1 - smooth((up - tall + thin) / thin));
+    }
+
     /** The one that counts: the strongest rise, or the sink when nothing rises. */
     public static double strongest(double a, double b) {
         return a > 0 || b > 0 ? Math.max(a, b) : Math.min(a, b);
     }
 
-    static double smooth(double v) {
+    public static double smooth(double v) {
         v = clamp(v, 0, 1);
         return v * v * (3 - 2 * v);
     }

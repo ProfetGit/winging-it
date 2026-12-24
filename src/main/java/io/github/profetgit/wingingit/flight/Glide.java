@@ -116,6 +116,6 @@ public final class Glide {
     public static boolean room(Player p, Sky sky, Glide g, double blocks, Vec3 going) {
         AABB feet = new AABB(p.getX() - 0.1, p.getY() - blocks, p.getZ() - 0.1, p.getX() + 0.1, p.getY() + 0.1, p.getZ() + 0.1);
         if (p.level().noCollision(p, feet) || p.level().noCollision(p, feet.move(going.x * 8, 0, going.z * 8))) return true;
-        return sky.fire(p.getX(), p.getY(), p.getZ(), g.fires.near(p.level(), p.getX(), p.getZ(), FIRE_RANGE)) > 1;
+        return Math.max(sky.hot(p.getX(), p.getY(), p.getZ()), sky.fire(p.getX(), p.getY(), p.getZ(), g.fires.near(p.level(), p.getX(), p.getZ(), FIRE_RANGE))) > 1;
     }
 }

@@ -136,6 +136,11 @@ public final class Config {
         l.fire = range(l.fire, 0, 20, e.fire);
         l.fireHeight = range(l.fireHeight, 1, 128, e.fireHeight);
         l.hayHeight = range(l.hayHeight, 1, 128, e.hayHeight);
+        l.warm = range(l.warm, 0, 20, e.warm);
+        l.warmHeight = range(l.warmHeight, 16, 256, e.warmHeight);
+        l.hot = range(l.hot, 0, 20, e.hot);
+        l.hotHeight = range(l.hotHeight, 1, 64, e.hotHeight);
+        l.lakeHeight = range(l.lakeHeight, 1, 64, e.lakeHeight);
         r.wind = range(r.wind, 0, 5, 1);
         r.drift = range(r.drift, 0, 1, 0.25);
     }
