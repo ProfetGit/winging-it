@@ -23,7 +23,7 @@ public final class GliderLayer extends RenderLayer<AvatarRenderState, PlayerMode
     @Override
     public void submit(PoseStack ps, SubmitNodeCollector collector, int light, AvatarRenderState state, float yRot, float xRot) {
         GlidePose.Shown s = state.getData(GlidePose.KEY);
-        if (s == null || state.isInvisible) return;
+        if (s == null) return;
         ps.pushPose();
         // model space hangs upside down with the feet at 1.5: raised hands close at -0.5
         ps.translate(0, -0.5f, 0);

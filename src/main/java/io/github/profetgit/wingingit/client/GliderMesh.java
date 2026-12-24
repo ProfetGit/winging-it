@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 
 /**
@@ -31,8 +32,11 @@ public final class GliderMesh {
     /** Degrees each panel folds up beside a wall. */
     private static final float[] TUCK = {62, 45, 50};
 
-    /** Four corners of x, y, z, u, v; the normal follows. */
-    private record Quad(boolean cloth, float[] v, float nx, float ny, float nz) {}
+    /** Daylight comes through the wool: its underside is lit from above too, a little dimmer than the top. */
+    private static final float THROUGH = 0.86f;
+
+    /** Four corners of x, y, z, u, v; the normal follows; {@code under} cloth seen from below. */
+    private record Quad(boolean cloth, boolean under, float[] v, float nx, float ny, float nz) {}
 
     private static final class Part {
         String name;
@@ -91,7 +95,8 @@ public final class GliderMesh {
         float ux = v[5] - v[0], uy = v[6] - v[1], uz = v[7] - v[2], wx = v[15] - v[0], wy = v[16] - v[1], wz = v[17] - v[2];
         float nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
         float len = Math.max(1e-9f, Mth.sqrt(nx * nx + ny * ny + nz * nz));
-        return new Quad(cloth, v, nx / len, ny / len, nz / len);
+        boolean under = cloth && ny / len < -0.5f;
+        return under ? new Quad(true, true, v, 0, 1, 0) : new Quad(cloth, false, v, nx / len, ny / len, nz / len);
     }
 
     /** Draws it at the pose's origin, the bar in the hands. */
@@ -126,10 +131,12 @@ public final class GliderMesh {
         boolean any = false;
         for (Quad q : p.quads) any |= q.cloth == cloth;
         if (!any) return;
+        int below = ARGB.scaleRGB(color, THROUGH);
         d.cutout(cloth ? CLOTH : FRAME, out -> {
             for (Quad q : p.quads) {
                 if (q.cloth != cloth) continue;
-                for (int k = 0; k < 20; k += 5) out.corner(q.v[k], q.v[k + 1], q.v[k + 2], q.v[k + 3], q.v[k + 4], color, light, q.nx, q.ny, q.nz);
+                int c = q.under ? below : color;
+                for (int k = 0; k < 20; k += 5) out.corner(q.v[k], q.v[k + 1], q.v[k + 2], q.v[k + 3], q.v[k + 4], c, light, q.nx, q.ny, q.nz);
             }
         });
     }

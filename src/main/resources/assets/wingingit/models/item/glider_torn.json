@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "wingingit:item/glider_torn",
+  "layer1": "wingingit:item/glider_overlay"
+ }
+}

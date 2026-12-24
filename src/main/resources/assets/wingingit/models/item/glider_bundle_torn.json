@@ -1,0 +1,7 @@
+{
+ "parent": "wingingit:item/glider_bundle",
+ "textures": {
+  "particle": "wingingit:item/glider_bundle_cloth_torn",
+  "cloth": "wingingit:item/glider_bundle_cloth_torn"
+ }
+}

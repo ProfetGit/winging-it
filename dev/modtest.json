@@ -84,7 +84,24 @@
       ],
       "packs": [
         "FreshAnimations_*.zip",
-        "FA+Player-*.zip"
+        "FA+All_Extensions-*.zip"
+      ]
+    },
+    "friends": {
+      "profile": {
+        "26.3": "Fabric 26.3"
+      },
+      "mods": [
+        "punchy-3*.jar",
+        "skinlayers3d-*.jar"
+      ]
+    },
+    "dh": {
+      "profile": {
+        "26.3": "Fabric 26.3"
+      },
+      "mods": [
+        "DistantHorizons-*.jar"
       ]
     }
   },

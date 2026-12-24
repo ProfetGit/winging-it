@@ -26,6 +26,8 @@ public abstract class AvatarRendererMixin {
         float head = state.yRot + state.bodyRot;
         state.bodyRot = Mth.rotLerp(s.up(), state.bodyRot, s.course());
         state.yRot = Mth.clamp(Mth.wrapDegrees(head - state.bodyRot), -75, 75);
+        // the name floats over the wing, not in it
+        if (state.nameTagAttachment != null) state.nameTagAttachment = state.nameTagAttachment.add(0, 0.95 * s.up(), 0);
         // the bundle in the hand is the wing overhead now
         if (state.rightHandItemStack.is(WingingIt.GLIDER)) state.rightHandItemState.clear();
         if (state.leftHandItemStack.is(WingingIt.GLIDER)) state.leftHandItemState.clear();
