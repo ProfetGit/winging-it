@@ -12,8 +12,29 @@ import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 //? if <1.21.2 {
-/*import net.minecraft.core.registries.Registries;
+/*import java.util.List;
+import java.util.Optional;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.levelgen.FlatLevelSource;
+import net.minecraft.world.level.levelgen.WorldDimensions;
+import net.minecraft.world.level.levelgen.flat.FlatLayerInfo;
+import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
+*///?}
+//? if <1.20.5 {
+/*import com.mojang.serialization.Lifecycle;
+import net.minecraft.core.MappedRegistry;
+*///?} else if <1.21.2 {
+/*import java.util.Map;
 *///?}
 
 /**
@@ -31,10 +52,34 @@ final class TestCompat {
 //?} else {
 /*        mc.createWorldOpenFlows().createFreshLevel(name,
             new LevelSettings(name, GameType.SURVIVAL, false, Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT),
-            new WorldOptions(42L, false, false),
-            access -> access.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), mc.gui.screen());
+            new WorldOptions(42L, false, false), TestCompat::testDimensions, mc.gui.screen());
 *///?}
     }
+
+//? if <1.21.2 {
+    /*// the newer game's test world, which every scene is written for: a flat desert, and a flat Nether and End
+    private static WorldDimensions testDimensions(RegistryAccess access) {
+        LevelStem overworld = flat(access, BuiltinDimensionTypes.OVERWORLD, Biomes.DESERT, Blocks.SANDSTONE, 67);
+        LevelStem nether = flat(access, BuiltinDimensionTypes.NETHER, Biomes.BASALT_DELTAS, Blocks.BASALT, 3);
+        LevelStem end = flat(access, BuiltinDimensionTypes.END, Biomes.THE_END, Blocks.END_STONE, 3);
+        //? if >=1.20.5 {
+        return new WorldDimensions(Map.of(LevelStem.OVERWORLD, overworld, LevelStem.NETHER, nether, LevelStem.END, end));
+        //?} else {
+        /^MappedRegistry<LevelStem> stems = new MappedRegistry<>(Registries.LEVEL_STEM, Lifecycle.stable());
+        stems.register(LevelStem.OVERWORLD, overworld, Lifecycle.stable());
+        stems.register(LevelStem.NETHER, nether, Lifecycle.stable());
+        stems.register(LevelStem.END, end, Lifecycle.stable());
+        return new WorldDimensions(stems.freeze());
+        ^///?}
+    }
+
+    private static LevelStem flat(RegistryAccess access, ResourceKey<DimensionType> type, ResourceKey<Biome> biome, Block block, int height) {
+        var biomes = access.lookupOrThrow(Registries.BIOME);
+        FlatLevelGeneratorSettings settings = FlatLevelGeneratorSettings
+            .getDefault(biomes, access.lookupOrThrow(Registries.STRUCTURE_SET), access.lookupOrThrow(Registries.PLACED_FEATURE))
+            .withBiomeAndLayers(List.of(new FlatLayerInfo(1, Blocks.BEDROCK), new FlatLayerInfo(height, block)), Optional.empty(), biomes.getOrThrow(biome));
+        return new LevelStem(access.lookupOrThrow(Registries.DIMENSION_TYPE).getOrThrow(type), new FlatLevelSource(settings));
+    }*///?}
 
     static void createNormalWorld(Minecraft mc, String name, long seed) {
         mc.createWorldOpenFlows().createFreshLevel(name,

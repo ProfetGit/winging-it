@@ -185,7 +185,11 @@ final class ViewScenes {
             if (in <= 0) return;
             int x = ox + W - Math.round(160 * in), y = oy + 1;
             g.clip(ox, oy, W, 34);
+            //? if >=1.20.2 {
             g.sprite(Identifier.withDefaultNamespace("toast/tutorial"), x, y, 160, 32);
+            //?} else {
+            /*g.blit(Identifier.withDefaultNamespace("textures/gui/toasts.png"), x, y, 0, 96, 160, 32, 256, 256);
+            *///?}
             glider(g, x + 8, y + 8);
             g.vanilla(I18n.get("hint.wingingit.title"), x + 30, y + 7, 0xFF500050, false);
             g.vanilla(t("hint.text", Minecraft.getInstance().options.keyJump.getTranslatedKeyMessage().getString()), x + 30, y + 18, 0xFF000000, false);
