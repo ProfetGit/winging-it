@@ -1,15 +1,72 @@
 package io.github.profetgit.wingingit.client;
 
+import io.github.profetgit.wingingit.Config;
+import io.github.profetgit.wingingit.flight.Glide;
+import io.github.profetgit.wingingit.net.GlideState;
+import io.github.profetgit.wingingit.net.WorldWind;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.world.entity.player.Player;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Client entry. */
+/** Client entry: the glider states the server sends, and everything that is drawn. */
 public final class WingingItClient implements ClientModInitializer {
     public static final Logger LOG = LoggerFactory.getLogger("Winging It");
+    /** Players said to glide before their own spawn packet came. */
+    private static final IntOpenHashSet EARLY = new IntOpenHashSet();
 
     @Override
     public void onInitializeClient() {
+        ClientPlayNetworking.registerGlobalReceiver(GlideState.TYPE, (msg, ctx) -> ctx.client().execute(() -> state(ctx.client(), msg)));
+        ClientPlayNetworking.registerGlobalReceiver(WorldWind.TYPE, (msg, ctx) -> ctx.client().execute(() -> ClientSky.set(msg.seed(), Config.rules(msg.rules()))));
+        ClientEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+            if (entity instanceof Player p && EARLY.remove(p.getId())) Glide.of(p).set(true);
+        });
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> {
+            EARLY.clear();
+            ClientSky.clear();
+        });
+        ClientTickEvents.END_CLIENT_TICK.register(WingingItClient::tick);
+        LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+            if (renderer instanceof AvatarRenderer<?> avatar) helper.register(new GliderLayer(avatar));
+        });
+        LevelRenderEvents.COLLECT_SUBMITS.register(ctx -> WindLines.submit(new Draw(ctx.poseStack(), ctx.submitNodeCollector())));
         LOG.info("Winging It client loaded");
+    }
+
+    private static void state(Minecraft mc, GlideState msg) {
+        if (mc.level == null) return;
+        if (!(mc.level.getEntity(msg.player()) instanceof Player p)) {
+            if (msg.open()) EARLY.add(msg.player());
+            else EARLY.remove(msg.player());
+            return;
+        }
+        // your own glider opens and folds here first; the server only ever takes it away
+        if (p == mc.player && msg.open()) return;
+        Glide.of(p).set(msg.open());
+    }
+
+    private static void tick(Minecraft mc) {
+        Config.poll();
+        if (mc.level == null || mc.player == null) {
+            WindLines.clear();
+            return;
+        }
+        if (mc.isPaused()) return;
+        for (Player p : mc.level.players()) {
+            Glide.of(p).tick();
+            GlidePose.of(p).tick(p);
+        }
+        LocalGlide.tick(mc.player);
+        WindLines.tick(mc);
     }
 }

@@ -1,0 +1,59 @@
+package io.github.profetgit.wingingit.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/** Your own view: both hands on the bar and the front edge of the wing along the top. The camera itself never rolls. */
+public final class FirstPerson {
+    /** Where the bar sits before the eye, and how far the wing tips forward so its front edge comes into view. */
+    static final float UP = 0.63f, AHEAD = 1.1f, TIP = 24;
+
+    private FirstPerson() {}
+
+    /** True when the glider took the place of the game's own hands. */
+    public static boolean submit(PoseStack ps, SubmitNodeCollector collector, AvatarRenderState state, float partial) {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer p = mc.player;
+        if (p == null || !GlidePose.of(p).shown()) return false;
+        GlidePose.Shown s = GlidePose.of(p).at(partial, p.tickCount + partial);
+        if (s.open() <= 0) return false;
+        float a = s.open() * s.open() * (3 - 2 * s.open()), sway = (float) Math.sin(s.sway() * 1.9f);
+        ps.pushPose();
+        // comes in from above, leans into the turn
+        ps.translate(0, 0.5f * (1 - a) + 0.006f * sway, 0);
+        ps.rotateDegrees(Axis.ZP, -s.bank() * 0.45f);
+        ps.pushPose();
+        ps.translate(0, UP, -AHEAD);
+        ps.rotateDegrees(Axis.XP, -TIP + s.nose() * 0.12f);
+        GliderMesh.draw(new Draw(ps, collector), s.open(), state.lightCoords);
+        ps.popPose();
+        if (!state.isInvisible) {
+            AvatarRenderer<?> r = mc.getEntityRenderDispatcher().getRenderer(state);
+            arm(ps, collector, state, r, 1);
+            arm(ps, collector, state, r, -1);
+        }
+        ps.popPose();
+        return true;
+    }
+
+    private static void arm(PoseStack ps, SubmitNodeCollector collector, AvatarRenderState state, AvatarRenderer<?> r, int side) {
+        Vector3f hand = new Vector3f(side * 0.375f, UP + 0.02f, -AHEAD + 0.01f), shoulder = new Vector3f(side * 0.78f, 0.22f, 0);
+        Vector3f along = new Vector3f(hand).sub(shoulder).normalize();
+        ps.pushPose();
+        ps.translate(hand.x, hand.y, hand.z);
+        ps.rotate(new Quaternionf().rotationTo(new Vector3f(0, 1, 0), along));
+        ps.rotateDegrees(Axis.YP, 180);
+        // the arm part hangs from its shoulder joint with the hand 10 pixels down: bring the hand to the bar
+        ps.translate(side * 6 / 16f, -11 / 16f, 0);
+        if (side > 0) r.renderRightHand(ps, collector, state.lightCoords, state.skin.body().texturePath(), state.showRightSleeve);
+        else r.renderLeftHand(ps, collector, state.lightCoords, state.skin.body().texturePath(), state.showLeftSleeve);
+        ps.popPose();
+    }
+}

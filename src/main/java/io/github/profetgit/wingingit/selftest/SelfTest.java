@@ -51,6 +51,10 @@ public final class SelfTest {
             WingingItClient.LOG.info("[selftest] step {}/{} screen={}", index, steps == null ? 0 : steps.size(),
                 mc.gui.screen() == null ? null : mc.gui.screen().getClass().getSimpleName());
         }
+        if (steps == null && mode.startsWith("mp-")) {
+            if (mc.level == null || mc.player == null || mc.gui.screen() != null) return;
+            steps = Scenarios.multiplayer(mode).steps;
+        }
         if (steps == null) {
             if (WARM && keepWorld && mc.level != null) {
                 record("boot", true, "warm client, world kept");

@@ -3,8 +3,19 @@
   "minVersion": "0.8",
   "package": "io.github.profetgit.wingingit.mixin",
   "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PlayerMixin",
+    "ServerGamePacketListenerImplMixin",
+    "ServerPlayerMixin"
+  ],
   "client": [
-    "MinecraftMixin"
+    "MinecraftMixin",
+    "client.AvatarRendererMixin",
+    "client.FirstPersonHandsMixin",
+    "client.LocalPlayerMixin",
+    "client.ParticleLightMixin",
+    "client.PlayerClientMixin",
+    "client.PlayerModelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

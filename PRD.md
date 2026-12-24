@@ -104,7 +104,7 @@ All numbers are guesses, tuned at the M1 feel check, live in `config/wingingit.j
 |---|---|---|---|
 | Ridge | in front of any slope or cliff the wind blows against | up to 4 blocks/s, by steepness and wind | 24 blocks over the crest |
 | Warm air | columns 12 to 18 wide over sand, terracotta, bare stone, farmland, savanna and badlands; clear days, 2 h after sunrise to sunset | 3 blocks/s in the middle | 96 above ground, at most y 256 |
-| Campfire | above a lit campfire | 4 blocks/s | 12, with hay under it 28 |
+| Campfire | above a lit campfire | 5.5 blocks/s (4 was too weak to take off, M1) | 12, with hay under it 28 |
 | Lava, magma, fire | above it | 3 blocks/s | 16, over lava lakes 40 |
 
 - Behind a crest the air sinks 1 block/s: a reason to stay on the windy side. Never more, so it can't slam anyone.
