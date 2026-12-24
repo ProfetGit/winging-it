@@ -37,17 +37,21 @@ final class Pilot extends RemotePlayer {
     static Consumer<Minecraft> spawn(double x, double up, double z, float yaw, int dye) {
         return mc -> {
             gone().accept(mc);
-            Pilot p = new Pilot(mc);
-            p.setPos(x, Scenarios.ground + up, z);
-            p.setOldPosAndRot();
-            p.yaw = yaw;
-            p.turn();
-            ItemStack stack = new ItemStack(WingingIt.GLIDER);
-            if (dye >= 0) stack.set(DataComponents.DYED_COLOR, new net.minecraft.world.item.component.DyedItemColor(dye));
-            p.setItemInHand(InteractionHand.MAIN_HAND, stack);
-            mc.level.addEntity(p);
-            now = p;
+            now = make(mc, x, Scenarios.ground + up, z, yaw, dye);
         };
+    }
+
+    static Pilot make(Minecraft mc, double x, double y, double z, float yaw, int dye) {
+        Pilot p = new Pilot(mc);
+        p.setPos(x, y, z);
+        p.setOldPosAndRot();
+        p.yaw = yaw;
+        p.turn();
+        ItemStack stack = new ItemStack(WingingIt.GLIDER);
+        if (dye >= 0) stack.set(DataComponents.DYED_COLOR, new net.minecraft.world.item.component.DyedItemColor(dye));
+        p.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        mc.level.addEntity(p);
+        return p;
     }
 
     static Consumer<Minecraft> gone() {

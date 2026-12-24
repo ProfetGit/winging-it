@@ -121,7 +121,7 @@ final class BodyScenes {
 
     /** The wing from every side on another flyer, the way others see it, and every move as a clip. */
     private static void cloth(Script s) {
-        s.run(calm()).run(cmd("gamemode spectator @p")).run(cmd("time set 2000")).run(mc -> mc.options.fov().set(50)).run(cmd("tp @p 0.5 {g90} 0.5")).waitTicks(20);
+        s.run(calm()).run(cmd("gamerule send_command_feedback false")).run(cmd("gamemode spectator @p")).run(cmd("time set 2000")).run(mc -> mc.options.fov().set(50)).run(cmd("tp @p 0.5 {g90} 0.5")).waitTicks(20);
         float[][] views = {{0, -12, 4.2f}, {180, -8, 4.2f}, {90, 4, 4.2f}, {35, 35, 4.4f}, {145, -35, 4.4f}, {0, 75, 4.4f}};
         s.run(Pilot.spawn(0.5, 90, 0.5, 0, -1)).run(mc -> Pilot.now.open(0, -2, 9));
         for (int i = 0; i < views.length; i++) {
@@ -144,6 +144,9 @@ final class BodyScenes {
         // opening after a run off an edge, from the side
         s.run(Pilot.spawn(0.5, 90, 0.5, 0, 0xB02E26)).run(mc -> Pilot.now.setDeltaMovement(0, 0.1, 0.28)).run(Pilot.ride(80, 4, 5.2f)).each(9, Pilot::follow)
             .run(mc -> SelfTest.startCapture("m_open", 150)).each(2, Pilot::follow).run(mc -> Pilot.now.open(0, -3.4, 5.6)).each(60, Pilot::follow);
+        done(s);
+        s.run(Pilot.ride(150, 6, 4.4f)).each(6, Pilot::follow).run(mc -> SelfTest.startCapture("m_fold", 90)).each(4, Pilot::follow).run(mc -> Pilot.now.fold()).each(12, Pilot::follow)
+            .run(mc -> Pilot.now.open(0, -3.4, 7)).each(20, Pilot::follow);
         done(s);
         // left and right
         s.run(Pilot.ride(0, 6, 5)).run(mc -> SelfTest.startCapture("m_turn", 180))

@@ -32,20 +32,30 @@ public final class GlidePose {
      */
     public record Shown(float open, float bank, float nose, float trail, float lean, float fill, float snap, float ripple, float wave,
                         float left, float right, float roof, float flare, float fast, float legs, float course, int color, boolean torn) {
-        /** Eased unfolding, for the arms and the tilt. */
-        public float up() {
-            return open * open * (3 - 2 * open);
+        /** First the arms lift the rolled bundle: 0..1, eased. */
+        public float arms() {
+            return smooth(open / 0.42f);
         }
 
-        /** The hands go up first, the cloth follows. */
-        public float reach() {
-            float t = Math.min(1, open * 1.9f);
+        /** Then it unrolls: 0 while it is still a bundle in the hand. */
+        public float cloth() {
+            return Mth.clamp((open - 0.36f) / 0.64f, 0, 1);
+        }
+
+        /** The unrolling, eased: the body hangs as the cloth catches. */
+        public float up() {
+            return smooth(cloth());
+        }
+
+        private static float smooth(float t) {
+            t = Mth.clamp(t, 0, 1);
             return t * t * (3 - 2 * t);
         }
     }
 
     public static final RenderStateDataKey<Shown> KEY = RenderStateDataKey.create(() -> "wingingit glide");
-    private static final float STEP = (float) (GlidePhysics.DT / GlidePhysics.UNFOLD), FOLD = 0.25f;
+    /** Ticks to open and to roll it up again. */
+    private static final float STEP = 1 / 6f, FOLD = 1 / 7f;
 
     private final Spring bank = new Spring(8, 0.75f), nose = new Spring(7, 0.8f), trail = new Spring(6.2f, 0.34f), lean = new Spring(7, 0.42f),
         fill = new Spring(10, 0.55f), snap = new Spring(17, 0.22f), ripple = new Spring(8, 1), left = new Spring(9, 0.9f), right = new Spring(9, 0.9f),

@@ -81,6 +81,7 @@ public final class SelfTest {
     }
 
     public static void onFrame(Minecraft mc) {
+        PerfScenes.frame();
         if (captureLeft <= 0) return;
         Path file = Path.of(out, "frames", captureName, String.format("f%03d.png", captureFrame++));
         captureLeft--;

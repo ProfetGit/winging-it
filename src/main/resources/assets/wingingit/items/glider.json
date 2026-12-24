@@ -11,33 +11,73 @@
      "on_shelf"
     ],
     "model": {
-     "type": "minecraft:range_dispatch",
-     "property": "minecraft:damage",
-     "normalize": true,
-     "entries": [
+     "type": "minecraft:select",
+     "property": "minecraft:component",
+     "component": "minecraft:dyed_color",
+     "cases": [
       {
-       "threshold": 0.997,
+       "when": 1908001,
        "model": {
-        "type": "minecraft:model",
-        "model": "wingingit:item/glider_torn",
-        "tints": [
+        "type": "minecraft:range_dispatch",
+        "property": "minecraft:damage",
+        "normalize": true,
+        "entries": [
          {
-          "type": "minecraft:dye",
-          "default": -859456
+          "threshold": 0.997,
+          "model": {
+           "type": "minecraft:model",
+           "model": "wingingit:item/glider_torn_dark",
+           "tints": [
+            {
+             "type": "minecraft:dye",
+             "default": -859456
+            }
+           ]
+          }
          }
-        ]
+        ],
+        "fallback": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider_dark",
+         "tints": [
+          {
+           "type": "minecraft:dye",
+           "default": -859456
+          }
+         ]
+        }
        }
       }
      ],
      "fallback": {
-      "type": "minecraft:model",
-      "model": "wingingit:item/glider",
-      "tints": [
+      "type": "minecraft:range_dispatch",
+      "property": "minecraft:damage",
+      "normalize": true,
+      "entries": [
        {
-        "type": "minecraft:dye",
-        "default": -859456
+        "threshold": 0.997,
+        "model": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider_torn",
+         "tints": [
+          {
+           "type": "minecraft:dye",
+           "default": -859456
+          }
+         ]
+        }
        }
-      ]
+      ],
+      "fallback": {
+       "type": "minecraft:model",
+       "model": "wingingit:item/glider",
+       "tints": [
+        {
+         "type": "minecraft:dye",
+         "default": -859456
+        }
+       ]
+      }
      }
     }
    }

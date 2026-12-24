@@ -107,7 +107,7 @@ public final class GliderMesh {
         d.pose.pushPose();
         // rolled up it is a bundle held at the bar
         float size = 0.55f + 0.45f * a;
-        d.pose.translate(0, -0.28f * (1 - a), 0);
+        d.pose.translate(0, -0.10f * (1 - a), 0);
         d.pose.scale(size, size * (1 - 0.62f * s.roof()), size);
         for (Part p : roots()) part(d, p, s, light);
         d.pose.popPose();
@@ -146,7 +146,7 @@ public final class GliderMesh {
     /** How far a panel is turned up from flat, degrees. */
     private static float panel(Part p, GlidePose.Shown s) {
         int i = p.step - 1;
-        float k = Mth.clamp((s.open() - START[i]) / (1 - START[2]), 0, 1);
+        float k = Mth.clamp((s.cloth() - START[i]) / (1 - START[2]), 0, 1);
         k = 1 - (1 - k) * (1 - k);
         float far = (i + 1) / 3f;
         // loaded cloth bows upward, tips most; slack cloth hangs; a dive pulls it flat
@@ -166,6 +166,6 @@ public final class GliderMesh {
         float calm = Mth.sin(s.wave() * 1.35f - phase) * (3 + 4 * s.fast() + 13 * s.ripple());
         float quick = Mth.sin(s.wave() * 3.1f - phase * 1.6f) * (1.2f + 4 * s.fast());
         float hang = 9 - 9 * s.fast() - 5 * (s.fill() - 0.75f) + 8 * s.ripple() - 20 * s.snap();
-        return (hang + calm + quick) * s.open();
+        return (hang + calm + quick) * s.cloth();
     }
 }

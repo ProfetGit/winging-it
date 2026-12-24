@@ -44,6 +44,7 @@ final class Scenarios {
         BodyScenes.build(s, only);
         SurvivalScenes.build(s, only);
         UiScenes.build(s, only);
+        PerfScenes.build(s, only);
         return s;
     }
 

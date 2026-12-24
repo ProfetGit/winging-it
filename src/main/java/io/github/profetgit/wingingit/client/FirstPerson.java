@@ -18,13 +18,21 @@ public final class FirstPerson {
 
     private FirstPerson() {}
 
+    /** While the bundle is on its way up (or down again), the game's own hand carries it out of the top of the view. */
+    public static float carry(float partial) {
+        LocalPlayer p = Minecraft.getInstance().player;
+        if (p == null || !GlidePose.of(p).shown()) return 0;
+        GlidePose.Shown s = GlidePose.of(p).at(partial);
+        return s.cloth() > 0 ? 0 : s.arms() * 1.1f;
+    }
+
     /** True when the glider took the place of the game's own hands. */
     public static boolean submit(PoseStack ps, SubmitNodeCollector collector, AvatarRenderState state, float partial) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
         if (p == null || !GlidePose.of(p).shown()) return false;
         GlidePose.Shown s = GlidePose.of(p).at(partial);
-        if (s.open() <= 0) return false;
+        if (s.cloth() <= 0) return false;
         float a = s.up(), sway = (float) Math.sin(s.wave() * 0.4f), share = (float) Config.get().view.wing;
         if (share <= 0) return true;
         ps.pushPose();

@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
 import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -14,9 +15,24 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Runs before Punchy (priority 1000), which draws its own hands from the same spot. */
 @Mixin(value = FirstPersonHandsAndItemsRenderer.class, priority = 500)
 public abstract class FirstPersonHandsMixin {
+    @Unique
+    private float wingingit$carried;
+
     @Inject(method = "submitHandsWithItems", at = @At("HEAD"), cancellable = true)
     private void wingingit$bar(float partial, PoseStack ps, SubmitNodeCollector collector, PlayerRenderState player,
                                FirstPersonHandsAndItemsRenderState state, CallbackInfo ci) {
-        if (player.avatarRenderState != null && FirstPerson.submit(ps, collector, player.avatarRenderState, partial)) ci.cancel();
+        if (player.avatarRenderState != null && FirstPerson.submit(ps, collector, player.avatarRenderState, partial)) {
+            ci.cancel();
+            return;
+        }
+        wingingit$carried = FirstPerson.carry(partial);
+        if (wingingit$carried > 0) ps.translate(0, wingingit$carried, 0);
+    }
+
+    @Inject(method = "submitHandsWithItems", at = @At("RETURN"))
+    private void wingingit$back(float partial, PoseStack ps, SubmitNodeCollector collector, PlayerRenderState player,
+                                FirstPersonHandsAndItemsRenderState state, CallbackInfo ci) {
+        if (wingingit$carried > 0) ps.translate(0, -wingingit$carried, 0);
+        wingingit$carried = 0;
     }
 }

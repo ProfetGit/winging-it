@@ -23,7 +23,7 @@ public final class GliderLayer extends RenderLayer<AvatarRenderState, PlayerMode
     @Override
     public void submit(PoseStack ps, SubmitNodeCollector collector, int light, AvatarRenderState state, float yRot, float xRot) {
         GlidePose.Shown s = state.getData(GlidePose.KEY);
-        if (s == null) return;
+        if (s == null || s.cloth() <= 0) return;
         ps.pushPose();
         // model space hangs upside down with the feet at 1.5: raised hands close at -0.5
         ps.translate(0, -0.5f, 0);
@@ -56,7 +56,7 @@ public final class GliderLayer extends RenderLayer<AvatarRenderState, PlayerMode
     public static void pose(PlayerModel m, GlidePose.Shown s) {
         float a = s.up(), slow = 1 - s.fast(), rad = (float) (Math.PI / 180);
         float one = Mth.sin(s.wave() * 0.37f), two = Mth.sin(s.wave() * 0.29f + 1.3f);
-        float hands = s.reach();
+        float hands = s.arms();
         set(m.rightArm, hands, -3.10f, 0, 0.06f);
         set(m.leftArm, hands, -3.10f, 0, -0.06f);
         float lag = Mth.clamp(s.legs(), -40, 40) * 0.8f * rad, reach = s.flare();
