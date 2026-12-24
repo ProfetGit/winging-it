@@ -4,6 +4,7 @@
   "package": "io.github.profetgit.wingingit.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "ItemStackMixin",
     "PlayerMixin",
     "ServerGamePacketListenerImplMixin",
     "ServerPlayerMixin"
@@ -11,6 +12,8 @@
   "client": [
     "MinecraftMixin",
     "client.AvatarRendererMixin",
+    "client.BusyHandsMixin",
+    "client.BusyPlayerMixin",
     "client.FirstPersonHandsMixin",
     "client.LocalPlayerMixin",
     "client.ParticleLightMixin",

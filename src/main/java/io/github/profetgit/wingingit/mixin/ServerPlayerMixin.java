@@ -9,16 +9,16 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Being moved elsewhere folds the glider. */
+/** Being moved elsewhere folds the glider and ends the flight. */
 @Mixin(ServerPlayer.class)
 public abstract class ServerPlayerMixin {
     @Inject(method = "teleport(Lnet/minecraft/world/level/portal/TeleportTransition;)Lnet/minecraft/server/level/ServerPlayer;", at = @At("HEAD"))
     private void wingingit$teleport(TeleportTransition transition, CallbackInfoReturnable<ServerPlayer> cir) {
-        GlideServer.close((ServerPlayer) (Object) this, true);
+        GlideServer.moved((ServerPlayer) (Object) this);
     }
 
     @Inject(method = "teleportTo(DDD)V", at = @At("HEAD"))
     private void wingingit$teleportTo(double x, double y, double z, CallbackInfo ci) {
-        GlideServer.close((ServerPlayer) (Object) this, true);
+        GlideServer.moved((ServerPlayer) (Object) this);
     }
 }

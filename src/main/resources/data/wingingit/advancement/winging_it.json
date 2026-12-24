@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:adventure/root",
+  "criteria": {
+    "flight": {
+      "conditions": {},
+      "trigger": "wingingit:flight"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.wingingit.winging_it.description"
+    },
+    "icon": {
+      "id": "wingingit:glider"
+    },
+    "title": {
+      "translate": "advancements.wingingit.winging_it.title"
+    }
+  },
+  "requirements": [
+    [
+      "flight"
+    ]
+  ]
+}
