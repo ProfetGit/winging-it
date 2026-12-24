@@ -52,7 +52,12 @@ public final class LandingCard {
         return text.getString();
     }
 
+//? if >=26.4 {
+    /*private static void draw(GuiGraphicsExtractor graphics) {
+        DeltaTracker delta = graphics.deltaTracker();
+    *///?} else {
     private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+    //?}
         Minecraft mc = Minecraft.getInstance();
         if (left <= 0 || mc.player == null) return;
         float t = left - delta.getGameTimeDeltaPartialTick(false);
