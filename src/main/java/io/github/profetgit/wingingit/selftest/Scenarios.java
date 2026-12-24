@@ -21,7 +21,7 @@ final class Scenarios {
     private Scenarios() {}
 
     /** The flat test world's ground, and where a scene's flight started. */
-    private static int ground;
+    static int ground;
     private static Vec3 start = Vec3.ZERO, land = Vec3.ZERO;
     private static double top, jolt, lastLift, best;
     private static int aloft;
@@ -40,6 +40,10 @@ final class Scenarios {
         if (only.equals("all") || only.contains("glide")) glide(s);
         if (only.equals("all") || only.contains("campfire")) campfire(s);
         if (only.equals("all") || only.contains("ridge")) ridge(s);
+        AirScenes.build(s, only);
+        BodyScenes.build(s, only);
+        SurvivalScenes.build(s, only);
+        UiScenes.build(s, only);
         return s;
     }
 
@@ -218,7 +222,7 @@ final class Scenarios {
     }
 
     /** Back and forth along the cliff's windy side, turning away from it at each end. */
-    private static void soar(Minecraft mc) {
+    static void soar(Minecraft mc) {
         if (!open(mc)) return;
         aloft++;
         Player p = mc.player;
@@ -233,7 +237,7 @@ final class Scenarios {
     }
 
     /** Round a point, slowly. */
-    private static void circle(Minecraft mc, double cx, double cz, double radius) {
+    static void circle(Minecraft mc, double cx, double cz, double radius) {
         Player p = mc.player;
         double dx = p.getX() - cx, dz = p.getZ() - cz, r = Math.max(0.1, Math.hypot(dx, dz));
         double in = Math.clamp((r - radius) * 0.5, -1, 1.2);
@@ -242,7 +246,7 @@ final class Scenarios {
     }
 
     /** Turns the head there the way a hand on the mouse would. */
-    private static void aim(Player p, double yaw, double pitch) {
+    static void aim(Player p, double yaw, double pitch) {
         p.setYRot(p.getYRot() + (float) Math.clamp(GlidePhysics.wrap(yaw - p.getYRot()), -9, 9));
         p.setXRot((float) pitch);
     }
@@ -305,7 +309,7 @@ final class Scenarios {
     // ------------------------------------------------------------------ helpers
 
     /** One line a second while flying, for reading a flight back from the log. */
-    private static void trace(Minecraft mc) {
+    static void trace(Minecraft mc) {
         GlidePhysics f = Glide.of(mc.player).flight;
         if (!open(mc) || f == null || mc.player.tickCount % 10 != 0) return;
         WingingItClient.LOG.info("[selftest] fly t {} at {} speed {} path {} lift {} yaw {} heading {}", String.format(Locale.ROOT, "%.2f", f.time),
@@ -316,44 +320,44 @@ final class Scenarios {
         return Glide.of(mc.player).open();
     }
 
-    private static boolean server(Minecraft mc) {
+    static boolean server(Minecraft mc) {
         var p = mc.getSingleplayerServer().getPlayerList().getPlayer(mc.player.getUUID());
         return p != null && Glide.of(p).open();
     }
 
     /** Up in the air, then opens. */
-    private static void drop(Script s, int up) {
+    static void drop(Script s, int up) {
         s.run(cmd("tp @p 0.5 {g" + up + "} 0.5 0 0")).waitTicks(4).run(tap(true)).waitTicks(2).run(tap(false)).waitTicks(2);
     }
 
-    private static Consumer<Minecraft> tap(boolean down) {
+    static Consumer<Minecraft> tap(boolean down) {
         return mc -> mc.options.keyJump.setDown(down);
     }
 
-    private static Consumer<Minecraft> look(float yaw, float pitch) {
+    static Consumer<Minecraft> look(float yaw, float pitch) {
         return mc -> {
             mc.player.setYRot(yaw);
             mc.player.setXRot(pitch);
         };
     }
 
-    private static Consumer<Minecraft> camera(CameraType type) {
+    static Consumer<Minecraft> camera(CameraType type) {
         return mc -> mc.options.setCameraType(type);
     }
 
-    private static Consumer<Minecraft> calm() {
+    static Consumer<Minecraft> calm() {
         return mc -> Sky.force = Wind.Now.CALM;
     }
 
-    private static Consumer<Minecraft> give() {
+    static Consumer<Minecraft> give() {
         return cmd("item replace entity @p hotbar.0 with " + WingingIt.ID + ":glider").andThen(mc -> mc.player.getInventory().setSelectedSlot(0));
     }
 
-    private static Consumer<Minecraft> heal() {
+    static Consumer<Minecraft> heal() {
         return cmd("effect give @p instant_health 1 10");
     }
 
-    private static java.util.function.Function<Minecraft, String> unhurt() {
+    static java.util.function.Function<Minecraft, String> unhurt() {
         return mc -> mc.player.getHealth() >= mc.player.getMaxHealth() ? null : "health " + mc.player.getHealth();
     }
 

@@ -26,6 +26,8 @@ public final class Config {
         public Lift.Tuning lift = new Lift.Tuning();
         /** Times the wind's strength, and the share of it that carries a glider along. */
         public double wind = 1, drift = 0.25;
+        /** Flying wears the glider out. */
+        public boolean wear = true;
     }
 
     public static final class Lines {
@@ -34,11 +36,22 @@ public final class Config {
         public double range = 48, alpha = 0.9, size = 1;
     }
 
+    /** What only this player sees and hears. */
+    public static final class View {
+        /** The one-time hint on how to open it, and the distance card after a long flight. */
+        public boolean hint = true, landing = true;
+        /** How much the view widens in a dive (0..1 of the full 8%), and how much of the wing shows in first person (0..1). */
+        public double widen = 1, wing = 1;
+        /** Loudness of the air and the cloth, 0..1. */
+        public double sound = 1;
+    }
+
     /** Goes up when the default flight or lift numbers change: an older file then takes the new ones. */
     private static final int VERSION = 2;
     public int version = VERSION;
     public Rules rules = new Rules();
     public Lines lines = new Lines();
+    public View view = new View();
 
     private static volatile Config current = new Config();
     private static volatile int generation;
@@ -78,6 +91,10 @@ public final class Config {
         c.version = VERSION;
         if (c.lines == null) c.lines = new Lines();
         sane(c.rules);
+        if (c.view == null) c.view = new View();
+        c.view.widen = range(c.view.widen, 0, 1, 1);
+        c.view.wing = range(c.view.wing, 0, 1, 1);
+        c.view.sound = range(c.view.sound, 0, 1, 1);
         c.lines.count = Math.clamp(c.lines.count, 0, 200);
         c.lines.range = range(c.lines.range, 8, 128, 48);
         c.lines.alpha = range(c.lines.alpha, 0, 1, 0.9);
@@ -88,6 +105,18 @@ public final class Config {
         String test = System.getProperty("wingingit.rules");
         if (test != null) c.rules = rules(test);
         current = c;
+    }
+
+    /** Writes what the settings screen changed; the next poll leaves it alone. */
+    public static synchronized void save() {
+        generation++;
+        JsonObject raw = new JsonObject();
+        try {
+            if (Files.exists(FILE) && JsonParser.parseString(Files.readString(FILE)) instanceof JsonObject o) raw = o;
+        } catch (IOException | RuntimeException e) {
+            // a broken file is replaced by what the screen shows
+        }
+        write(GSON.toJsonTree(current).getAsJsonObject(), raw);
     }
 
     /** Values that would break the flight sums are pulled back into range. */

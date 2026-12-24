@@ -65,6 +65,11 @@ public final class Sky implements Lift.Ground {
         return now;
     }
 
+    /** How hard a gust blows right now, 0 (none) to 1. */
+    public double gust() {
+        return 0;
+    }
+
     /** Rising air at a point, from the terrain and the fires given. */
     public double lift(double x, double y, double z, List<Fires.Fire> fires) {
         return Lift.strongest(ridge(x, y, z), fire(x, y, z, fires));

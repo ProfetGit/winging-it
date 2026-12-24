@@ -1,6 +1,7 @@
 package io.github.profetgit.wingingit;
 
 import io.github.profetgit.wingingit.flight.GlideServer;
+import io.github.profetgit.wingingit.item.GliderItem;
 import io.github.profetgit.wingingit.net.GlideRequest;
 import io.github.profetgit.wingingit.net.GlideState;
 import io.github.profetgit.wingingit.net.WorldWind;
@@ -35,7 +36,7 @@ public final class WingingIt implements ModInitializer {
     public void onInitialize() {
         Config.load();
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id("glider"));
-        GLIDER = Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key).stacksTo(1)));
+        GLIDER = Registry.register(BuiltInRegistries.ITEM, key, new GliderItem(new Item.Properties().setId(key).stacksTo(1)));
         CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("tools_and_utilities")))
             .register(out -> out.accept(GLIDER));
 
