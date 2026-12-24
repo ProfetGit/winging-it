@@ -18,6 +18,9 @@
     ],
     "client": [
       "io.github.profetgit.wingingit.client.WingingItClient"
+    ],
+    "modmenu": [
+      "io.github.profetgit.wingingit.client.settings.ModMenuEntry"
     ]
   },
   "mixins": [

@@ -1,6 +1,7 @@
 package io.github.profetgit.wingingit.client;
 
 import io.github.profetgit.wingingit.Config;
+import io.github.profetgit.wingingit.client.settings.WingingSettings;
 import io.github.profetgit.wingingit.flight.Glide;
 import io.github.profetgit.wingingit.net.GlideState;
 import io.github.profetgit.wingingit.net.WorldWind;
@@ -40,6 +41,7 @@ public final class WingingItClient implements ClientModInitializer {
             if (renderer instanceof AvatarRenderer<?> avatar) helper.register(new GliderLayer(avatar));
         });
         LevelRenderEvents.COLLECT_SUBMITS.register(ctx -> WindLines.submit(new Draw(ctx.poseStack(), ctx.submitNodeCollector())));
+        WingingSettings.register();
         LOG.info("Winging It client loaded");
     }
 
