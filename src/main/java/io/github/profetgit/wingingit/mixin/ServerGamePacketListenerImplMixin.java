@@ -83,20 +83,27 @@ public abstract class ServerGamePacketListenerImplMixin
     //? if <1.21 {
     /*@Unique
     private Vec3 wingingit$from, wingingit$moved = Vec3.ZERO;
+    @Unique
+    private int wingingit$heard;
 
+    // like the newer games: a client that goes quiet is standing still, not holding its last speed
     @Override
     public Vec3 wingingit$known() {
-        return wingingit$moved;
+        return player.tickCount - wingingit$heard > 1 ? Vec3.ZERO : wingingit$moved;
     }
 
-    @Inject(method = "handleMovePlayer", at = @At("HEAD"))
+    // not at HEAD: that also runs on the network thread, before the packet is queued for the game thread
+    @Inject(method = "handleMovePlayer", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
+        target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/server/level/ServerLevel;)V"))
     private void wingingit$movingFrom(ServerboundMovePlayerPacket packet, CallbackInfo ci) {
         wingingit$from = player.position();
     }
 
     @Inject(method = "handleMovePlayer", at = @At("RETURN"))
     private void wingingit$movedBy(ServerboundMovePlayerPacket packet, CallbackInfo ci) {
-        if (wingingit$from != null) wingingit$moved = player.position().subtract(wingingit$from);
+        if (wingingit$from == null) return;
+        wingingit$moved = player.position().subtract(wingingit$from);
+        wingingit$heard = player.tickCount;
     }
     *///?}
 }

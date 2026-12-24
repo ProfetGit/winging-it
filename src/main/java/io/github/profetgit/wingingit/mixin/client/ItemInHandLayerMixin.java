@@ -1,5 +1,7 @@
 package io.github.profetgit.wingingit.mixin.client;
 
+// before 26 the classes in mixin/old take its place
+//? if >=26.1 {
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.profetgit.wingingit.WingingIt;
 import io.github.profetgit.wingingit.client.GlidePose;
@@ -27,3 +29,4 @@ public abstract class ItemInHandLayerMixin {
         if (s != null) GliderLayer.across(ps, s, arm);
     }
 }
+//?}
