@@ -34,6 +34,15 @@
     if (f === 'down') return { uv: [96 + from[0], 20 - to[2], 96 + to[0], 20 - from[2]], rot: 0 };
     return M.seam(f, w, h, from, to, key);
   };
+  // a patch's sides take the stitched gap beside it, so a hole that runs off the patch takes its side wall with it
+  M.pad = (f, w, h, from, to, key) => {
+    const x0 = from[0] + 32, x1 = to[0] + 32, z0 = from[2] + 20, z1 = to[2] + 20;
+    if (f === 'north') return { uv: [x0, z0 - 1, x1, z0], rot: 0 };
+    if (f === 'south') return { uv: [x0, z1, x1, z1 + 1], rot: 0 };
+    if (f === 'east') return { uv: [x1, z0, x1 + 1, z1], rot: 90 };
+    if (f === 'west') return { uv: [x0 - 1, z0, x0, z1], rot: 90 };
+    return M.plan(f, w, h, from, to, key);
+  };
   const ROW = { north: 0, up: 8, south: 16, down: 24 };
   M.roll = (f, w, h, from, to, key) => (f in ROW)
     ? { uv: [from[0] + 32, 88 + ROW[f], to[0] + 32, 88 + ROW[f] + h], rot: 0 }
@@ -117,33 +126,33 @@
       if (!keel) {
         for (let z = zf, k = 0; z < zr; z += 2, k++) {
           const end = Math.min(z + 2, zr), thread = k % 2 === 1;
-          B.box(g, S, [x0, 13, z], [x0 + 1, 15, end], thread ? M.thread : M.plan, thread ? 'frame' : 'cloth', { skip: ['east'], seam: true });
+          B.box(g, S, [x0, 13, z], [x0 + 1, 15, end], thread ? M.thread : M.plan, thread ? 'frame' : 'cloth', { skip: ['east'], seam: true, inflate: thread ? 0.03 : 0.06 });
         }
       }
       // raised quilt squares, on top only: underneath the wing is smooth
       const a = keel ? -3 : x0 + 1, b = keel ? 3 : x1 - 1;
       for (const [z0, z1] of [[zf + 3, -4 + o], [-2 + o, 1 + o], [3 + o, zr]])
-        if (z1 - z0 >= 1) B.box(g, S, [a, 15, z0], [b, 16, z1], M.plan, 'cloth', { skip: ['down'] });
+        if (z1 - z0 >= 1) B.box(g, S, [a, 14.5, z0], [b, 15.5, z1], M.pad, 'cloth', { skip: ['down'] });
       // fat rolled leading edge, one strap on each side
       const rf = zf - 3;
-      B.box(g, S, [x0, 12, rf], [x1, 17, zf + 1], M.roll, 'cloth');
-      B.box(g, S, [x0, 13, rf - 1], [x1, 16, rf], M.roll, 'cloth');
+      B.box(g, S, [x0, 12, rf], [x1, 17, zf + 1], M.roll, 'cloth', { inflate: i % 2 ? 0.06 : 0 });
+      B.box(g, S, [x0, 13, rf - 1], [x1, 16, rf], M.roll, 'cloth', { inflate: i % 2 ? 0.09 : 0.03 });
       if (i === 2) B.box(g, S, [x0, 12, rf], [x0 + 2, 17, zf + 1], M.leather, 'frame', { inflate: 0.35 });
       // hinge tongue, hidden inside the neighbour
       if (!keel) B.box(g, S, [x0 - 1, 13, zf + 1], [x0, 15, zr], M.plan, 'cloth', { inflate: -0.15 });
       // thin soft scallop, one px of wool
       const hem = M.hem(zr);
-      B.box(flap, S, [x0, 13.5, zr], [x1, 14.5, zr + 2], hem, 'cloth', { inflate: -0.02 });
-      B.box(flap, S, [x0 + 1, 13.5, zr + 2], [x1 - 1, 14.5, zr + 3], hem, 'cloth');
-      B.box(flap, S, [x0 + 2, 13.5, zr + 3], [x1 - 2, 14.5, zr + 4], hem, 'cloth');
+      B.box(flap, S, [x0, 13.5, zr], [x1, 14.5, zr + 2], hem, 'cloth', { inflate: 0.06 });
+      B.box(flap, S, [x0 + 1, 13.5, zr + 2], [x1 - 1, 14.5, zr + 3], hem, 'cloth', { inflate: 0.03 });
+      B.box(flap, S, [x0 + 2, 13.5, zr + 3], [x1 - 2, 14.5, zr + 4], hem, 'cloth', { inflate: 0.06 });
     };
     panel(C.keel, C.keel_flap, 0, -4, 4, 0);
     for (const [n, s] of SIDES) for (let i = 1; i <= 3; i++) panel(C[n + i], C[n + i + '_flap'], s, COLS[i - 1], COLS[i], i);
     // rounded wing tips
     for (const [n, s] of SIDES) {
       const g = C[n + '3'];
-      B.box(g, s, [25, 13, -6], [27, 15, 5], M.plan, 'cloth');
-      B.box(g, s, [27, 13, -4], [28, 15, 3], M.plan, 'cloth');
+      B.box(g, s, [25, 13, -6], [27, 15, 5], M.plan, 'cloth', { inflate: 0.06 });
+      B.box(g, s, [27, 13, -4], [28, 15, 3], M.plan, 'cloth', { inflate: 0.09 });
       B.box(g, s, [25, 13, -9], [27, 16, -6], M.roll, 'cloth');
       B.box(g, s, [25, 13, -6], [28, 16, -4], M.leather, 'frame', { inflate: 0.1 });
     }
@@ -161,21 +170,30 @@
       return { lo, hi };
     });
   }
-  // boxes that run into each other get different inflates, so no two of their faces share a plane
+  // boxes that run into each other get different inflates, so no two of their faces share a plane: at rest and with
+  // the outer panels bent at their hinges. Only ever outwards, so no joint opens.
+  const POSES = [[], [[3, 12]], [[3, -12]], [[2, 12], [3, 12]], [[2, -12], [3, -12]]];
+  function bend(pose, way) {
+    for (const [step, deg] of pose) for (const [name, s] of SIDES) Group.all.find(g => g.name === name + step).rotation[2] += way * s * deg;
+    Canvas.updateAll();
+  }
   function separate() {
-    const all = boxes();
-    const near = all.map((a, i) => all.map((b, j) => j).filter(j => j !== i && [0, 1, 2].every(k => Math.min(a.hi[k], all[j].hi[k]) - Math.max(a.lo[k], all[j].lo[k]) > -0.06)));
-    const done = new Set(all.map((b, i) => i).filter(i => Cube.all[i].name.includes('_seam')));
-    for (const i of all.map((b, i) => i).filter(i => !done.has(i)).sort((x, y) => near[y].length - near[x].length)) {
+    const near = Cube.all.map(() => new Set());
+    for (const pose of POSES) {
+      bend(pose, 1);
+      const all = boxes();
+      all.forEach((a, i) => all.forEach((b, j) => { if (i !== j && [0, 1, 2].every(k => Math.min(a.hi[k], b.hi[k]) - Math.max(a.lo[k], b.lo[k]) > -0.06)) near[i].add(j); }));
+      bend(pose, -1);
+    }
+    const done = new Set(Cube.all.map((c, i) => i).filter(i => Cube.all[i].name.includes('_seam')));
+    for (const i of Cube.all.map((c, i) => i).filter(i => !done.has(i)).sort((x, y) => near[y].size - near[x].size)) {
       const c = Cube.all[i], base = c.inflate;
       let k = 0, value = base;
-      while (near[i].some(j => done.has(j) && Math.abs(Cube.all[j].inflate - value) < 0.025)) {
-        k++;
-        value = Math.round((base + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.03) * 1000) / 1000;
-      }
+      while ([...near[i]].some(j => done.has(j) && Math.abs(Cube.all[j].inflate - value) < 0.022)) value = Math.round((base + ++k * 0.025) * 1000) / 1000;
       c.inflate = value;
       done.add(i);
     }
+    return Math.max(...Cube.all.map(c => c.inflate));
   }
 
   G.build = function () {
@@ -184,13 +202,13 @@
     Outliner.root.slice().forEach(n => n.remove(false));
     wing(Builder(G.tex));
     Canvas.updateAll();
-    separate();
+    const most = separate();
     Canvas.updateAll();
     fs.writeFileSync(ART + 'glider.bbmodel', Codecs.project.compile());
     const all = boxes();
     const lo = [0, 1, 2].map(k => Math.round(Math.min(...all.map(b => b.lo[k])) * 10) / 10);
     const hi = [0, 1, 2].map(k => Math.round(Math.max(...all.map(b => b.hi[k])) * 10) / 10);
-    return JSON.stringify({ cubes: Cube.all.length, groups: Group.all.length, lo, hi });
+    return JSON.stringify({ cubes: Cube.all.length, groups: Group.all.length, most, lo, hi });
   };
 
   // ---------- the rolled bundle (item model, 16 units, roll along z) ----------

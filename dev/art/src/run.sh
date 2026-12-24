@@ -12,6 +12,7 @@ run eval "window.WINGFINAL.build()"
 sleep 1
 run eval "window.WINGFINAL.bundle()"
 python3 -I ~/Tools/zfight/zfight.py "$D/glider.bbmodel"
+python3 -I "$D/src/bent.py"
 python3 -I ~/Tools/zfight/zfight.py "$D/glider_bundle.bbmodel"
 python3 "$W/tools/Assets/texel.py" "$D/glider.bbmodel" | tail -3
 python3 "$W/tools/Assets/texel.py" "$D/glider_bundle.bbmodel" | tail -3
@@ -19,6 +20,6 @@ python3 -I "$D/export.py"
 R="$D/looks/renders"; mkdir -p "$R"
 run run "$D/src/render.js" >/dev/null
 run eval "window.WINGSHEET()"
-S=("$R"/f_{cream,red,black}_{4,10,30}.png "$R"/f_{behind,front,top,behind_litcloth,red_litcloth,torn,torn_red}.png "$R"/b_{whole,torn}.png "$R"/h_{third,third_back,third_torn,first}.png)
+S=("$R"/f_{cream,red,black}_{4,10,30}.png "$R"/f_{behind,front,top,above,above_black,torn,torn_red}.png "$R"/b_{whole,torn}.png "$R"/h_{third,third_back,third_torn,first}.png)
 wb img sheet $S --cols 4 --width 2560 --out "$D/looks/sheet2.png"
 wb img sheet "$R"/icon_*.png --cols 4 --width 2016 --out "$D/looks/sheet2_icons.png"

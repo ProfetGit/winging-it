@@ -6,6 +6,8 @@ local pc = app.pixelColor
 local function hex(h) return pc.rgba(tonumber(h:sub(1,2),16), tonumber(h:sub(3,4),16), tonumber(h:sub(5,6),16), 255) end
 local function g(v) v = math.max(0, math.min(255, math.floor(v + 0.5))); return pc.rgba(v, v, v, 255) end
 local CLEAR = pc.rgba(0, 0, 0, 0)
+-- the shaded wool is slightly tan, so it stays wool once dyed cream
+local function warm(v) return pc.rgba(math.min(255, math.floor(v * 1.08 + 0.5)), math.floor(v * 0.995 + 0.5), math.floor(v * 0.85 + 0.5), 255) end
 
 local function new(n) local i = Image(n, n, ColorMode.RGB); i:clear(); return i end
 local function fill(img, x0, y0, w, h, fn)
@@ -26,10 +28,10 @@ local function weaveLight(x, z)
   return 249
 end
 local function weaveDark(x, z)
-  if z % 2 == 0 and (x + z) % 4 < 2 then return 198 end
-  return 204
+  if z % 2 == 0 and (x + z) % 4 < 2 then return 184 end
+  return 190
 end
-local SEAM = 168
+local SEAM = 171
 
 -- the wing -----------------------------------------------------------------
 -- plan of one half (mirrored): panel edges along |x|, how far each panel sits back
@@ -40,44 +42,39 @@ local function colof(x)
 end
 local function wing(x, z)
   local i, c, ax = colof(x)
-  if not i then return g(SEAM) end
+  if not i then return warm(SEAM) end
   local zz = z - c[3]
   local r, z0, z1 = 1, -10, -4
   if zz >= 2 then r, z0, z1 = 3, 3, 8 elseif zz >= -3 then r, z0, z1 = 2, -2, 1 end
   local seamx = i > 1 and i < 5 and ax == c[1] or (i < 4 and ax == c[2] - 1)
-  if zz == -4 or zz == -3 or zz == 1 or zz == 2 or seamx then return g(SEAM) end
+  if zz == -4 or zz == -3 or zz == 1 or zz == 2 or seamx then return warm(SEAM) end
   if i == 5 then return g(weaveDark(x + 32, z + 20)) end
   if (i + r) % 2 == 0 then
     return g(weaveLight(x + 32, z + 20))
   end
   -- the dark squares carry one woven stripe
   local mid = math.floor((z0 + z1) / 2)
-  if zz == mid then return g((x + 32) % 4 == 0 and 196 or 186) end
+  if zz == mid then return warm((x + 32) % 4 == 0 and 176 or 170) end
   return g(weaveDark(x + 32, z + 20))
 end
 
--- holes in the torn cloth, by model x/z: two long rips up from the hem and a square tear
-local RIPS = {
-  -- {x centre by z from z0 to z1, half widths}
-  {z0 = -3, xs = {7,7,8,8,8,9,8,8,9,9,10,10}, w = {1,2,2,3,3,3,3,4,4,4,5,5}},
-  {z0 = -6, xs = {-16,-16,-16,-15,-15,-16,-16,-15,-15,-15,-14,-14,-15,-15}, w = {1,2,2,3,3,3,4,3,3,4,4,4,5,5}},
-}
+-- holes in the torn cloth, by model x/z: two of about 5 x 4 and one long rip up from the hem, threads left hanging
+local RIP = {z0 = -6, xs = {-8,-8,-8,-9,-9,-8,-8,-9,-9,-9,-8,-8,-9,-9}, w = {1,1,2,2,2,2,3,3,2,3,3,3,4,4}}
+local HOLES = {{x = 13, z = -1, thread = 15, len = 2}, {x = -18, z = 3, thread = -16, len = 3}}
 local function hole(x, z)
-  for _, r in ipairs(RIPS) do
-    local k = z - r.z0 + 1
-    if r.xs[k] then
-      local w = r.w[k]
-      local lo = r.xs[k] - math.floor(w / 2)
-      if x >= lo and x < lo + w then return true end
+  local k = z - RIP.z0 + 1
+  if RIP.xs[k] then
+    local lo = RIP.xs[k] - math.floor(RIP.w[k] / 2)
+    if x >= lo and x < lo + RIP.w[k] then return true end
+  end
+  for _, h in ipairs(HOLES) do
+    local i, j = x - h.x, z - h.z
+    if i >= 0 and i < 5 and j >= 0 and j < 4 then
+      local corner = (i == 0 and j == 0) or (i == 4 and j == 3)
+      local thread = x == h.thread and j < h.len
+      return not (corner or thread)
     end
   end
-  -- a square tear with frayed sides
-  if x >= 13 and x <= 17 and z >= -3 and z <= 2 then
-    if (x == 13 and (z == -3 or z == 0)) or (x == 17 and (z == -1 or z == 2)) or (z == -3 and x == 16) or (z == 2 and x == 14) then return false end
-    return true
-  end
-  if (x == 12 and z == 1) or (x == 15 and z == -4) or (x == 18 and z == 0) or (x == 15 and z == 3) then return true end
-  if x >= -9 and x <= -7 and z >= -2 and z <= 0 and not (x == -9 and z == -2) then return true end
   return false
 end
 local function frayed(x, z)
@@ -92,19 +89,19 @@ local function clothImage(torn)
       local x, z = u - 32, k - 20
       local t = wing(x, z)
       if torn then
-        if hole(x, z) then t = CLEAR elseif frayed(x, z) then t = g((x + z) % 2 == 0 and 158 or 186) end
+        if hole(x, z) then t = CLEAR elseif frayed(x, z) then t = warm(SEAM) end
       end
       img:drawPixel(u, k, t)
       img:drawPixel(64 + u, 39 - k, t)
     end
   end
   -- seam shade: the sides of the raised squares
-  fill(img, 88, 40, 40, 48, function(x, y) return g((x + y) % 4 == 0 and 170 or SEAM) end)
+  fill(img, 88, 40, 40, 48, function(x, y) return warm((x + y) % 4 == 0 and SEAM - 5 or SEAM) end)
   -- rolled leading edge: u = along the span, rows 0 front, 8 top, 16 back, 24 under
   fill(img, 0, 88, 64, 32, function(u, v)
     local face, row = math.floor(v / 8), v % 8
     local l = weaveLight(u, v) - 6
-    if u % 8 == 0 then l = 188 elseif u % 8 == 1 then l = 250 end
+    if u % 8 == 0 then return warm(184) elseif u % 8 == 1 then l = 250 end
     if face == 1 and row == 0 then l = math.min(255, l + 8) end
     return g(l)
   end)
@@ -117,7 +114,6 @@ local function clothImage(torn)
       -- the hem hangs loose: gaps where it has come away, the rest ragged
       if (x >= 6 and x <= 11) or (x >= -18 and x <= -13) then return CLEAR end
       if v == 0 and ((x >= -3 and x <= 2) or (x >= 20 and x <= 23)) then return CLEAR end
-      if v >= 2 and (u * 7 + v * 3) % 5 < 2 then return CLEAR end
     end
     return g(l)
   end)
@@ -230,11 +226,20 @@ local function icon(torn)
     for _, p in ipairs(gone) do cloth:drawPixel(p[1], p[2], CLEAR) end
     for _, p in ipairs({{8, 7}, {8, 8}, {9, 6}, {10, 6}, {11, 8}, {12, 9}, {9, 10}, {10, 10}, {11, 11}, {8, 9}}) do cloth:drawPixel(p[1], p[2], g(112)) end
     -- a flap of cloth hanging loose
-    for _, p in ipairs({{11, 13, 196}, {12, 13, 172}, {11, 14, 172}, {12, 14, 112}, {10, 13, 112}, {11, 15, 112}, {11, 12, 212}}) do cloth:drawPixel(p[1], p[2], g(p[3])) end
+    for _, p in ipairs({{12, 9, 112}, {12, 10, 196}, {12, 11, 196}, {12, 12, 212}, {13, 12, 172}, {11, 13, 172}, {12, 13, 196}, {13, 13, 112}, {11, 14, 112}, {12, 14, 112}}) do
+      cloth:drawPixel(p[1], p[2], g(p[3]))
+    end
   end
   return cloth, over
 end
 local c0, c1 = icon(false)
+-- black cloth swallows the spiral: fixed pixels one step lighter than the dyed black
+local black = c1:clone()
+for j = 1, 6 do for i = 1, 6 do
+  local k = disc[j + 1]:sub(i + 1, i + 1)
+  if k == "a" or k == "b" then black:drawPixel(i + 1, j + 7, hex("302f34")) end
+end end
+save(black, nil, RES .. "/textures/item/glider_overlay_black.png")
 local t0 = icon(true)
 local s = Sprite(16, 16, ColorMode.RGB)
 s.layers[1].name = "cloth"; s.cels[1].image = c0

@@ -59,7 +59,7 @@
     for (const [uv, ov, s] of [[[32, 48], [48, 48], -1], [[40, 16], [40, 32], 1]]) part(uv, ov, [4, 12, 4], [0, -4, 0], at(s * 6, -9, 5, standing ? 0 : ang));
     for (const [uv, ov, s] of [[[16, 48], [0, 48], -1], [[0, 16], [0, 32], 1]]) part(uv, ov, [4, 12, 4], [0, -6, 0], at(s * 2, -19.3, 5.7, standing ? 0 : s < 0 ? -0.16 : -0.08));
   }
-  function wing(scene, parts, cloth, frame, tint, lit) {
+  function wing(scene, parts, cloth, frame, tint) {
     for (const part of parts) for (const q of part.quads) {
       const pts = [], uvs = [];
       // the file's order is top-left, top-right, bottom-right, bottom-left
@@ -69,7 +69,7 @@
       }
       const n = new THREE.Vector3().subVectors(pts[2], pts[0]).cross(new THREE.Vector3().subVectors(pts[1], pts[0])).normalize();
       const isCloth = q.t === 'cloth';
-      quad(scene, pts, uvs, isCloth && lit ? new THREE.Vector3(0, 1, 0) : n, isCloth ? cloth : frame, isCloth ? tint : 0xffffff);
+      quad(scene, pts, uvs, isCloth && n.y < -0.5 ? new THREE.Vector3(0, 1, 0) : n, isCloth ? cloth : frame, isCloth ? tint : 0xffffff);
     }
   }
   // the item model's boxes (16 units), placed by matrix m
@@ -115,7 +115,7 @@
       const a = az * Math.PI / 180, e = el * Math.PI / 180;
       return [at[0] + dist * Math.cos(e) * Math.sin(a), at[1] + dist * Math.sin(e), at[2] + dist * Math.cos(e) * Math.cos(a)];
     };
-    const flying = (c, dye, lit) => { const s = new THREE.Scene(); wing(s, parts, c, frame, DYE[dye], lit); pilot(s, skin, false); return s; };
+    const flying = (c, dye) => { const s = new THREE.Scene(); wing(s, parts, c, frame, DYE[dye]); pilot(s, skin, false); return s; };
     const at = [0, -3, 1];
     const view = (scene, name, az, el, dist, fov, target, up) => shot(scene, name, 640, 480, eye(640, 480, fov, orbit(az, el, dist, target), target, up));
     for (const dye of ['cream', 'red', 'black']) {
@@ -125,8 +125,8 @@
     view(flying(cloth, 'cream'), 'f_front', 145, 18, 118, 36, at);
     view(flying(cloth, 'cream'), 'f_top', 0, 89.5, 112, 36, [0, 12, 0]);
     view(flying(cloth, 'cream'), 'f_behind', 0, -33, 112, 36, at);
-    view(flying(cloth, 'cream', true), 'f_behind_litcloth', 0, -33, 112, 36, at);
-    view(flying(cloth, 'red', true), 'f_red_litcloth', 0, -33, 112, 36, at);
+    view(flying(cloth, 'cream'), 'f_above', 30, 40, 112, 36, at);
+    view(flying(cloth, 'black'), 'f_above_black', 30, 40, 112, 36, at);
     view(flying(torn, 'cream'), 'f_torn', 0, -33, 112, 36, at);
     view(flying(torn, 'red'), 'f_torn_red', 22, -30, 112, 36, at);
     // the bundle in the third person, placed as ItemInHandLayer does (hand frame: item y forward, z up), then its display
@@ -151,7 +151,7 @@
       view(s2, name, 48, 24, 44, 30, [0, 0, 0]);
     }
     // the icon as the slot shows it: layer0 dyed, layer1 as painted, at 8x, 4x and 1x
-    const layers = { whole: await load(I + 'glider.png'), torn: await load(I + 'glider_torn.png'), over: await load(I + 'glider_overlay.png') };
+    const layers = { whole: await load(I + 'glider.png'), torn: await load(I + 'glider_torn.png'), over: await load(I + 'glider_overlay.png'), dark: await load(I + 'glider_overlay_black.png') };
     const flat = (scene, tex, tint, x, size, z) => {
       const p = [[x, size, z], [x + size, size, z], [x, 0, z], [x + size, 0, z]].map(v => new THREE.Vector3(...v));
       quad(scene, p, [[0, 1], [1, 1], [0, 0], [1, 0]], null, tex, tint, true);
@@ -165,7 +165,7 @@
       const sc = new THREE.Scene();
       for (const [x, size] of [[8, 128], [148, 64], [228, 16]]) {
         flat(sc, layers[key], tint, x, size, 0);
-        if (key === 'whole' || key === 'torn') flat(sc, layers.over, 0xffffff, x, size, 0.1);
+        if (key === 'whole' || key === 'torn') flat(sc, name.endsWith('black') ? layers.dark : layers.over, 0xffffff, x, size, 0.1);
       }
       const cam = new THREE.OrthographicCamera(0, 252, 136, -8, -10, 10);
       shot(sc, name, 504, 288, cam, SLOT);

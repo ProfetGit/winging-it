@@ -6,6 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.math.Axis;
 import io.github.profetgit.wingingit.WingingIt;
+import io.github.profetgit.wingingit.compat.Shaders;
 import java.io.Reader;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -35,6 +36,10 @@ public final class GliderMesh {
 
     /** Daylight comes through the wool: its underside is lit from above too, a little dimmer than the top. */
     private static final float THROUGH = 0.86f;
+    /** Shader packs cast the wing's shadow on its own underside: this much warm light (of 15) by day makes up for it. */
+    private static final int SUNLIT = 10;
+    /** Black wool is never pitch black, or the quilting is lost. */
+    private static final int DARKEST = 0x3A;
 
     /** Four corners of x, y, z, u, v; the normal follows; {@code under} cloth seen from below. */
     private record Quad(boolean cloth, boolean under, float[] v, float nx, float ny, float nz) {}
@@ -109,11 +114,27 @@ public final class GliderMesh {
         float size = 0.55f + 0.45f * a;
         d.pose.translate(0, -0.10f * (1 - a), 0);
         d.pose.scale(size, size * (1 - 0.62f * s.roof()), size);
-        for (Part p : roots()) part(d, p, s, light);
+        int color = lift(s.color()), through = through(light);
+        for (Part p : roots()) part(d, p, s, color, light, through);
         d.pose.popPose();
     }
 
-    private static void part(Draw d, Part p, GlidePose.Shown s, int light) {
+    private static int lift(int color) {
+        int top = Math.max(ARGB.red(color), Math.max(ARGB.green(color), ARGB.blue(color)));
+        if (top >= DARKEST) return color;
+        int add = DARKEST - top;
+        return ARGB.color(255, ARGB.red(color) + add, ARGB.green(color) + add, ARGB.blue(color) + add);
+    }
+
+    private static int through(int light) {
+        var level = Minecraft.getInstance().level;
+        if (level == null || !Shaders.on()) return light;
+        float day = Mth.clamp(1 - level.getSkyDarken() / 9f, 0, 1);
+        int glow = Math.round(SUNLIT * day * (light >> 20 & 15) / 15f);
+        return light & ~0xFF | Math.max(light & 0xFF, glow << 4);
+    }
+
+    private static void part(Draw d, Part p, GlidePose.Shown s, int color, int light, int through) {
         d.pose.pushPose();
         float turn = p.hem ? hem(p, s) : p.side == 0 ? 0 : panel(p, s);
         if (turn != 0) {
@@ -123,13 +144,13 @@ public final class GliderMesh {
             else d.pose.rotateDegrees(Axis.ZP, turn * p.side);
             d.pose.translate(-p.px, -p.py, -p.pz);
         }
-        quads(d, p, true, s.torn() ? TORN : CLOTH, s.color(), light);
-        quads(d, p, false, FRAME, -1, light);
-        for (Part q : p.under) part(d, q, s, light);
+        quads(d, p, true, s.torn() ? TORN : CLOTH, color, light, through);
+        quads(d, p, false, FRAME, -1, light, light);
+        for (Part q : p.under) part(d, q, s, color, light, through);
         d.pose.popPose();
     }
 
-    private static void quads(Draw d, Part p, boolean cloth, Identifier texture, int color, int light) {
+    private static void quads(Draw d, Part p, boolean cloth, Identifier texture, int color, int light, int through) {
         boolean any = false;
         for (Quad q : p.quads) any |= q.cloth == cloth;
         if (!any) return;
@@ -137,8 +158,8 @@ public final class GliderMesh {
         d.cutout(texture, out -> {
             for (Quad q : p.quads) {
                 if (q.cloth != cloth) continue;
-                int c = q.under ? below : color;
-                for (int k = 0; k < 20; k += 5) out.corner(q.v[k], q.v[k + 1], q.v[k + 2], q.v[k + 3], q.v[k + 4], c, light, q.nx, q.ny, q.nz);
+                int c = q.under ? below : color, l = q.under ? through : light;
+                for (int k = 0; k < 20; k += 5) out.corner(q.v[k], q.v[k + 1], q.v[k + 2], q.v[k + 3], q.v[k + 4], c, l, q.nx, q.ny, q.nz);
             }
         });
     }
