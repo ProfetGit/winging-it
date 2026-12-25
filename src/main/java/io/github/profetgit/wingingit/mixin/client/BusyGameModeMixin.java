@@ -1,0 +1,19 @@
+package io.github.profetgit.wingingit.mixin.client;
+
+import io.github.profetgit.wingingit.WingingIt;
+import io.github.profetgit.wingingit.flight.Glide;
+import net.minecraft.client.multiplayer.MultiPlayerGameMode;
+import net.minecraft.client.player.LocalPlayer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** The drop key would throw away the wing you hang from. */
+@Mixin(MultiPlayerGameMode.class)
+public abstract class BusyGameModeMixin {
+    @Inject(method = "dropItem", at = @At("HEAD"), cancellable = true)
+    private void wingingit$holdOn(LocalPlayer player, boolean all, CallbackInfo ci) {
+        if (Glide.of(player).open() && player.getInventory().getSelectedItem().is(WingingIt.GLIDER)) ci.cancel();
+    }
+}

@@ -14,7 +14,7 @@ import org.joml.Vector3f;
 /** Your own view: both hands on the bar and the front edge of the wing along the top. The camera itself never rolls. */
 public final class FirstPerson {
     /** Where the bar sits before the eye, how far the wing tips forward so its front edge comes into view, and its share of the bank. */
-    static final float UP = 0.67f, AHEAD = 1.1f, TIP = 24, LEAN = 0.3f;
+    static final float UP = 0.70f, AHEAD = 1.1f, TIP = 24, LEAN = 0.3f;
 
     private FirstPerson() {}
 

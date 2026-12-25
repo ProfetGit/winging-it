@@ -19,14 +19,28 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 /** The glider's two small words to its owner: how to open it, and the slap of cloth when it is too torn to. */
 public final class Hint {
+    /** How deep it must go down ahead to be worth a second word. */
+    private static final int DEEP = 6;
+
     private static boolean wanted;
-    private static int received;
+    private static int received, shown;
+    /** Ticks after the first word before the second one may come; short in the tests. */
+    public static int later = 400;
+    /** Game time from which the hint may come once more, at the first edge the new owner stands at; 0 when it is used up. */
+    private static long again;
 
     private Hint() {}
+
+    /** How often the hint came up; for the tests. */
+    public static int shown() {
+        return shown;
+    }
 
     /** How often the server has asked for the hint; for the tests. */
     public static int received() {
@@ -37,8 +51,16 @@ public final class Hint {
         ClientPlayNetworking.registerGlobalReceiver(GlideHint.TYPE, (msg, ctx) -> ctx.client().execute(() -> show(ctx.client())));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             LocalPlayer p = mc.player;
-            if (p == null || !Glide.of(p).open()) return;
+            if (p == null) return;
+            if (!Glide.of(p).open()) {
+                if (again > 0 && p.tickCount % 10 == 0 && p.level().getGameTime() > again && edge(p)) {
+                    again = 0;
+                    toast(mc);
+                }
+                return;
+            }
             wanted = false;
+            again = 0;
             // whatever was being eaten or drawn is let be: the hands are on the bar
             if (p.isUsingItem()) p.stopUsingItem();
         });
@@ -47,13 +69,31 @@ public final class Hint {
     /** A torn glider only slaps: false, so an elytra worn with it still opens. */
     static boolean torn(LocalPlayer p) {
         GliderSounds.limp(p);
+        p.sendOverlayMessage(Component.translatable("tooltip.wingingit.torn"));
         return false;
     }
 
     private static void show(Minecraft mc) {
         received++;
+        if (mc.level != null) again = mc.level.getGameTime() + later;
+        toast(mc);
+    }
+
+    /** Glider in hand, a few steps from a drop. */
+    private static boolean edge(LocalPlayer p) {
+        if (!p.onGround() || Glide.ready(p) == null) return false;
+        double yaw = Math.toRadians(p.getYRot());
+        for (double far = 1.5; far < 5; far += 1.5) {
+            int x = Mth.floor(p.getX() - Math.sin(yaw) * far), z = Mth.floor(p.getZ() + Math.cos(yaw) * far);
+            if (p.level().getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) < p.getY() - DEEP) return true;
+        }
+        return false;
+    }
+
+    private static void toast(Minecraft mc) {
         if (!Config.get().view.hint) return;
         wanted = true;
+        shown++;
         mc.gui.toastManager().addToast(new HowToOpen(mc.font));
     }
 

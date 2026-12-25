@@ -67,11 +67,15 @@ final class SurvivalScenes {
     // ------------------------------------------------------------------ the first glider
 
     private static void hint(Script s) {
-        s.run(mc -> count = Hint.received()).run(Scenarios.give()).waitTicks(40)
+        s.run(mc -> Hint.later = 20).run(mc -> count = Hint.received()).run(Scenarios.give()).waitTicks(40)
             .check("hint on the first glider", mc -> Hint.received() == count + 1 ? null : "shown " + (Hint.received() - count) + " times");
         Scenarios.still(s, "hint");
         s.run(Scenarios.cmd("clear @p")).waitTicks(25).run(Scenarios.give()).waitTicks(45)
-            .check("hint only once", mc -> Hint.received() == count + 1 ? null : "shown " + (Hint.received() - count) + " times");
+            .check("hint only once", mc -> Hint.received() == count + 1 ? null : "shown " + (Hint.received() - count) + " times")
+            .run(mc -> count = Hint.shown()).run(Scenarios.cmd("setblock -140 {g20} 0 glass")).run(Scenarios.cmd("tp @p -139.5 {g21} 0.5 0 0")).waitTicks(30)
+            .check("the hint again at the first edge", mc -> Hint.shown() == count + 1 ? null : "shown " + (Hint.shown() - count) + " times")
+            .waitTicks(30).check("and then no more", mc -> Hint.shown() == count + 1 ? null : "shown " + (Hint.shown() - count) + " times")
+            .run(Scenarios.cmd("tp @p -100.5 {g} 0.5 0 0")).waitTicks(5);
     }
 
     // ------------------------------------------------------------------ the recipe, dyes, the anvil
@@ -139,7 +143,9 @@ final class SurvivalScenes {
         air(s, 80);
         s.check("opens again", mc -> Scenarios.open(mc) ? null : "still folded").waitTicks(5)
             .run(click(mc -> mc.options.keyDrop)).waitTicks(5)
-            .check("dropping it folds", mc -> !Scenarios.open(mc) && !Scenarios.server(mc) ? null : "still open")
+            .check("the drop key holds on", mc -> Scenarios.open(mc) && Scenarios.server(mc) ? null : "folded")
+            .run(Scenarios.cmd("item replace entity @p hotbar.0 with air")).waitTicks(5)
+            .check("losing it folds", mc -> !Scenarios.open(mc) && !Scenarios.server(mc) ? null : "still open")
             .run(Scenarios.cmd("kill @e[type=item]")).run(Scenarios.cmd("clear @p"))
             .run(Scenarios.cmd("item replace entity @p weapon.offhand with snowball 16"))
             .run(Scenarios.cmd("tp @p -100.5 {g} 0.5 0 0")).run(Scenarios.heal()).waitTicks(20)
@@ -204,7 +210,7 @@ final class SurvivalScenes {
                     "damage " + p.getMainHandItem().getDamageValue() + " open " + Glide.of(p).open());
             })
             .run(Scenarios.cmd("item replace entity @p hotbar.0 with wingingit:glider[damage=479]")).waitTicks(3)
-            .run(mc -> mc.options.keyShift.setDown(true)).waitTicks(3).run(mc -> mc.options.keyShift.setDown(false)).waitTicks(10)
+            .run(mc -> mc.options.keyShift.setDown(true)).waitTicks(8).run(mc -> mc.options.keyShift.setDown(false)).waitTicks(10)
             .run(Scenarios.tap(true)).waitTicks(2).run(Scenarios.tap(false)).waitTicks(5)
             .check("a torn one stays shut", mc -> !Scenarios.open(mc) && !Scenarios.server(mc) ? null : "opened")
             .check("the tooltip says why", mc -> {

@@ -2,12 +2,14 @@ package io.github.profetgit.wingingit.client;
 
 import io.github.profetgit.wingingit.Config;
 import io.github.profetgit.wingingit.client.settings.WingingSettings;
+import io.github.profetgit.wingingit.compat.Emf;
 import io.github.profetgit.wingingit.flight.Glide;
 import io.github.profetgit.wingingit.net.GlideState;
 import io.github.profetgit.wingingit.net.WorldWind;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -37,6 +39,7 @@ public final class WingingItClient implements ClientModInitializer {
             ClientSky.clear();
         });
         ClientTickEvents.END_CLIENT_TICK.register(WingingItClient::tick);
+        ClientLifecycleEvents.CLIENT_STARTED.register(mc -> Emf.init());
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
             if (renderer instanceof AvatarRenderer<?> avatar) helper.register(new GliderLayer(avatar));
         });

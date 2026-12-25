@@ -74,8 +74,12 @@ final class Scenarios {
         s.check("opens in the air", mc -> open(mc) ? null : "still folded")
             .waitTicks(20)
             .check("server agrees", mc -> server(mc) ? null : "the server says folded")
-            .run(mc -> mc.options.keyShift.setDown(true)).waitTicks(3).run(mc -> mc.options.keyShift.setDown(false))
-            .check("sneak lets go", mc -> open(mc) ? "still open" : null)
+            .run(mc -> mc.options.keyShift.setDown(true)).waitTicks(2).run(mc -> mc.options.keyShift.setDown(false)).waitTicks(3)
+            .check("a tap of sneak doesn't let go", mc -> open(mc) ? null : "folded")
+            .run(mc -> mc.gameMode.dropItem(mc.player, false)).waitTicks(3)
+            .check("the drop key doesn't throw the wing away", mc -> open(mc) && server(mc) && Glide.held(mc.player) ? null : "dropped it")
+            .run(mc -> mc.options.keyShift.setDown(true)).waitTicks(8).run(mc -> mc.options.keyShift.setDown(false))
+            .check("held sneak lets go", mc -> open(mc) ? "still open" : null)
             .waitTicks(8)
             .check("server let go", mc -> server(mc) ? "the server says open" : null)
             .run(tap(true)).waitTicks(2).run(tap(false)).waitTicks(2)
@@ -99,6 +103,19 @@ final class Scenarios {
                 : "x " + mc.player.getX() + " going " + mc.player.getDeltaMovement().x)
             .check("wall doesn't hurt", unhurt())
             .run(cmd("fill 60 {g} -6 62 {g60} 6 air")).run(heal()).waitTicks(60).run(heal());
+        // opened late in a long fall it saves what it still can
+        late(s, 12, 0);
+        late(s, 8, 4);
+        late(s, 5, 14);
+    }
+
+    /** Falls 50 blocks, opens {@code up} above the ground, and may lose at most {@code most} health. */
+    private static void late(Script s, int up, float most) {
+        s.run(heal()).waitTicks(10).run(cmd("tp @p 0.5 {g52} 0.5 0 0")).waitTicks(8).until("falling", 200, mc -> mc.player.getY() - ground < up + 3)
+            .run(tap(true)).waitTicks(2).run(tap(false)).until("down", 400, mc -> mc.player.onGround()).waitTicks(5)
+            .run(mc -> WingingItClient.LOG.info("[selftest] opened {} up after a long fall: {} health left", up, mc.player.getHealth()))
+            .check("opened " + up + " up it saves you", mc -> mc.player.getHealth() >= 20 - most ? null : "health " + mc.player.getHealth())
+            .run(heal()).waitTicks(5);
     }
 
     // ------------------------------------------------------------------ 60 blocks up, no lift
@@ -279,7 +296,7 @@ final class Scenarios {
                 })
                 .check("flew 60 s climbing", mc -> aloft >= 1200 && top > 40 ? null : "aloft " + aloft + " ticks, up " + top)
                 .check("still flying", mc -> open(mc) ? null : "folded after " + aloft)
-                .run(mc -> mc.options.keyShift.setDown(true)).waitTicks(3).run(mc -> mc.options.keyShift.setDown(false)).waitTicks(60);
+                .run(mc -> mc.options.keyShift.setDown(true)).waitTicks(8).run(mc -> mc.options.keyShift.setDown(false)).waitTicks(60);
         } else {
             s.until("the pilot", 1200, mc -> pilot(mc) != null)
                 .waitTicks(30)
