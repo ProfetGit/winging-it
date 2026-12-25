@@ -261,7 +261,11 @@ final class SurvivalScenes {
 
         //? if >=26.1 {
         @Override
+//? if >=26.4 {
+        /*public void extractRenderState(GuiGraphicsExtractor graphics) {
+        *///?} else {
         public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        //?}
             graphics.item(stack, width / 2 - 40, height / 2);
             graphics.itemDecorations(font, stack, width / 2 - 40, height / 2);
             graphics.setTooltipForNextFrame(font, stack, width / 2 - 20, height / 2);

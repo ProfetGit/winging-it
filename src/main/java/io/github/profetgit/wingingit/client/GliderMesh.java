@@ -16,6 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import org.joml.Vector3f;
 
 /**
  * The wing (dev/art/export.py writes meshes/glider.json from the Blockbench model): parts in blocks, the grip bar at the
@@ -41,8 +42,12 @@ public final class GliderMesh {
     /** Black wool is never pitch black, or the quilting is lost. */
     private static final int DARKEST = 0x3A;
 
-    /** Four corners of x, y, z, u, v; the normal follows; {@code under} cloth seen from below. */
-    private record Quad(boolean cloth, boolean under, float[] v, float nx, float ny, float nz) {}
+    /** Four corners of x, y, z, u, v; which way it faces; {@code under} cloth seen from below, lit from above. */
+    private record Quad(boolean cloth, boolean under, float[] v, float nx, float ny, float nz) {
+        boolean faces(Vector3f eye) {
+            return (eye.x - v[0]) * nx + (eye.y - v[1]) * ny + (eye.z - v[2]) * nz > 0;
+        }
+    }
 
     private static final class Part {
         String name;
@@ -88,7 +93,7 @@ public final class GliderMesh {
                     for (int i = 0; i < 20; i++) v[(3 - i / 5) * 5 + i % 5] = n.get(i).getAsFloat();
                     String kind = quad.get("t").getAsString();
                     // a seam is the sliver of a side that shows between two boxes: it takes the light of the cloth round it
-                    p.quads.add(kind.equals("seam") ? new Quad(true, true, v, 0, 1, 0) : quad(kind.equals("cloth"), v));
+                    p.quads.add(quad(!kind.equals("frame"), kind.equals("seam"), v));
                 }
                 byName.put(p.name, p);
                 Part parent = o.has("parent") && !o.get("parent").isJsonNull() ? byName.get(o.get("parent").getAsString()) : null;
@@ -100,16 +105,22 @@ public final class GliderMesh {
         return roots = out;
     }
 
-    private static Quad quad(boolean cloth, float[] v) {
+    private static Quad quad(boolean cloth, boolean seam, float[] v) {
         float ux = v[5] - v[0], uy = v[6] - v[1], uz = v[7] - v[2], wx = v[15] - v[0], wy = v[16] - v[1], wz = v[17] - v[2];
         float nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
         float len = Math.max(1e-9f, Mth.sqrt(nx * nx + ny * ny + nz * nz));
-        boolean under = cloth && ny / len < -0.5f;
-        return under ? new Quad(true, true, v, 0, 1, 0) : new Quad(cloth, false, v, nx / len, ny / len, nz / len);
+        return new Quad(cloth, seam || cloth && ny / len < -0.5f, v, nx / len, ny / len, nz / len);
     }
 
     /** Draws it at the pose's origin, the bar in the hands. */
     public static void draw(Draw d, GlidePose.Shown s, int light) {
+        draw(d, s, light, false);
+    }
+
+    /** {@code far}: some way off in the world, so the sides turned away are left out. */
+    public static void draw(Draw d, GlidePose.Shown s, int light, boolean far) {
+        // the sun looks at a shader pack's shadows from elsewhere, and a torn wing shows its inside
+        boolean half = far && !s.torn() && !Shaders.on();
         float a = s.up();
         d.pose.pushPose();
         // rolled up it is a bundle held at the bar
@@ -119,7 +130,7 @@ public final class GliderMesh {
         int color = lift(s.color()), through = through(light);
         // shader packs darken what faces away from the sun once more
         int below = through == light ? ARGB.scaleRGB(color, THROUGH) : ARGB.linearLerp(0.14f, color, -1);
-        for (Part p : roots()) part(d, p, s, color, below, light, through);
+        for (Part p : roots()) part(d, p, s, color, below, light, through, half);
         d.pose.popPose();
     }
 
@@ -138,7 +149,7 @@ public final class GliderMesh {
         return light & ~0xFF | Math.max(light & 0xFF, glow << 4);
     }
 
-    private static void part(Draw d, Part p, GlidePose.Shown s, int color, int below, int light, int through) {
+    private static void part(Draw d, Part p, GlidePose.Shown s, int color, int below, int light, int through, boolean half) {
         d.pose.pushPose();
         float turn = p.hem ? hem(p, s) : p.side == 0 ? 0 : panel(p, s);
         if (turn != 0) {
@@ -148,21 +159,22 @@ public final class GliderMesh {
             else d.pose.rotateDegrees(Axis.ZP, turn * p.side);
             d.pose.translate(-p.px, -p.py, -p.pz);
         }
-        quads(d, p, true, s.torn() ? TORN : CLOTH, color, below, light, through);
-        quads(d, p, false, FRAME, -1, -1, light, light);
-        for (Part q : p.under) part(d, q, s, color, below, light, through);
+        quads(d, p, true, s.torn() ? TORN : CLOTH, color, below, light, through, half);
+        quads(d, p, false, FRAME, -1, -1, light, light, half);
+        for (Part q : p.under) part(d, q, s, color, below, light, through, half);
         d.pose.popPose();
     }
 
-    private static void quads(Draw d, Part p, boolean cloth, Identifier texture, int color, int below, int light, int through) {
+    private static void quads(Draw d, Part p, boolean cloth, Identifier texture, int color, int below, int light, int through, boolean half) {
         boolean any = false;
         for (Quad q : p.quads) any |= q.cloth == cloth;
         if (!any) return;
         d.cutout(texture, out -> {
+            Vector3f eye = half ? out.eye() : null;
             for (Quad q : p.quads) {
-                if (q.cloth != cloth) continue;
-                int c = q.under ? below : color, l = q.under ? through : light;
-                for (int k = 0; k < 20; k += 5) out.corner(q.v[k], q.v[k + 1], q.v[k + 2], q.v[k + 3], q.v[k + 4], c, l, q.nx, q.ny, q.nz);
+                if (q.cloth != cloth || eye != null && !q.faces(eye)) continue;
+                if (q.under) out.quad(q.v, below, through, 0, 1, 0);
+                else out.quad(q.v, color, light, q.nx, q.ny, q.nz);
             }
         });
     }

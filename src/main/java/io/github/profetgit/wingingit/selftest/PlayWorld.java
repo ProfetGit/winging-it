@@ -107,7 +107,7 @@ final class PlayWorld {
     private static int base(ServerLevel level, Map<Long, Integer> seen, double x, double z) {
         int bx = Math.floorDiv((int) x, 8) * 8, bz = Math.floorDiv((int) z, 8) * 8;
         return seen.computeIfAbsent(BlockPos.asLong(bx, 0, bz), k -> level.getChunkSource().getGenerator()
-            .getBaseHeight(bx, bz, Heightmap.Types.WORLD_SURFACE_WG, level, level.getChunkSource().randomState()));
+            .getFirstFreeHeight(bx, bz, Heightmap.Types.WORLD_SURFACE_WG, level, level.getChunkSource().randomState()));
     }
 
     /**
@@ -126,7 +126,7 @@ final class PlayWorld {
             for (int i = -ring; i <= ring; i++)
                 for (int j = -ring; j <= ring; j += Math.abs(i) == ring ? 1 : Math.max(1, 2 * ring)) {
                     int x = i * 64, z = j * 64;
-                    if (BARE.stream().noneMatch(level.getUncachedNoiseBiome(x >> 2, 32, z >> 2)::is)) continue;
+                    if (BARE.stream().noneMatch(TestCompat.biome(level, x, 128, z)::is)) continue;
                     int y = base(level, seen, x, z);
                     if (y < 105) continue;
                     int front = base(level, seen, x - w.x() * 48, z - w.z() * 48), back = -99;
@@ -156,7 +156,7 @@ final class PlayWorld {
         for (int k = -2; k <= 2; k++)
             for (int d = -48; d <= 32; d += 40) {
                 int bx = (int) (x + w.x() * d - w.z() * k * 32), bz = (int) (z + w.z() * d + w.x() * k * 32);
-                var biome = level.getUncachedNoiseBiome(bx >> 2, y >> 2, bz >> 2);
+                var biome = TestCompat.biome(level, bx, y, bz);
                 if (BARE.stream().anyMatch(biome::is)) open++;
                 else if (k == 0 && d == -8) return false;
             }

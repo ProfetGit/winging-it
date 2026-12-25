@@ -141,6 +141,15 @@ final class TestCompat {
 *///?}
     }
 
+    /** The generator's own biome at a block, without loading the chunk. */
+    static net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome(net.minecraft.server.level.ServerLevel level, int x, int y, int z) {
+//? if >=26.4 {
+        /*return level.getUncachedBiome(x, y, z);
+*///?} else {
+        return level.getUncachedNoiseBiome(x >> 2, y >> 2, z >> 2);
+//?}
+    }
+
     static String versionName() {
 //? if >=1.21.6 {
         return net.minecraft.SharedConstants.getCurrentVersion().name();

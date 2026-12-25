@@ -1,0 +1,30 @@
+# joins while the other one is already flying, then watches a whole flight
+world wait
+wait 100
+cmd say LOOK1
+wait 30
+shot late1
+state late1
+wait 40
+cmd say LOOK2
+wait 20
+shot late2
+clip late_clip 20
+wait 30
+cmd say LATE-DONE
+until chat~OPENED2 timeout=2000
+wait 2
+shot open_a
+wait 20
+shot open_b
+clip open_clip 20
+wait 30
+cmd say LOOK3
+wait 20
+shot mid
+until chat~LANDED2 timeout=900
+cmd say LOOK4
+wait 30
+shot landed
+state landed
+end

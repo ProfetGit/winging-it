@@ -1,0 +1,11 @@
+world new normal seed=4242 mode=creative
+cmd locate biome minecraft:windswept_hills
+cmd locate biome minecraft:stony_peaks
+cmd locate biome minecraft:jagged_peaks
+cmd locate biome minecraft:meadow
+cmd locate biome minecraft:forest
+cmd locate biome minecraft:desert
+cmd locate biome minecraft:plains
+cmd locate biome minecraft:river
+shot spawn
+end

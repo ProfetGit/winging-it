@@ -1,0 +1,36 @@
+# how long and how far an ordinary flight is, on flat land, from 20 and from 6 blocks, hands off
+world new flat mode=survival
+cmd time set 6000
+cmd give @s wingingit:glider
+slot 1
+wait 30
+cmd tp @s ~ ~20 ~ 0 5
+wait 3
+press jump
+camera back
+state h20_start
+wait 100
+state h20_5s
+shot h20_5s
+until ground=true timeout=1500
+state h20_landed
+wait 5
+shot h20_card
+wait 80
+cmd tp @s ~ ~6 ~ 0 5
+wait 1
+press jump
+state h6_start
+until ground=true timeout=600
+state h6_landed
+wait 40
+cmd tp @s ~ ~60 ~ 0 5
+wait 3
+press jump
+state h60_start
+wait 200
+state h60_10s
+until ground=true timeout=2000
+state h60_landed
+wait 5
+shot h60_card

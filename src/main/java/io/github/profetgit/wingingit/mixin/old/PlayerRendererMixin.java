@@ -1,6 +1,8 @@
 package io.github.profetgit.wingingit.mixin.old;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+// only the versions before 26 have these classes
+//? if <26.1 {
+/*import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.profetgit.wingingit.client.GlidePose;
 import io.github.profetgit.wingingit.client.GliderLayer;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -14,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** What the newest game's render state is told, said to the player for the length of one drawing. */
+/^* What the newest game's render state is told, said to the player for the length of one drawing. ^/
 @Mixin(PlayerRenderer.class)
 public abstract class PlayerRendererMixin {
     @Unique
@@ -47,13 +49,13 @@ public abstract class PlayerRendererMixin {
     @Inject(method = "setupRotations(Lnet/minecraft/client/player/AbstractClientPlayer;Lcom/mojang/blaze3d/vertex/PoseStack;FFFF)V", at = @At("RETURN"))
     private void wingingit$tilt(AbstractClientPlayer p, PoseStack ps, float bob, float bodyRot, float partial, float scale, CallbackInfo ci) {
     //?} else {
-    /*@Inject(method = "setupRotations(Lnet/minecraft/client/player/AbstractClientPlayer;Lcom/mojang/blaze3d/vertex/PoseStack;FFF)V", at = @At("RETURN"))
+    /^@Inject(method = "setupRotations(Lnet/minecraft/client/player/AbstractClientPlayer;Lcom/mojang/blaze3d/vertex/PoseStack;FFF)V", at = @At("RETURN"))
     private void wingingit$tilt(AbstractClientPlayer p, PoseStack ps, float bob, float bodyRot, float partial, CallbackInfo ci) {
-    *///?}
+    ^///?}
         if (GlidePose.of(p).shown()) GliderLayer.tilt(ps, GlidePose.of(p).at(partial), 1);
     }
 
-    /** The name floats over the wing, not in it. */
+    /^* The name floats over the wing, not in it. ^/
     //? if >=1.21 {
     @Inject(method = "renderNameTag(Lnet/minecraft/client/player/AbstractClientPlayer;Lnet/minecraft/network/chat/Component;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;IF)V", at = @At("HEAD"))
     private void wingingit$nameUp(AbstractClientPlayer p, Component name, PoseStack ps, MultiBufferSource buffers, int light, float partial, CallbackInfo ci) {
@@ -66,7 +68,7 @@ public abstract class PlayerRendererMixin {
         ps.popPose();
     }
     //?} else {
-    /*@Inject(method = "renderNameTag(Lnet/minecraft/client/player/AbstractClientPlayer;Lnet/minecraft/network/chat/Component;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At("HEAD"))
+    /^@Inject(method = "renderNameTag(Lnet/minecraft/client/player/AbstractClientPlayer;Lnet/minecraft/network/chat/Component;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At("HEAD"))
     private void wingingit$nameUp(AbstractClientPlayer p, Component name, PoseStack ps, MultiBufferSource buffers, int light, CallbackInfo ci) {
         ps.pushPose();
         if (GlidePose.of(p).shown()) ps.translate(0, 0.95f * GlidePose.of(p).at(1).up(), 0);
@@ -76,5 +78,6 @@ public abstract class PlayerRendererMixin {
     private void wingingit$nameBack(AbstractClientPlayer p, Component name, PoseStack ps, MultiBufferSource buffers, int light, CallbackInfo ci) {
         ps.popPose();
     }
-    *///?}
+    ^///?}
 }
+*///?}

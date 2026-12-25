@@ -1,0 +1,47 @@
+# the strokes as a new player sees them: holding the glider below a windward face, then flying along it
+world new normal seed=4242 mode=creative
+cmd time set 1000
+cmd give @s wingingit:glider
+slot 1
+cmd tp @s 912.5 135 -874.5 -127 8
+wait 260
+cmd gamemode survival
+cmd effect give @s resistance 600 4 true
+cmd spreadplayers 912.5 -874.5 0 1 false @s
+wait 100
+look -127 -5
+wait 60
+state stand
+shot stand_look
+clip stand 40
+wait 50
+cmd tp @s 930.5 122 -892.5 143 0
+wait 2
+press jump
+camera back
+wait 10
+state w0
+shot w0
+look -37 0 over=40
+wait 60
+state w1
+shot w1
+look 143 0 over=40
+wait 60
+state w2
+shot w2
+look -37 0 over=40
+wait 60
+state w3
+shot w3
+look 143 0 over=40
+wait 60
+state w4
+shot w4
+look -37 0 over=40
+wait 60
+state w5
+shot w5
+camera first
+wait 3
+shot w5_first

@@ -57,5 +57,9 @@
   {"regex": "\\bmc\\.level\\.addEntity\\(p\\)", "to": "mc.level.addPlayer(p.getId(), p)", "when": "<1.20.2", "files": "^Pilot\\."},
   {"regex": "\\bmc\\.isGameLoadFinished\\(\\)", "to": "(mc.getOverlay() == null)", "when": "<1.20.5", "files": "^SelfTest\\."},
   {"regex": "InteractionHand\\.OFF_HAND, 0, 0, 0\\)", "to": "InteractionHand.OFF_HAND, 0)", "when": "<1.21", "files": "^SurvivalScenes\\."},
-  {"regex": "getAdvancements\\(\\)\\.get\\(", "to": "getAdvancements().getAdvancement(", "when": "<1.20.2", "files": "^SurvivalScenes\\."}
+  {"regex": "getAdvancements\\(\\)\\.get\\(", "to": "getAdvancements().getAdvancement(", "when": "<1.20.2", "files": "^SurvivalScenes\\."},
+  {"regex": "\\bMth\\.clamp\\(", "to": "Math.clamp(", "when": ">=26.4"},
+  {"regex": "net\\.minecraft\\.client\\.renderer\\.RenderPipelines\\b", "to": "net.minecraft.client.gui.GuiPipeline", "when": ">=26.4"},
+  {"regex": "\\bRenderPipelines\\.GUI_TEXTURED\\b", "to": "GuiPipeline.TEXTURED", "when": ">=26.4"},
+  {"regex": "\\.render(RightHand|LeftHand)\\(", "to": ".submit$1(", "groups": "1", "when": ">=26.4"}
 ]

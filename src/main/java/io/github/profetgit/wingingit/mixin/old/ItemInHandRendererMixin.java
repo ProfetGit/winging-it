@@ -1,6 +1,8 @@
 package io.github.profetgit.wingingit.mixin.old;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+// only the versions before 26 have these classes
+//? if <26.1 {
+/*import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.profetgit.wingingit.client.FirstPerson;
 import io.github.profetgit.wingingit.old.client.HandRenderer;
 import io.github.profetgit.wingingit.old.client.SubmitNodeCollector;
@@ -13,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Runs before Punchy (priority 1000), which draws its own hands from the same spot. */
+/^* Runs before Punchy (priority 1000), which draws its own hands from the same spot. ^/
 @Mixin(value = ItemInHandRenderer.class, priority = 500)
 public abstract class ItemInHandRendererMixin {
     @Unique
@@ -37,3 +39,4 @@ public abstract class ItemInHandRendererMixin {
         wingingit$carried = 0;
     }
 }
+*///?}

@@ -1,0 +1,89 @@
+# elytra, off hand, two gliders, shield/map/torch, wear to torn, death
+world new flat mode=survival
+cmd time set 6000
+cmd give @s wingingit:glider
+slot 1
+wait 20
+cmd item replace entity @s armor.chest with minecraft:elytra
+cmd tp @s ~ ~100 ~ 0 8
+wait 5
+press jump
+wait 25
+camera back
+shot elytra_and_glider
+press jump
+wait 10
+shot elytra_second_press
+state elytra_second_press
+cmd item replace entity @s armor.chest with air
+hold sneak 3
+# off hand only
+cmd item replace entity @s weapon.mainhand with air
+cmd item replace entity @s weapon.offhand with wingingit:glider
+cmd tp @s ~ ~100 ~ 0 8
+wait 5
+press jump
+wait 25
+state offhand_open
+shot offhand_back
+camera first
+wait 5
+shot offhand_first
+# shield in the other hand
+cmd item replace entity @s weapon.offhand with minecraft:shield
+cmd item replace entity @s weapon.mainhand with wingingit:glider
+cmd tp @s ~ ~100 ~ 0 8
+wait 5
+press jump
+wait 25
+shot shield_first
+cmd item replace entity @s weapon.offhand with minecraft:filled_map
+wait 20
+shot map_first
+cmd item replace entity @s weapon.offhand with minecraft:torch
+wait 10
+shot torch_first
+cmd item replace entity @s weapon.offhand with wingingit:glider
+wait 10
+shot two_gliders_first
+camera back
+wait 5
+shot two_gliders_back
+# wear: 478 of 480 used, fly past the last point
+cmd item replace entity @s weapon.offhand with air
+cmd item replace entity @s weapon.mainhand with wingingit:glider[minecraft:damage=478]
+cmd tp @s ~ ~150 ~ 0 8
+wait 5
+press jump
+wait 160
+state worn_still_flying
+shot worn_flying
+until ground=true timeout=800
+wait 10
+state worn_landed
+camera first
+press inventory
+wait 15
+shot torn_inventory
+screen close
+cmd tp @s ~ ~30 ~ 0 8
+wait 8
+press jump
+wait 8
+state torn_press
+camera back
+shot torn_no_open
+until ground=true timeout=200
+state torn_fell
+# die in the air
+cmd effect give @s minecraft:instant_health 1 5
+cmd item replace entity @s weapon.mainhand with wingingit:glider
+wait 10
+cmd tp @s ~ ~60 ~ 0 8
+wait 5
+press jump
+wait 20
+cmd kill @s
+wait 30
+state dead
+shot dead

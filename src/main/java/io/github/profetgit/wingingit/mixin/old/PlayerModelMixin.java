@@ -1,6 +1,8 @@
 package io.github.profetgit.wingingit.mixin.old;
 
-import io.github.profetgit.wingingit.client.GlidePose;
+// only the versions before 26 have these classes
+//? if <26.1 {
+/*import io.github.profetgit.wingingit.client.GlidePose;
 import io.github.profetgit.wingingit.client.GliderLayer;
 import io.github.profetgit.wingingit.compat.Emf;
 import io.github.profetgit.wingingit.old.client.HandRenderer;
@@ -15,10 +17,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
+/^*
  * Body and armour share this model, so both take the pose. After other mods that pose the player (priority).
  * The model forgets the part it was baked from; Entity Model Features moves it by that part, so it is kept.
- */
+ ^/
 @Mixin(value = PlayerModel.class, priority = 1500)
 public abstract class PlayerModelMixin {
     @Unique
@@ -49,3 +51,4 @@ public abstract class PlayerModelMixin {
         });
     }
 }
+*///?}

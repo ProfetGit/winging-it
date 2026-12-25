@@ -21,6 +21,7 @@ stonecutter {
         legacy("1.21.1")
         legacy("1.20.1")
         target("26.3", "fabric")
+        target("26.4.1", "fabric")
         vcsVersion = "26.3-fabric"
     }
 }

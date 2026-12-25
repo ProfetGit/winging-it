@@ -38,7 +38,8 @@
     },
     "full": {
       "unit": [
-        ":26.3-fabric:test"
+        ":26.3-fabric:test",
+        ":26.4.1-fabric:test"
       ],
       "jobs": [
         {
@@ -46,8 +47,18 @@
           "loader": "fabric"
         },
         {
+          "mc": "26.4.1",
+          "loader": "fabric",
+          "vars": {
+            "scene": "smoke"
+          }
+        },
+        {
           "mc": "1.21.1",
-          "loader": "fabric"
+          "loader": "fabric",
+          "vars": {
+            "scene": "smoke"
+          }
         },
         {
           "mc": "1.20.1",
@@ -61,7 +72,8 @@
     },
     "release": {
       "unit": [
-        ":26.3-fabric:test"
+        ":26.3-fabric:test",
+        ":26.4.1-fabric:test"
       ],
       "jobs": [
         {
@@ -69,8 +81,18 @@
           "loader": "fabric"
         },
         {
+          "mc": "26.4.1",
+          "loader": "fabric",
+          "vars": {
+            "scene": "smoke"
+          }
+        },
+        {
           "mc": "1.21.1",
-          "loader": "fabric"
+          "loader": "fabric",
+          "vars": {
+            "scene": "smoke"
+          }
         },
         {
           "mc": "1.20.1",
@@ -142,6 +164,14 @@
       "mods": [
         "punchy-3*.jar",
         "skinlayers3d-*.jar"
+      ]
+    },
+    "backpack": {
+      "profile": {
+        "26.3": "Fabric 26.3"
+      },
+      "jars": [
+        "dev/.work/jars/profets_backpack-*+26.3-fabric.jar"
       ]
     },
     "dh": {
@@ -298,6 +328,152 @@
           {
             "name": "not_folded_by_server",
             "absent": "climbed without rising air"
+          }
+        ]
+      },
+      "playtest": {
+        "clients": [
+          {
+            "user": "Host",
+            "role": "host",
+            "script": "dev/playtest/mp-host.txt",
+            "seconds": 420
+          },
+          {
+            "user": "Guest",
+            "role": "guest",
+            "script": "dev/playtest/mp-guest.txt",
+            "seconds": 420,
+            "after": "ALOFT"
+          }
+        ],
+        "steps": [
+          {
+            "wait": "Host joined the game",
+            "timeout": 300,
+            "send": [
+              "op Host",
+              "gamerule spawn_mobs false",
+              "fill -2 199 -2 2 199 2 stone",
+              "fill 98 -41 -2 102 -41 2 stone",
+              "gamemode survival Host",
+              "effect give Host resistance 900 4 true",
+              "item replace entity Host weapon.mainhand with wingingit:glider",
+              "tp Host 0.5 200 0.5 0 5"
+            ]
+          },
+          {
+            "sleep": 5,
+            "send": [
+              "say SETUP"
+            ]
+          },
+          {
+            "wait": "Guest joined the game",
+            "timeout": 300,
+            "send": [
+              "op Guest",
+              "gamemode spectator Guest"
+            ]
+          },
+          {
+            "wait": "LOOK1",
+            "timeout": 120,
+            "send": [
+              "execute at Host run tp Guest ~ ~1 ~12 180 8"
+            ]
+          },
+          {
+            "wait": "LOOK2",
+            "timeout": 120,
+            "send": [
+              "execute at Host run tp Guest ~8 ~ ~ 90 0"
+            ]
+          },
+          {
+            "wait": "LATE-DONE",
+            "timeout": 120,
+            "send": [
+              "tp Guest 106 -38 8 150 5",
+              "tp Host 100.5 -40 0.5 0 5",
+              "say PHASE2"
+            ]
+          },
+          {
+            "wait": "LOOK3",
+            "timeout": 200,
+            "send": [
+              "execute at Host run tp Guest ~6 ~1 ~-4 60 10"
+            ]
+          },
+          {
+            "wait": "LOOK4",
+            "timeout": 200,
+            "send": [
+              "execute at Host run tp Guest ~4 ~1 ~4 135 10"
+            ]
+          }
+        ]
+      },
+      "playtest-watch": {
+        "clients": [
+          {
+            "user": "Host",
+            "role": "host",
+            "script": "dev/playtest/mp2-host.txt",
+            "seconds": 300
+          },
+          {
+            "user": "Guest",
+            "role": "guest",
+            "script": "dev/playtest/mp2-guest.txt",
+            "seconds": 300,
+            "after": "Host joined the game"
+          }
+        ],
+        "steps": [
+          {
+            "wait": "Host joined the game",
+            "timeout": 300,
+            "send": [
+              "op Host",
+              "gamerule spawn_mobs false",
+              "fill 8 -41 -12 12 -41 -8 stone",
+              "gamemode survival Host",
+              "effect give Host resistance 900 4 true",
+              "item replace entity Host weapon.mainhand with wingingit:glider",
+              "tp Host 10.5 -40 -9.5 0 5"
+            ]
+          },
+          {
+            "wait": "Guest joined the game",
+            "timeout": 300,
+            "send": [
+              "op Guest",
+              "gamemode spectator Guest",
+              "tp Guest 18 -42 6 135 -5"
+            ]
+          },
+          {
+            "wait": "READY",
+            "timeout": 200,
+            "send": [
+              "say SETUP"
+            ]
+          },
+          {
+            "wait": "NEAR",
+            "timeout": 120,
+            "send": [
+              "execute at Host run tp Guest ~6 ~1 ~6 135 10"
+            ]
+          },
+          {
+            "wait": "DOWN",
+            "timeout": 200,
+            "send": [
+              "execute at Host run tp Guest ~3 ~1 ~3 135 15"
+            ]
           }
         ]
       }

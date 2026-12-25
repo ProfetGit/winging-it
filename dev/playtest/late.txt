@@ -1,0 +1,83 @@
+# how low can you open after a real fall and live? resistance keeps the run alive: damage shown is 1/5 of the real one
+world new flat mode=survival
+cmd time set 6000
+cmd give @s wingingit:glider
+slot 1
+wait 30
+cmd effect give @s resistance 600 3 true
+cmd effect give @s instant_health 1 5 true
+wait 10
+cmd tp @s ~ -15 ~ 0 5
+wait 2
+until y<-40 timeout=200
+press jump
+until ground=true timeout=300
+wait 3
+state from45_open_at_a20
+wait 20
+cmd effect give @s instant_health 1 5 true
+wait 10
+cmd tp @s ~ -15 ~ 0 5
+wait 2
+until y<-46 timeout=200
+press jump
+until ground=true timeout=300
+wait 3
+state from45_open_at_b14
+wait 20
+cmd effect give @s instant_health 1 5 true
+wait 10
+cmd tp @s ~ -15 ~ 0 5
+wait 2
+until y<-50 timeout=200
+press jump
+until ground=true timeout=300
+wait 3
+state from45_open_at_c10
+wait 20
+cmd effect give @s instant_health 1 5 true
+wait 10
+cmd tp @s ~ -15 ~ 0 5
+wait 2
+until y<-54 timeout=200
+press jump
+until ground=true timeout=300
+wait 3
+state from45_open_at_d6
+wait 20
+cmd effect give @s instant_health 1 5 true
+wait 10
+cmd tp @s ~ ~4 ~ 0 5
+wait 1
+press jump
+until ground=true timeout=300
+wait 3
+state ledge_4_press_at_once
+wait 20
+cmd effect give @s instant_health 1 5 true
+wait 10
+cmd tp @s ~ ~5 ~ 0 5
+wait 1
+press jump
+until ground=true timeout=300
+wait 3
+state ledge_5_press_at_once
+wait 20
+cmd effect give @s instant_health 1 5 true
+wait 10
+cmd tp @s ~ ~8 ~ 0 5
+wait 1
+press jump
+until ground=true timeout=300
+wait 3
+state ledge_8_press_at_once
+wait 20
+cmd effect give @s instant_health 1 5 true
+wait 10
+cmd tp @s ~ ~12 ~ 0 5
+wait 1
+press jump
+until ground=true timeout=300
+wait 3
+state ledge_12_press_at_once
+wait 20

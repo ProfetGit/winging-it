@@ -171,7 +171,7 @@ public final class Stage3d {
         //?} else {
         /*m.renderToBuffer(ps, buffer, state.lightCoords, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
         *///?}
-        if (glide != null && glide.cloth() > 0) GliderLayer.wing(ps, out, state.lightCoords, glide);
+        if (glide != null && glide.cloth() > 0) GliderLayer.wing(ps, out, state.lightCoords, glide, false);
         ps.popPose();
     }
 

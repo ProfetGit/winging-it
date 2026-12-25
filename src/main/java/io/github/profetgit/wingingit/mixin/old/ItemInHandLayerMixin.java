@@ -1,6 +1,8 @@
 package io.github.profetgit.wingingit.mixin.old;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+// only the versions before 26 have these classes
+//? if <26.1 {
+/*import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.profetgit.wingingit.WingingIt;
 import io.github.profetgit.wingingit.client.GlidePose;
 import io.github.profetgit.wingingit.client.GliderLayer;
@@ -17,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The bundle in the hand is the wing overhead now. */
+/^* The bundle in the hand is the wing overhead now. ^/
 @Mixin(ItemInHandLayer.class)
 public abstract class ItemInHandLayerMixin {
     @Inject(method = "renderArmWithItem", at = @At("HEAD"), cancellable = true)
@@ -36,3 +38,4 @@ public abstract class ItemInHandLayerMixin {
         return GlidePose.of(p).at(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
     }
 }
+*///?}

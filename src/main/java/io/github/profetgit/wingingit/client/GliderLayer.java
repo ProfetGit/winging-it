@@ -2,6 +2,7 @@ package io.github.profetgit.wingingit.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 //? if >=26.1 {
@@ -29,6 +30,8 @@ public final class GliderLayer extends RenderLayer<AvatarRenderState, PlayerMode
     private static final float NOSE = 0.8f;
     /** Height of the bar over the feet, blocks, in the player's own scale. */
     static final float BAR = 1.86f;
+    /** From here on other players' wings are drawn without the sides turned away, blocks. */
+    private static final float FAR = 8;
 
     //? if >=26.1 {
     public GliderLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
@@ -38,7 +41,9 @@ public final class GliderLayer extends RenderLayer<AvatarRenderState, PlayerMode
     @Override
     public void submit(PoseStack ps, SubmitNodeCollector collector, int light, AvatarRenderState state, float yRot, float xRot) {
         GlidePose.Shown s = state.getData(GlidePose.KEY);
-        if (s != null && s.cloth() > 0) wing(ps, collector, light, s);
+        if (s == null || s.cloth() <= 0) return;
+        var me = Minecraft.getInstance().player;
+        wing(ps, collector, light, s, state.distanceToCameraSq > FAR * FAR && (me == null || state.id != me.getId()));
     }
     //?} else {
     /*public GliderLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
@@ -50,12 +55,14 @@ public final class GliderLayer extends RenderLayer<AvatarRenderState, PlayerMode
                        float age, float yRot, float xRot) {
         if (!GlidePose.of(p).shown()) return;
         GlidePose.Shown s = GlidePose.of(p).at(partial);
-        if (s.cloth() > 0) wing(ps, new SubmitNodeCollector(buffers), light, s);
+        if (s.cloth() <= 0) return;
+        Minecraft mc = Minecraft.getInstance();
+        wing(ps, new SubmitNodeCollector(buffers), light, s, p != mc.player && mc.getEntityRenderDispatcher().distanceToSqr(p) > FAR * FAR);
     }
     *///?}
 
-    /** The wing in the model's own space. */
-    public static void wing(PoseStack ps, SubmitNodeCollector collector, int light, GlidePose.Shown s) {
+    /** The wing in the model's own space. {@code far}: see {@link GliderMesh#draw}. */
+    public static void wing(PoseStack ps, SubmitNodeCollector collector, int light, GlidePose.Shown s, boolean far) {
         ps.pushPose();
         // model space hangs upside down with the feet at 1.5: raised hands close at -0.5
         ps.translate(0, -0.5f, 0);
@@ -66,7 +73,7 @@ public final class GliderLayer extends RenderLayer<AvatarRenderState, PlayerMode
         ps.rotateDegrees(Axis.ZP, -s.lean() * a);
         ps.rotateDegrees(Axis.XP, s.nose() * NOSE * a);
         ps.translate(0, -0.03f, 0);
-        GliderMesh.draw(new Draw(ps, collector), s, light);
+        GliderMesh.draw(new Draw(ps, collector), s, light, far);
         ps.popPose();
     }
 

@@ -1,0 +1,49 @@
+# above the build limit, wear running out in the air, torn glider afterwards
+world new flat mode=survival
+cmd time set 6000
+cmd give @s wingingit:glider
+slot 1
+wait 30
+cmd effect give @s resistance 900 4 true
+cmd tp @s ~ 345 ~ 0 8
+wait 30
+press jump
+camera back
+wait 60
+state high_345
+shot high_345
+wait 60
+state high_345_later
+hold sneak 4
+# wear: one point left
+cmd item replace entity @s weapon.mainhand with wingingit:glider[minecraft:damage=478]
+cmd tp @s ~ 30 ~ 0 8
+wait 30
+press jump
+wait 100
+state worn_flying
+shot worn_flying
+wait 100
+state worn_flying_later
+cmd data get entity @s SelectedItem
+until ground=true timeout=900
+wait 10
+state worn_landed
+camera first
+press inventory
+wait 15
+shot torn_inventory
+screen close
+wait 10
+shot torn_hand
+cmd tp @s ~ -30 ~ 0 8
+wait 12
+press jump
+wait 8
+state torn_press
+camera back
+shot torn_no_open
+wait 3
+shot torn_no_open2
+until ground=true timeout=200
+state torn_fell
