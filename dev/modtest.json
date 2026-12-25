@@ -86,7 +86,9 @@
   "addons": {
     "shaders": {
       "profile": {
-        "26.3": "Fabric 26.3"
+        "26.3": "Fabric 26.3",
+        "1.21.1": "Fabric 26.3",
+        "1.20.1": "Fabric 26.3"
       },
       "shaders": true
     },
