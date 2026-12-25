@@ -2,6 +2,7 @@ package io.github.profetgit.wingingit.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.player.PlayerModel;
@@ -18,6 +19,8 @@ public final class GliderLayer extends RenderLayer<AvatarRenderState, PlayerMode
     private static final float NOSE = 0.8f;
     /** Height of the bar over the feet, blocks, in the player's own scale. */
     static final float BAR = 1.86f;
+    /** From here on other players' wings are drawn without the sides turned away, blocks. */
+    private static final float FAR = 8;
 
     public GliderLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
         super(parent);
@@ -37,7 +40,8 @@ public final class GliderLayer extends RenderLayer<AvatarRenderState, PlayerMode
         ps.rotateDegrees(Axis.ZP, -s.lean() * a);
         ps.rotateDegrees(Axis.XP, s.nose() * NOSE * a);
         ps.translate(0, -0.03f, 0);
-        GliderMesh.draw(new Draw(ps, collector), s, light);
+        var me = Minecraft.getInstance().player;
+        GliderMesh.draw(new Draw(ps, collector), s, light, state.distanceToCameraSq > FAR * FAR && (me == null || state.id != me.getId()));
         ps.popPose();
     }
 
