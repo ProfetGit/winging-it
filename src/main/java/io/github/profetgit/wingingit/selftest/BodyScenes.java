@@ -59,7 +59,9 @@ final class BodyScenes {
     /** Seen from the side: opening, the swing, a turn, a dive, the landing. */
     private static void open(Script s) {
         s.run(calm()).run(give()).run(heal()).run(camera(CameraType.THIRD_PERSON_BACK));
-        s.run(cmd("tp @p 0.5 {g60} 0.5 0 0")).waitTicks(4).run(BodyScenes::reset).run(mc -> mc.player.setDeltaMovement(0, mc.player.getDeltaMovement().y, 0.28))
+        // the swing depends on how fast the fall is at opening: set it, or a late teleport on a busy machine changes it
+        s.run(cmd("tp @p 0.5 {g60} 0.5 0 0")).until("up there", 200, mc -> mc.player.getY() > ground + 50).run(BodyScenes::reset)
+            .run(mc -> mc.player.setDeltaMovement(0, -0.5, 0.28))
             .run(tap(true)).run(mc -> SelfTest.startCapture("opening", 90)).waitTicks(2).run(tap(false))
             .each(46, BodyScenes::probe)
             .check("the body swings through", mc -> low < 0 && high < 60 ? null : "swung from " + low + " to " + high)
