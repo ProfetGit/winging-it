@@ -29,25 +29,23 @@ public abstract class ServerPlayerMixin {
     private void wingingit$teleport(DimensionTransition transition, CallbackInfoReturnable<net.minecraft.world.entity.Entity> cir) {
         GlideServer.moved((ServerPlayer) (Object) this);
     }
-
-    @Inject(method = "teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDFF)V", at = @At("HEAD"))
-    private void wingingit$teleportWorld(ServerLevel level, double x, double y, double z, float yRot, float xRot, CallbackInfo ci) {
-        GlideServer.moved((ServerPlayer) (Object) this);
-    }
-
-    @Inject(method = "teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDLjava/util/Set;FF)Z", at = @At("HEAD"))
-    private void wingingit$teleportCommand(ServerLevel level, double x, double y, double z, java.util.Set<net.minecraft.world.entity.RelativeMovement> relative,
-                                           float yRot, float xRot, CallbackInfoReturnable<Boolean> cir) {
-        GlideServer.moved((ServerPlayer) (Object) this);
-    }
     *///?} else {
     /*@Inject(method = "changeDimension", at = @At("HEAD"))
     private void wingingit$teleport(ServerLevel level, CallbackInfoReturnable<net.minecraft.world.entity.Entity> cir) {
         GlideServer.moved((ServerPlayer) (Object) this);
     }
+    *///?}
 
-    @Inject(method = "teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDFF)V", at = @At("HEAD"))
+    //? if <26.1 {
+    /*@Inject(method = "teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDFF)V", at = @At("HEAD"))
     private void wingingit$teleportWorld(ServerLevel level, double x, double y, double z, float yRot, float xRot, CallbackInfo ci) {
+        GlideServer.moved((ServerPlayer) (Object) this);
+    }
+
+    // the /tp command comes through here
+    @Inject(method = "teleportTo(Lnet/minecraft/server/level/ServerLevel;DDDLjava/util/Set;FF)Z", at = @At("HEAD"))
+    private void wingingit$teleportCommand(ServerLevel level, double x, double y, double z, java.util.Set<net.minecraft.world.entity.RelativeMovement> relative,
+                                           float yRot, float xRot, CallbackInfoReturnable<Boolean> cir) {
         GlideServer.moved((ServerPlayer) (Object) this);
     }
     *///?}

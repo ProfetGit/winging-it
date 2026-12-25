@@ -124,7 +124,9 @@ final class SurvivalScenes {
             .check("a cauldron washes the dye out", mc -> held(mc).is(WingingIt.GLIDER) && !held(mc).has(DataComponents.DYED_COLOR)
                 ? null : "holding " + held(mc) + " colour " + held(mc).get(DataComponents.DYED_COLOR))
             //?} else {
-            /*.check("a cauldron washes the dye out", mc -> held(mc).is(WingingIt.GLIDER) && held(mc).getTagElement("display") == null
+            /*// this version leaves an empty display tag behind
+            .check("a cauldron washes the dye out", mc -> held(mc).is(WingingIt.GLIDER)
+                && (held(mc).getTagElement("display") == null || !held(mc).getTagElement("display").contains("color"))
                 ? null : "holding " + held(mc) + " " + held(mc).getTag())
             *///?}
             .run(Scenarios.cmd("setblock -101 {g} 2 air"));
