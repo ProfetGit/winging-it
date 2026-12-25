@@ -17,6 +17,14 @@ public final class LocalGlide {
     /** Speed of a wall hit that folds the glider, blocks per second. */
     private static final double THUD = 8;
 
+    /** Ticks sneak is held before it lets go high up: a tap is a habit, not a wish to fall. */
+    private static final int LET_GO = 5;
+    /** Closer to the ground than this it lets go at once. */
+    private static final double LOW = 4;
+
+    /** Ticks sneak has been held; below zero while it is still held from before opening. */
+    private static int sneaking;
+
     /** Forward was held from the run-up: it doesn't count as a dive until it was let go once. */
     private static boolean running;
 
@@ -31,6 +39,7 @@ public final class LocalGlide {
         if (Glide.ready(p) == null) return Hint.torn(p);
         Vec3 v = p.getDeltaMovement().scale(20);
         running = p.zza > 0 || p.input.hasForwardImpulse();
+        sneaking = p.input.keyPresses.shift() ? -1 : 0;
         g.set(true);
         g.flight = new GlidePhysics(v.x, v.y, v.z, p.getYRot());
         ClientPlayNetworking.send(new GlideRequest(true));
@@ -47,7 +56,10 @@ public final class LocalGlide {
 
     static void tick(LocalPlayer p) {
         Glide g = Glide.of(p);
-        if (g.open() && (Glide.barred(p) || p.input.keyPresses.shift())) close(p);
+        if (!g.open()) return;
+        if (!p.input.keyPresses.shift()) sneaking = 0;
+        else if (sneaking >= 0) sneaking++;
+        if (Glide.barred(p) || sneaking > LET_GO || sneaking > 0 && !p.level().noCollision(p, p.getBoundingBox().expandTowards(0, -LOW, 0))) close(p);
     }
 
     /** In place of the game's own walking and falling; false when the glider is folded. */

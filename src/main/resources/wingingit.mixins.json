@@ -12,6 +12,7 @@
   "client": [
     "MinecraftMixin",
     "client.AvatarRendererMixin",
+    "client.BusyGameModeMixin",
     "client.BusyHandsMixin",
     "client.BusyPlayerMixin",
     "client.FirstPersonHandsMixin",

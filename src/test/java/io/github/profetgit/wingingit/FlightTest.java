@@ -119,6 +119,15 @@ class FlightTest {
     }
 
     @Test
+    void aLongFallIsCaughtWithinTenBlocks() {
+        GlidePhysics g = new GlidePhysics(0, -38, 1, 0);
+        y = 0;
+        while (!g.caught()) fly(g, 1, 0, 0, 0, Air.STILL);
+        assertTrue(y > -10, "fell " + y);
+        assertTrue(GlidePhysics.worth(g.vy) < 3, "still falling at " + g.vy);
+    }
+
+    @Test
     void theStallGivesSpeedBack() {
         GlidePhysics g = new GlidePhysics(0, 0, 0, 0);
         fly(g, 60, 0, 0, 0, Air.STILL);
