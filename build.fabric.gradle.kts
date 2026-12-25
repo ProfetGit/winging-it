@@ -82,5 +82,11 @@ tasks.named<Jar>("jar") {
     from(rootProject.file("LICENSE"))
 }
 
+// dev/renames.json: the names that differ from 26.3
+if (mc != "26.3") {
+    extra["mcVersion"] = mc
+    apply(from = rootProject.file("../../tools/Backport/renames.gradle.kts"))
+}
+
 // The shared Profet settings screen, nested in the jar (tools/ProfetSettings/STATUS.md)
 apply(from = rootProject.file("../../tools/ProfetSettings/mod/consumer.gradle.kts"))

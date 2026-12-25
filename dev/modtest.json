@@ -38,11 +38,16 @@
     },
     "full": {
       "unit": [
-        ":26.3-fabric:test"
+        ":26.3-fabric:test",
+        ":26.4.1-fabric:test"
       ],
       "jobs": [
         {
           "mc": "26.3",
+          "loader": "fabric"
+        },
+        {
+          "mc": "26.4.1",
           "loader": "fabric"
         }
       ],
@@ -53,11 +58,16 @@
     },
     "release": {
       "unit": [
-        ":26.3-fabric:test"
+        ":26.3-fabric:test",
+        ":26.4.1-fabric:test"
       ],
       "jobs": [
         {
           "mc": "26.3",
+          "loader": "fabric"
+        },
+        {
+          "mc": "26.4.1",
           "loader": "fabric"
         }
       ],
