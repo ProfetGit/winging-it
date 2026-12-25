@@ -1,0 +1,30 @@
+# Profet's Backpack on the back while flying (--addon backpack)
+world new flat mode=survival
+cmd time set 6000
+cmd give @s wingingit:glider
+cmd give @s profets_backpack:leather_backpack
+slot 2
+wait 20
+press use
+wait 20
+slot 1
+camera back
+wait 5
+shot worn
+cmd tp @s ~ ~100 ~ 0 8
+wait 5
+press jump
+wait 25
+shot fly_back
+wait 10
+camera front
+wait 5
+shot fly_front
+camera first
+wait 5
+shot fly_first
+state fly
+hold sneak 8
+camera back
+wait 10
+shot let_go

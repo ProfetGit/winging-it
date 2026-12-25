@@ -123,6 +123,14 @@
         "skinlayers3d-*.jar"
       ]
     },
+    "backpack": {
+      "profile": {
+        "26.3": "Fabric 26.3"
+      },
+      "jars": [
+        "dev/.work/jars/profets_backpack-*+26.3-fabric.jar"
+      ]
+    },
     "dh": {
       "profile": {
         "26.3": "Fabric 26.3"
