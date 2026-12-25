@@ -2,7 +2,10 @@ package io.github.profetgit.wingingit.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
 //? if >=26.1 {
+import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.model.player.PlayerModel;
 //?} else {
 /*import net.minecraft.client.model.PlayerModel;
@@ -89,25 +92,48 @@ public final class GliderLayer extends RenderLayer<AvatarRenderState, PlayerMode
         ps.rotateDegrees(Axis.ZP, 90 * side * a);
     }
 
-    /** Arms up on the bar, legs trailing, eyes on the way ahead. */
-    public static void pose(PlayerModel m, GlidePose.Shown s) {
+    /**
+     * Arms up on the bar, legs trailing, eyes on the way ahead. Whatever a pack made of the body before (leaning, bobbing,
+     * a fall) is undone as far as the pose goes. {@code down} and {@code side}: where the player looks, degrees.
+     */
+    public static void pose(PlayerModel m, GlidePose.Shown s, float down, float side) {
         float a = s.up(), slow = 1 - s.fast(), rad = (float) (Math.PI / 180);
         float one = Mth.sin(s.wave() * 0.37f), two = Mth.sin(s.wave() * 0.29f + 1.3f);
         float hands = s.arms();
+        //? if >=26.1 {
+        set(m.root(), a, 0, 0, 0);
+        //?}
         set(m.rightArm, hands, -3.10f, 0, 0.06f);
         set(m.leftArm, hands, -3.10f, 0, -0.06f);
         float lag = Mth.clamp(s.legs(), -40, 40) * 0.8f * rad, reach = s.flare();
         set(m.rightLeg, a, 0.10f + lag + 0.10f * one * slow - 0.95f * reach, 0, 0.05f + (0.03f * two + s.lean() * 0.012f) * slow);
         set(m.leftLeg, a, 0.17f + lag + 0.10f * two * slow - 0.62f * reach, 0, -0.05f + (0.03f * one + s.lean() * 0.012f) * slow);
-        m.body.xRot *= 1 - a;
+        set(m.body, a, 0, 0, 0);
         // the neck makes up for most of the body's tilt
-        m.head.xRot = Mth.clamp(m.head.xRot + pitch(s) * 0.9f * a * rad, -1.45f, 1.2f);
-        m.head.zRot += (s.bank() - s.lean()) * 0.45f * a * rad;
+        set(m.head, a, Mth.clamp(down * rad + pitch(s) * 0.9f * a * rad, -1.45f, 1.2f), side * rad, (s.bank() - s.lean()) * 0.45f * a * rad);
     }
 
-    private static void set(net.minecraft.client.model.geom.ModelPart part, float a, float x, float y, float z) {
+    private static void set(ModelPart part, float a, float x, float y, float z) {
+        rest(part, a);
         part.xRot += (x - part.xRot) * a;
         part.yRot += (y - part.yRot) * a;
         part.zRot += (z - part.zRot) * a;
+    }
+
+    /** Back to where the part sits on the body, at its own size. */
+    private static void rest(ModelPart part, float a) {
+        PartPose home = part.getInitialPose();
+        //? if >=26.1 {
+        part.x += (home.x() - part.x) * a;
+        part.y += (home.y() - part.y) * a;
+        part.z += (home.z() - part.z) * a;
+        //?} else {
+        /*part.x += (home.x - part.x) * a;
+        part.y += (home.y - part.y) * a;
+        part.z += (home.z - part.z) * a;
+        *///?}
+        part.xScale += (1 - part.xScale) * a;
+        part.yScale += (1 - part.yScale) * a;
+        part.zScale += (1 - part.zScale) * a;
     }
 }

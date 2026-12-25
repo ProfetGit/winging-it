@@ -91,6 +91,15 @@ final class TestCompat {
             new WorldOptions(seed, true, false), WorldPresets::createNormalWorldDimensions, mc.gui.screen());
     }
 
+    /** The drop key's own call, without the key. */
+    static void dropHeld(Minecraft mc) {
+//? if >=26.1 {
+        mc.gameMode.dropItem(mc.player, false);
+//?} else {
+/*        mc.player.drop(false);
+*///?}
+    }
+
     /** A scene's command as this version says it: rules, a boat and item data had other names before. */
     static String command(String line) {
 //? if >=1.21.11 {

@@ -15,8 +15,8 @@ fun atLeast(vararg v: Int): Boolean {
 
 // before 26 nothing has render states: drawing lives in old/
 val old = !atLeast(26, 1)
-val modernMixins = listOf("AvatarRendererMixin", "FirstPersonHandsMixin", "ItemInHandLayerMixin", "PlayerModelMixin")
-val oldMixins = listOf("ItemInHandLayerMixin", "ItemInHandRendererMixin", "PlayerModelMixin", "PlayerRendererMixin")
+val modernMixins = listOf("AvatarRendererMixin", "BusyGameModeMixin", "FirstPersonHandsMixin", "ItemInHandLayerMixin", "PlayerModelMixin")
+val oldMixins = listOf("BusyDropMixin", "ItemInHandLayerMixin", "ItemInHandRendererMixin", "PlayerModelMixin", "PlayerRendererMixin")
 
 val left = mutableListOf<String>()
 if (old) {

@@ -16,7 +16,17 @@ repositories {
     }
 }
 
+// Compile-time stand-ins for the optional Entity Model Features hook (compat/EmfHook). Never shipped.
+val emfStubs = tasks.register<JavaCompile>("emfStubs") {
+    source(rootProject.fileTree("dev/stubs/emf"))
+    classpath = files()
+    destinationDirectory = layout.buildDirectory.dir("emf-stubs")
+    sourceCompatibility = "17"
+    targetCompatibility = "17"
+}
+
 dependencies {
+    compileOnly(files(layout.buildDirectory.dir("emf-stubs")).builtBy(emfStubs))
     minecraft("com.mojang:minecraft:$mc")
     implementation("net.fabricmc:fabric-loader:${property("deps.fabric_loader")}")
     implementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fabric_api")}")
@@ -46,7 +56,7 @@ java {
 }
 
 tasks.withType<JavaCompile>().configureEach {
-    options.release = 25
+    options.release = if (name == "emfStubs") 17 else 25
     options.encoding = "UTF-8"
 }
 

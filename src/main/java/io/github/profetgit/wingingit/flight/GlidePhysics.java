@@ -44,6 +44,8 @@ public final class GlidePhysics {
     public double time;
     private double fallX, fallY, fallZ, vertical;
     private boolean lifted;
+    /** How much faster than usual it opens: the harder the air hits the cloth, the quicker it snaps open. */
+    private final double rush;
 
     public static final double UNFOLD = 0.25, CATCH = 0.35, LIFTED = 0.25;
     /** Most the felt lift changes in one tick, blocks per second. */
@@ -54,6 +56,7 @@ public final class GlidePhysics {
         vx = fallX = x;
         vy = fallY = y;
         vz = fallZ = z;
+        rush = rush(y);
         double flat = Math.hypot(x, z);
         heading = flat > 1.5 ? Math.toDegrees(Math.atan2(-x, z)) : yaw;
         // a fall is worth less here than its speed looks: the game pulls harder than G, and the snap of the cloth eats some
@@ -61,6 +64,16 @@ public final class GlidePhysics {
         speed = Math.sqrt(flat * flat + fall);
         path = y < 0 ? Math.max(-1.0, Math.atan2(y, Math.max(flat, 3))) : 0;
         vertical = speed * Math.sin(path) - mush(speed);
+    }
+
+    /** 1 for a jump, 2 for a long fall. */
+    static double rush(double y) {
+        return 1 + clamp((-y - 12) / 18, 0, 1);
+    }
+
+    /** The fall in blocks that would end at this speed (blocks per second, down is negative) by the game's own rules. */
+    public static double worth(double y) {
+        return y < 0 ? y * y / (2 * FALL) : 0;
     }
 
     /** Height lost per second in steady flight at this speed. */
@@ -133,7 +146,7 @@ public final class GlidePhysics {
         double gx = -Math.sin(yaw) * flat + driftX, gz = Math.cos(yaw) * flat + driftZ, gy = vertical + lift;
 
         // the cloth unrolls while the body still falls, then takes the weight; rising air fills it sooner
-        double hold = smooth(time / (lifted ? LIFTED : UNFOLD + CATCH));
+        double hold = smooth(time * rush / (lifted ? LIFTED : UNFOLD + CATCH));
         if (hold < 1) {
             fallY -= FALL * DT * 0.7 * (1 - 0.7 * hold) * (lifted ? 0.7 : 1);
             vx = fallX + (gx - fallX) * hold;
@@ -165,7 +178,7 @@ public final class GlidePhysics {
 
     /** True once the fall is caught. */
     public boolean caught() {
-        return time >= UNFOLD + CATCH;
+        return time * rush >= UNFOLD + CATCH;
     }
 
     /** A block took the speed (scraping along a wall): keep what is left. */

@@ -103,6 +103,36 @@
         "FA+All_Extensions-*.zip"
       ]
     },
+    "fa-old": {
+      "profile": {
+        "1.21.1": "Fabric 26.3",
+        "1.20.1": "Fabric 26.3"
+      },
+      "jars": [
+        "dev/.work/jars/entity_model_features-*-{mc}-fabric.jar",
+        "dev/.work/jars/entity_texture_features-*-{mc}-fabric.jar"
+      ],
+      "packs": [
+        "JustExpressions_*.zip"
+      ]
+    },
+    "movers": {
+      "profile": {
+        "26.3": "Fabric 26.3"
+      },
+      "mods": [
+        "entity_model_features-*.jar",
+        "entity_texture_features-*.jar",
+        "punchy-3*.jar",
+        "skinlayers3d-*.jar"
+      ],
+      "jars": [
+        "dev/.work/jars/stride-*.jar"
+      ],
+      "packs": [
+        "JustExpressions_*.zip"
+      ]
+    },
     "friends": {
       "profile": {
         "26.3": "Fabric 26.3"
@@ -117,7 +147,9 @@
         "26.3": "Fabric 26.3"
       },
       "mods": [
-        "DistantHorizons-*.jar"
+        "DistantHorizons-*.jar",
+        "iris-fabric-*.jar",
+        "sodium-fabric-*.jar"
       ]
     }
   },

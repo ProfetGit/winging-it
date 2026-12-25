@@ -149,7 +149,7 @@ public final class Stage3d {
         m.leftArm.zRot -= Mth.cos(age * 0.09f) * 0.05f + 0.05f;
         m.rightArm.xRot += Mth.sin(age * 0.067f) * 0.05f;
         m.leftArm.xRot -= Mth.sin(age * 0.067f) * 0.05f;
-        if (glide != null) GliderLayer.pose(m, glide);
+        if (glide != null) GliderLayer.pose(m, glide, 0, 0);
         m.hat.copyFrom(m.head);
         m.jacket.copyFrom(m.body);
         m.rightSleeve.copyFrom(m.rightArm);

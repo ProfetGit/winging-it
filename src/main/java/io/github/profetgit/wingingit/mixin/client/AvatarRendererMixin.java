@@ -16,7 +16,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(AvatarRenderer.class)
+/** Before mods that read the walk from the state (priority). */
+@Mixin(value = AvatarRenderer.class, priority = 900)
 public abstract class AvatarRendererMixin {
     @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"))
     private void wingingit$extract(Avatar entity, AvatarRenderState state, float partial, CallbackInfo ci) {
@@ -28,6 +29,8 @@ public abstract class AvatarRendererMixin {
         float head = state.yRot + state.bodyRot;
         state.bodyRot = Mth.rotLerp(s.up(), state.bodyRot, s.course());
         state.yRot = Mth.clamp(Mth.wrapDegrees(head - state.bodyRot), -75, 75);
+        // nobody runs in the air: packs and other mods make their run from this
+        state.walkAnimationSpeed *= 1 - s.arms();
         // the name floats over the wing, not in it
         if (state.nameTagAttachment != null) state.nameTagAttachment = state.nameTagAttachment.add(0, 0.95 * s.up(), 0);
         if (s.cloth() <= 0) return;

@@ -199,7 +199,13 @@ public final class GlideServer {
     private static void fly(ServerPlayer p, Glide g) {
         // the server keeps falling a player in its own head, 4 blocks a tick in the end, and would call that a landing
         p.setDeltaMovement(moving(p));
+        // while it opens, a landing hurts by the speed that is left, not by the whole fall before it
         if (g.caught()) p.resetFallDistance();
+        //? if >=26.1 {
+        else p.fallDistance = Math.min(p.fallDistance, GlidePhysics.worth(moving(p).y * 20));
+        //?} else {
+        /*else p.fallDistance = (float) Math.min(p.fallDistance, GlidePhysics.worth(moving(p).y * 20));
+        *///?}
         if (g.ticks % 20 == 0) tell(p, true, false);
         double lift = sky(p.level()).lift(p.getX(), p.getY(), p.getZ(), g.fires.near(p.level(), p.getX(), p.getZ(), Glide.FIRE_RANGE));
         if (g.watch.impossible(p.getX(), p.getY(), p.getZ(), lift)) {
