@@ -1,0 +1,43 @@
+# sprint-jump off a natural drop, press jump again, then hands off
+world new normal seed=4242 mode=creative
+cmd time set 1000
+cmd give @s wingingit:glider
+slot 1
+cmd tp @s 1821.5 135 1308.5 -90 8
+wait 200
+cmd gamemode survival
+cmd effect give @s resistance 8 4
+cmd spreadplayers 1821.5 1308.5 0 1 false @s
+wait 100
+cmd effect clear @s
+look -90 8
+camera back
+state top
+hold forward,sprint 6
+hold forward,sprint,jump 3
+hold forward 7
+press jump
+wait 8
+state s0
+shot s0
+wait 40
+state s1
+shot s1
+camera first
+wait 3
+shot s1_first
+camera back
+wait 40
+state s2
+shot s2
+wait 60
+state s3
+shot s3
+wait 100
+state s4
+shot s4
+until ground=true timeout=1500
+state landed
+shot landed
+wait 25
+shot landed_card

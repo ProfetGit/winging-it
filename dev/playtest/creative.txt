@@ -1,0 +1,36 @@
+# creative: double jump toggles creative flying; does the glider get in the way?
+world new flat mode=creative
+cmd time set 6000
+cmd give @s wingingit:glider
+slot 1
+wait 30
+press jump
+wait 4
+press jump
+wait 40
+state ground_double_jump
+press jump
+wait 4
+press jump
+wait 40
+state flight_off_again
+cmd tp @s ~ ~60 ~ 0 8
+wait 2
+press jump
+wait 30
+camera back
+state air_one_press
+shot air_one_press
+press jump
+wait 30
+state air_second_press
+shot air_second_press
+press jump
+wait 3
+press jump
+wait 30
+state air_double_press
+shot air_double_press
+hold jump 20
+wait 5
+state air_hold_jump

@@ -1,0 +1,41 @@
+# first minutes: wool picked up, recipe book, crafting table
+world new normal seed=4242 mode=survival
+cmd time set 1000
+cmd give @s minecraft:white_wool 1
+wait 20
+shot wool_toast
+cmd give @s minecraft:red_wool 1
+cmd give @s minecraft:blue_wool 1
+cmd give @s minecraft:string 2
+cmd give @s minecraft:stick 2
+cmd setblock ~ ~ ~1 minecraft:crafting_table
+wait 10
+lookat ~ ~0.5 ~1
+wait 5
+use
+wait 15
+shot table
+click 494 280
+wait 15
+shot book
+click 466 280
+wait 15
+shot filled
+click 882 280
+wait 10
+shot picked
+click 830 494
+wait 10
+shot in_inventory
+screen close
+wait 10
+slot 6
+wait 20
+state holding
+shot first_hold
+camera back
+wait 20
+shot first_hold_back
+camera first
+wait 200
+shot first_hold_later

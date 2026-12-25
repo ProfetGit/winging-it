@@ -1,0 +1,17 @@
+# generate hills and peaks, then look at them; the region files give the cliffs
+world new normal seed=4242 mode=spectator
+cmd time set 6000
+cmd tp @s 922 170 -926
+wait 300
+look 0 25
+shot windswept
+cmd tp @s 1850 260 1186
+wait 300
+shot jagged
+cmd tp @s 58 150 482
+wait 300
+shot meadow
+cmd tp @s 0 150 0
+wait 200
+shot spawn
+end

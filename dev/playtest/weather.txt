@@ -1,0 +1,52 @@
+# night, rain, thunder: is the flight and the wind readable (natural cliff that drops east)
+world new normal seed=4242 mode=creative
+cmd give @s wingingit:glider
+slot 1
+cmd time set 18000
+cmd weather clear
+cmd tp @s 1821.5 150 1308.5 -90 8
+wait 200
+look -90 8
+press jump
+wait 30
+camera back
+shot night_third
+camera first
+wait 3
+shot night_first
+cmd time set 1000
+cmd weather rain
+wait 140
+cmd tp @s 1821.5 150 1308.5 -90 8
+wait 30
+press jump
+wait 30
+camera back
+shot rain_third
+camera first
+wait 3
+shot rain_first
+cmd weather thunder
+wait 160
+cmd tp @s 1821.5 150 1308.5 -90 8
+wait 30
+press jump
+camera back
+wait 30
+state gust0
+shot thunder_third
+clip thunder 40
+wait 50
+state gust1
+wait 40
+state gust2
+wait 40
+state gust3
+wait 40
+state gust4
+camera first
+wait 3
+shot thunder_first
+cmd time set 18000
+wait 5
+shot thunder_night

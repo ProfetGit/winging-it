@@ -1,0 +1,16 @@
+world wait
+wait 60
+cmd say READY
+until chat~OPENED2 timeout=2000
+wait 2
+shot a_open
+clip open 30
+wait 40
+cmd say NEAR
+wait 20
+shot b_flying
+until chat~LANDED2 timeout=900
+cmd say DOWN
+wait 30
+shot c_landed
+end

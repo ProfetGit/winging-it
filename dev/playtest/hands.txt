@@ -1,0 +1,85 @@
+# things a player does with their hands while flying
+world new flat mode=survival
+cmd time set 6000
+cmd give @s wingingit:glider
+cmd give @s minecraft:bread 5
+slot 1
+wait 20
+cmd effect give @s minecraft:resistance 1000 0
+# inventory, chat in flight
+cmd tp @s ~ ~150 ~ 0 5
+wait 5
+press jump
+wait 30
+camera back
+shot open_third
+press inventory
+wait 30
+state in_inventory
+shot inventory_open
+screen close
+wait 10
+press chat
+wait 30
+state in_chat
+shot chat_open
+screen close
+wait 5
+state after_screens
+# eat while flying: bread in off hand, hungry
+cmd item replace entity @s weapon.offhand with minecraft:bread 5
+cmd effect give @s minecraft:hunger 3 200
+wait 80
+state hungry_before_eat
+hold use 50
+state ate_in_air
+camera first
+wait 5
+shot bread_offhand
+cmd item replace entity @s weapon.offhand with air
+# hotbar switch away and back
+camera back
+slot 2
+wait 3
+state switched
+shot switched
+slot 1
+wait 10
+press jump
+wait 15
+state reopened
+shot reopened
+# small hit, big hit
+cmd effect clear @s
+cmd damage @s 3 minecraft:arrow
+wait 8
+state small_hit
+shot small_hit
+cmd damage @s 10 minecraft:arrow
+wait 8
+state big_hit
+shot big_hit
+press jump
+wait 4
+state reopen_at_once
+wait 25
+press jump
+wait 10
+state reopen_after_1s
+shot reopen_after
+# drop the glider mid flight
+press drop
+wait 20
+state dropped
+shot dropped
+cmd item replace entity @s weapon.mainhand with wingingit:glider
+press jump
+wait 15
+state after_drop_reopen
+# teleport/dimension change mid flight
+cmd execute in minecraft:the_nether run tp @s 0 200 0 0 0
+wait 100
+state nether_after_tp
+press jump
+wait 20
+state nether_reopen

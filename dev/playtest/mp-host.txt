@@ -1,0 +1,86 @@
+# pilot: flies circles high up (late joiner), then flies again from 20 up while watched
+world wait
+until chat~SETUP timeout=1600
+wait 60
+look 0 5
+hold forward 16
+press jump
+wait 4
+press jump
+wait 20
+state aloft
+cmd say ALOFT
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+turn 90 0 over=30
+state circled
+until chat~PHASE2 timeout=2400
+wait 80
+look 0 5
+state p2_top
+hold forward 16
+press jump
+wait 4
+press jump
+wait 20
+state p2_open
+cmd say OPENED2
+until ground=true timeout=900
+wait 10
+state p2_landed
+cmd say LANDED2
+wait 120
+end

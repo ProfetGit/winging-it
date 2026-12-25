@@ -1,0 +1,48 @@
+# tall grass, leaves wall, a slope, boats on the ground
+world new flat mode=survival
+cmd time set 6000
+cmd give @s wingingit:glider
+slot 1
+wait 20
+camera back
+cmd fill ~-4 ~ ~5 ~4 ~ ~45 minecraft:short_grass
+cmd tp @s ~ ~5 ~ 0 5
+wait 5
+press jump
+wait 30
+shot grass_mid
+until ground=true timeout=300
+wait 10
+state grass_landed
+shot grass
+# leaves: a canopy wall ahead
+cmd tp @s ~30 ~ ~
+wait 10
+cmd fill ~-5 ~ ~18 ~5 ~14 ~22 minecraft:oak_leaves[persistent=true]
+cmd tp @s ~ ~10 ~ 0 5
+wait 5
+press jump
+wait 60
+state leaves_hit
+shot leaves
+wait 60
+state leaves_after
+shot leaves_after
+# slope going up ahead
+cmd tp @s ~40 ~-12 ~
+wait 40
+state slope_start
+cmd fill ~-4 ~ ~14 ~4 ~ ~40 stone
+cmd fill ~-4 ~1 ~18 ~4 ~1 ~40 stone
+cmd fill ~-4 ~2 ~22 ~4 ~2 ~40 stone
+cmd fill ~-4 ~3 ~26 ~4 ~3 ~40 stone
+cmd fill ~-4 ~4 ~30 ~4 ~4 ~40 stone
+cmd tp @s ~ ~7 ~ 0 5
+wait 5
+press jump
+wait 40
+shot slope_mid
+until ground=true timeout=300
+wait 10
+state slope_landed
+shot slope

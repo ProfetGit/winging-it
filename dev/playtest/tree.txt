@@ -1,0 +1,30 @@
+# off the top of an oak: sprint-jump clear of the canopy, press jump again
+world new normal seed=4242 mode=survival
+cmd time set 1000
+cmd give @s wingingit:glider
+slot 1
+wait 100
+cmd fill ~-4 ~ ~-4 ~4 ~14 ~20 air
+cmd fill ~-4 ~-1 ~-4 ~4 ~-1 ~20 grass_block
+cmd place feature minecraft:oak ~ ~ ~
+wait 20
+cmd effect give @s resistance 5 4
+cmd spreadplayers ~ ~ 0 1 false @s
+wait 40
+cmd effect clear @s
+camera back
+look 0 10
+state tree_top
+hold forward,sprint 8
+hold forward,sprint,jump 3
+hold forward 4
+press jump
+wait 3
+state tree_p1
+shot tree_air
+wait 6
+shot tree_air2
+state tree_p2
+wait 40
+state tree_down
+shot tree_down

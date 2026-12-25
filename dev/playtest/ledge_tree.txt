@@ -1,0 +1,58 @@
+# first tries: a 3-block ledge (step off, and jump off), then from the top of an oak
+world new normal seed=4242 mode=survival
+cmd time set 1000
+cmd give @s wingingit:glider
+slot 1
+wait 160
+# build a 3 high ledge, clear the air south of it
+cmd fill ~-2 ~ ~-1 ~2 ~8 ~12 air
+cmd fill ~-1 ~-1 ~-1 ~1 ~-1 ~14 stone
+cmd fill ~-1 ~ ~-1 ~1 ~2 ~0 dirt
+cmd tp @s ~ ~3 ~ 0 10
+wait 30
+camera back
+state ledge_top
+hold forward 9
+press jump
+wait 3
+state ledge_pressed
+shot ledge_air
+wait 20
+state ledge_down
+# same ledge, the other way: jump off it and press jump again at the top of the jump
+cmd tp @s ~ ~3 ~-3 0 10
+wait 30
+hold forward,jump 4
+hold forward 5
+press jump
+wait 4
+state ledge2_pressed
+shot ledge2_air
+wait 30
+state ledge2_down
+# an oak: stand on top, walk off
+camera first
+cmd fill ~-4 ~ ~-4 ~4 ~14 ~14 air
+cmd place feature minecraft:oak ~ ~ ~
+wait 20
+cmd spreadplayers ~ ~ 0 1 false @s
+wait 40
+camera back
+look 0 10
+state tree_top
+shot tree_top
+hold forward 10
+press jump
+wait 5
+state tree_pressed
+shot tree_air
+wait 30
+state tree_down
+shot tree_down
+# holding jump the whole way from the ground: must not open
+cmd tp @s ~ ~8 ~
+wait 1
+hold jump 30
+wait 20
+state held_jump_fall
+end
