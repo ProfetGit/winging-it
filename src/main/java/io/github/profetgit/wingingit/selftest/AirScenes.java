@@ -26,7 +26,7 @@ final class AirScenes {
     private AirScenes() {}
 
     static void build(Script s, String only) {
-        List<String> scenes = List.of(only.split(","));
+        List<String> scenes = List.of(only.split("[,+]"));
         boolean all = only.equals("all");
         if (all || scenes.contains("air")) air(s);
         if (all || scenes.contains("far")) far(s);
