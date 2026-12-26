@@ -344,6 +344,46 @@ final class ViewScenes {
         }
     }
 
+    /** The camera leaving your eyes for a place behind you, and coming back. */
+    static final class Chase extends Eyes {
+        @Override
+        float period() {
+            return 4400;
+        }
+
+        @Override
+        int signature() {
+            return Config.get().view.chase ? 1 : 0;
+        }
+
+        @Override
+        String off() {
+            return signature() == 0 ? t("off.chase") : null;
+        }
+
+        @Override
+        void draw(Gfx g, Ctx c, float ms) {
+            float out = signature() * (ease(ms, 700, 900) - ease(ms, 3100, 800));
+            frame(g, (ps, painter) -> {
+                Stage3d.perspective(ps, 70);
+                ps.pushPose();
+                ps.rotateDegrees(Axis.XP, 12 + 8 * out);
+                country(ps, painter, ms / period() * 56, 0.9f);
+                ps.popPose();
+                if (out > 0.02f) return;
+                AvatarRenderState state = Stage3d.playerState();
+                AvatarRenderer<?> r = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(state);
+                FirstPerson.draw(ps, painter, state, r, still(1, 0, 0, 0), (float) Config.get().view.wing);
+            });
+            if (out <= 0.02f) return;
+            float size = 110 - 68 * out;
+            stage(g, (ps, painter) -> {
+                camera(ps, W / 2f, 52 + size * (1.9f - 0.9f * out), size, 16);
+                player(ps, painter, 0, 0, 0, 180, 1, 0, 0, ms, Float.NaN);
+            });
+        }
+    }
+
     /** As much of the wing and your hands as the slider lets in. */
     static final class Wing extends Eyes {
         @Override

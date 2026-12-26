@@ -1,5 +1,6 @@
 package io.github.profetgit.wingingit.client;
 
+import java.util.List;
 import io.github.profetgit.wingingit.WingingIt;
 import io.github.profetgit.wingingit.flight.Glide;
 import io.github.profetgit.wingingit.flight.GlidePhysics;
@@ -32,7 +33,8 @@ public final class GlidePose {
      * {@code torn} holes in the cloth, {@code spin} how far round in a barrel roll (degrees, to the right).
      */
     public record Shown(float open, float bank, float nose, float trail, float lean, float fill, float snap, float ripple, float wave,
-                        float left, float right, float roof, float flare, float fast, float legs, float course, int color, boolean torn, float spin) {
+                        float left, float right, float roof, float flare, float fast, float legs, float course, int color, boolean torn, float spin,
+                        List<GliderItem.Paint> design) {
         /** First the arms lift the rolled bundle: 0..1, eased. */
         public float arms() {
             return smooth(open / 0.42f);
@@ -55,7 +57,7 @@ public final class GlidePose {
 
         /** A steady pose with no air of its own, for the settings screen's previews. */
         public static Shown still(float open, float bank, float nose, float course, float seconds) {
-            return new Shown(open, bank, nose, 12, 0, 0.75f, 0, 0.1f, seconds * 9, 0, 0, 0, 0, 0, 0, course, GliderItem.CREAM, false, 0);
+            return new Shown(open, bank, nose, 12, 0, 0.75f, 0, 0.1f, seconds * 9, 0, 0, 0, 0, 0, 0, course, GliderItem.CREAM, false, 0, List.of());
         }
 
         private static float smooth(float t) {
@@ -85,6 +87,7 @@ public final class GlidePose {
     private boolean flying, hasCourse;
     private int color = GliderItem.CREAM;
     private boolean torn;
+    private List<GliderItem.Paint> design = List.of();
 
     public static GlidePose of(Player p) {
         return ((Holder) p).wingingit$pose();
@@ -130,6 +133,7 @@ public final class GlidePose {
         if (g.stack().is(WingingIt.GLIDER)) {
             color = GliderItem.color(g.stack());
             torn = GliderItem.torn(g.stack());
+            design = GliderItem.design(g.stack());
         }
 
         GlidePhysics f = g.flight;
@@ -245,7 +249,7 @@ public final class GlidePose {
         return new Shown(Mth.lerp(partial, openO, open), bank.at(partial), nose.at(partial), trail.at(partial), lean.at(partial), fill.at(partial),
             snap.at(partial), ripple.at(partial), Mth.lerp(partial, waveO, wave), left.at(partial), right.at(partial), roof.at(partial),
             flare.at(partial), fast.at(partial), legs.at(partial) - trail.at(partial),
-            Mth.lerp(partial, courseO, course), color, torn, spin(partial));
+            Mth.lerp(partial, courseO, course), color, torn, spin(partial), design);
     }
 
     /** A barrel roll to that side (right is 1) begins. */

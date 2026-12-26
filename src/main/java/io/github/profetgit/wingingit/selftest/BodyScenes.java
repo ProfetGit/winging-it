@@ -1,5 +1,11 @@
 package io.github.profetgit.wingingit.selftest;
 
+import java.util.List;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.entity.BannerPatternLayers;
+import net.minecraft.world.level.block.entity.BannerPatterns;
 import static io.github.profetgit.wingingit.selftest.Scenarios.*;
 
 import io.github.profetgit.wingingit.Config;
@@ -145,6 +151,12 @@ final class BodyScenes {
             s.run(Pilot.spawn(0.5, 90, 0.5, 0, dyes[i])).run(mc -> Pilot.now.open(0, -2, 9)).run(Pilot.ride(i == 2 ? 0 : 25, i == 4 ? 30 : -14, 4.6f)).each(45, Pilot::follow);
             shot(s, "dye_" + i, 1);
         }
+        for (int i = 0; i < 4; i++) {
+            int n = i;
+            s.run(Pilot.spawn(0.5, 90, 0.5, 0, -1)).run(mc -> banner(mc, n)).run(mc -> Pilot.now.open(0, -2, 9))
+                .run(Pilot.ride(n == 3 ? 0 : 15, n == 3 ? -30 : 40, 4.6f)).each(45, Pilot::follow);
+            shot(s, "banner_" + i, 1);
+        }
         s.run(Pilot.spawn(0.5, 200, 0.5, 0, -1)).run(mc -> Pilot.now.open(0, -2, 9)).run(mc -> Pilot.now.pitch = 60).run(Pilot.ride(60, 20, 11)).each(55, Pilot::follow);
         shot(s, "thread_dive", 1);
         s.run(Pilot.spawn(0.5, 200, 0.5, 0, -1)).run(mc -> Pilot.now.open(0, -2, 9)).run(mc -> Pilot.now.pitch = 60).run(Pilot.ride(160, 35, 13)).each(45, Pilot::follow)
@@ -190,6 +202,20 @@ final class BodyScenes {
             }).run(mc -> spotAhead(mc)).run(mc -> SelfTest.startCapture("m_land", 120)).each(42, Pilot::follow);
         done(s);
         s.run(Pilot.gone()).run(mc -> mc.options.fov().set(70)).run(cmd("gamemode survival @p")).run(mc -> Sky.force = null).run(cmd("tp @p 0.5 {g} 0.5"));
+    }
+
+    private static void banner(Minecraft mc, int which) {
+        var patterns = mc.level.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN);
+        DyeColor base = List.of(DyeColor.RED, DyeColor.BLACK, DyeColor.BLUE, DyeColor.WHITE).get(which);
+        BannerPatternLayers.Builder layers = new BannerPatternLayers.Builder();
+        switch (which) {
+            case 0 -> layers.add(patterns.getOrThrow(BannerPatterns.CROSS), DyeColor.WHITE);
+            case 1 -> layers.add(patterns.getOrThrow(BannerPatterns.CREEPER), DyeColor.GREEN);
+            case 2 -> layers.add(patterns.getOrThrow(BannerPatterns.STRIPE_MIDDLE), DyeColor.YELLOW).add(patterns.getOrThrow(BannerPatterns.BORDER), DyeColor.WHITE);
+            default -> layers.add(patterns.getOrThrow(BannerPatterns.GRADIENT), DyeColor.LIGHT_BLUE).add(patterns.getOrThrow(BannerPatterns.FLOWER), DyeColor.BLACK);
+        }
+        Pilot.now.getMainHandItem().set(DataComponents.BASE_COLOR, base);
+        Pilot.now.getMainHandItem().set(DataComponents.BANNER_PATTERNS, layers.build());
     }
 
     private static void spotAhead(Minecraft mc) {

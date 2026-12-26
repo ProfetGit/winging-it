@@ -1,22 +1,22 @@
 {
  "model": {
   "type": "minecraft:select",
-  "property": "minecraft:display_context",
+  "property": "minecraft:component",
+  "component": "minecraft:base_color",
   "cases": [
    {
-    "when": [
-     "gui",
-     "ground",
-     "fixed",
-     "on_shelf"
-    ],
+    "when": "white",
     "model": {
      "type": "minecraft:select",
-     "property": "minecraft:component",
-     "component": "minecraft:dyed_color",
+     "property": "minecraft:display_context",
      "cases": [
       {
-       "when": 1908001,
+       "when": [
+        "gui",
+        "ground",
+        "fixed",
+        "on_shelf"
+       ],
        "model": {
         "type": "minecraft:range_dispatch",
         "property": "minecraft:damage",
@@ -26,11 +26,11 @@
           "threshold": 0.997,
           "model": {
            "type": "minecraft:model",
-           "model": "wingingit:item/glider_torn_dark",
+           "model": "wingingit:item/glider_torn",
            "tints": [
             {
-             "type": "minecraft:dye",
-             "default": -859456
+             "type": "minecraft:constant",
+             "value": -393218
             }
            ]
           }
@@ -38,11 +38,11 @@
         ],
         "fallback": {
          "type": "minecraft:model",
-         "model": "wingingit:item/glider_dark",
+         "model": "wingingit:item/glider",
          "tints": [
           {
-           "type": "minecraft:dye",
-           "default": -859456
+           "type": "minecraft:constant",
+           "value": -393218
           }
          ]
         }
@@ -58,11 +58,11 @@
         "threshold": 0.997,
         "model": {
          "type": "minecraft:model",
-         "model": "wingingit:item/glider_torn",
+         "model": "wingingit:item/glider_bundle_torn",
          "tints": [
           {
-           "type": "minecraft:dye",
-           "default": -859456
+           "type": "minecraft:constant",
+           "value": -393218
           }
          ]
         }
@@ -70,11 +70,1166 @@
       ],
       "fallback": {
        "type": "minecraft:model",
-       "model": "wingingit:item/glider",
+       "model": "wingingit:item/glider_bundle",
        "tints": [
         {
-         "type": "minecraft:dye",
-         "default": -859456
+         "type": "minecraft:constant",
+         "value": -393218
+        }
+       ]
+      }
+     }
+    }
+   },
+   {
+    "when": "orange",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:display_context",
+     "cases": [
+      {
+       "when": [
+        "gui",
+        "ground",
+        "fixed",
+        "on_shelf"
+       ],
+       "model": {
+        "type": "minecraft:range_dispatch",
+        "property": "minecraft:damage",
+        "normalize": true,
+        "entries": [
+         {
+          "threshold": 0.997,
+          "model": {
+           "type": "minecraft:model",
+           "model": "wingingit:item/glider_torn",
+           "tints": [
+            {
+             "type": "minecraft:constant",
+             "value": -425955
+            }
+           ]
+          }
+         }
+        ],
+        "fallback": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -425955
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:range_dispatch",
+      "property": "minecraft:damage",
+      "normalize": true,
+      "entries": [
+       {
+        "threshold": 0.997,
+        "model": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider_bundle_torn",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -425955
+          }
+         ]
+        }
+       }
+      ],
+      "fallback": {
+       "type": "minecraft:model",
+       "model": "wingingit:item/glider_bundle",
+       "tints": [
+        {
+         "type": "minecraft:constant",
+         "value": -425955
+        }
+       ]
+      }
+     }
+    }
+   },
+   {
+    "when": "magenta",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:display_context",
+     "cases": [
+      {
+       "when": [
+        "gui",
+        "ground",
+        "fixed",
+        "on_shelf"
+       ],
+       "model": {
+        "type": "minecraft:range_dispatch",
+        "property": "minecraft:damage",
+        "normalize": true,
+        "entries": [
+         {
+          "threshold": 0.997,
+          "model": {
+           "type": "minecraft:model",
+           "model": "wingingit:item/glider_torn",
+           "tints": [
+            {
+             "type": "minecraft:constant",
+             "value": -3715395
+            }
+           ]
+          }
+         }
+        ],
+        "fallback": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -3715395
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:range_dispatch",
+      "property": "minecraft:damage",
+      "normalize": true,
+      "entries": [
+       {
+        "threshold": 0.997,
+        "model": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider_bundle_torn",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -3715395
+          }
+         ]
+        }
+       }
+      ],
+      "fallback": {
+       "type": "minecraft:model",
+       "model": "wingingit:item/glider_bundle",
+       "tints": [
+        {
+         "type": "minecraft:constant",
+         "value": -3715395
+        }
+       ]
+      }
+     }
+    }
+   },
+   {
+    "when": "light_blue",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:display_context",
+     "cases": [
+      {
+       "when": [
+        "gui",
+        "ground",
+        "fixed",
+        "on_shelf"
+       ],
+       "model": {
+        "type": "minecraft:range_dispatch",
+        "property": "minecraft:damage",
+        "normalize": true,
+        "entries": [
+         {
+          "threshold": 0.997,
+          "model": {
+           "type": "minecraft:model",
+           "model": "wingingit:item/glider_torn",
+           "tints": [
+            {
+             "type": "minecraft:constant",
+             "value": -12930086
+            }
+           ]
+          }
+         }
+        ],
+        "fallback": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -12930086
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:range_dispatch",
+      "property": "minecraft:damage",
+      "normalize": true,
+      "entries": [
+       {
+        "threshold": 0.997,
+        "model": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider_bundle_torn",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -12930086
+          }
+         ]
+        }
+       }
+      ],
+      "fallback": {
+       "type": "minecraft:model",
+       "model": "wingingit:item/glider_bundle",
+       "tints": [
+        {
+         "type": "minecraft:constant",
+         "value": -12930086
+        }
+       ]
+      }
+     }
+    }
+   },
+   {
+    "when": "yellow",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:display_context",
+     "cases": [
+      {
+       "when": [
+        "gui",
+        "ground",
+        "fixed",
+        "on_shelf"
+       ],
+       "model": {
+        "type": "minecraft:range_dispatch",
+        "property": "minecraft:damage",
+        "normalize": true,
+        "entries": [
+         {
+          "threshold": 0.997,
+          "model": {
+           "type": "minecraft:model",
+           "model": "wingingit:item/glider_torn",
+           "tints": [
+            {
+             "type": "minecraft:constant",
+             "value": -75715
+            }
+           ]
+          }
+         }
+        ],
+        "fallback": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -75715
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:range_dispatch",
+      "property": "minecraft:damage",
+      "normalize": true,
+      "entries": [
+       {
+        "threshold": 0.997,
+        "model": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider_bundle_torn",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -75715
+          }
+         ]
+        }
+       }
+      ],
+      "fallback": {
+       "type": "minecraft:model",
+       "model": "wingingit:item/glider_bundle",
+       "tints": [
+        {
+         "type": "minecraft:constant",
+         "value": -75715
+        }
+       ]
+      }
+     }
+    }
+   },
+   {
+    "when": "lime",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:display_context",
+     "cases": [
+      {
+       "when": [
+        "gui",
+        "ground",
+        "fixed",
+        "on_shelf"
+       ],
+       "model": {
+        "type": "minecraft:range_dispatch",
+        "property": "minecraft:damage",
+        "normalize": true,
+        "entries": [
+         {
+          "threshold": 0.997,
+          "model": {
+           "type": "minecraft:model",
+           "model": "wingingit:item/glider_torn",
+           "tints": [
+            {
+             "type": "minecraft:constant",
+             "value": -8337633
+            }
+           ]
+          }
+         }
+        ],
+        "fallback": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -8337633
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:range_dispatch",
+      "property": "minecraft:damage",
+      "normalize": true,
+      "entries": [
+       {
+        "threshold": 0.997,
+        "model": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider_bundle_torn",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -8337633
+          }
+         ]
+        }
+       }
+      ],
+      "fallback": {
+       "type": "minecraft:model",
+       "model": "wingingit:item/glider_bundle",
+       "tints": [
+        {
+         "type": "minecraft:constant",
+         "value": -8337633
+        }
+       ]
+      }
+     }
+    }
+   },
+   {
+    "when": "pink",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:display_context",
+     "cases": [
+      {
+       "when": [
+        "gui",
+        "ground",
+        "fixed",
+        "on_shelf"
+       ],
+       "model": {
+        "type": "minecraft:range_dispatch",
+        "property": "minecraft:damage",
+        "normalize": true,
+        "entries": [
+         {
+          "threshold": 0.997,
+          "model": {
+           "type": "minecraft:model",
+           "model": "wingingit:item/glider_torn",
+           "tints": [
+            {
+             "type": "minecraft:constant",
+             "value": -816214
+            }
+           ]
+          }
+         }
+        ],
+        "fallback": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -816214
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:range_dispatch",
+      "property": "minecraft:damage",
+      "normalize": true,
+      "entries": [
+       {
+        "threshold": 0.997,
+        "model": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider_bundle_torn",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -816214
+          }
+         ]
+        }
+       }
+      ],
+      "fallback": {
+       "type": "minecraft:model",
+       "model": "wingingit:item/glider_bundle",
+       "tints": [
+        {
+         "type": "minecraft:constant",
+         "value": -816214
+        }
+       ]
+      }
+     }
+    }
+   },
+   {
+    "when": "gray",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:display_context",
+     "cases": [
+      {
+       "when": [
+        "gui",
+        "ground",
+        "fixed",
+        "on_shelf"
+       ],
+       "model": {
+        "type": "minecraft:range_dispatch",
+        "property": "minecraft:damage",
+        "normalize": true,
+        "entries": [
+         {
+          "threshold": 0.997,
+          "model": {
+           "type": "minecraft:model",
+           "model": "wingingit:item/glider_torn",
+           "tints": [
+            {
+             "type": "minecraft:constant",
+             "value": -12103854
+            }
+           ]
+          }
+         }
+        ],
+        "fallback": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -12103854
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:range_dispatch",
+      "property": "minecraft:damage",
+      "normalize": true,
+      "entries": [
+       {
+        "threshold": 0.997,
+        "model": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider_bundle_torn",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -12103854
+          }
+         ]
+        }
+       }
+      ],
+      "fallback": {
+       "type": "minecraft:model",
+       "model": "wingingit:item/glider_bundle",
+       "tints": [
+        {
+         "type": "minecraft:constant",
+         "value": -12103854
+        }
+       ]
+      }
+     }
+    }
+   },
+   {
+    "when": "light_gray",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:display_context",
+     "cases": [
+      {
+       "when": [
+        "gui",
+        "ground",
+        "fixed",
+        "on_shelf"
+       ],
+       "model": {
+        "type": "minecraft:range_dispatch",
+        "property": "minecraft:damage",
+        "normalize": true,
+        "entries": [
+         {
+          "threshold": 0.997,
+          "model": {
+           "type": "minecraft:model",
+           "model": "wingingit:item/glider_torn",
+           "tints": [
+            {
+             "type": "minecraft:constant",
+             "value": -6447721
+            }
+           ]
+          }
+         }
+        ],
+        "fallback": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -6447721
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:range_dispatch",
+      "property": "minecraft:damage",
+      "normalize": true,
+      "entries": [
+       {
+        "threshold": 0.997,
+        "model": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider_bundle_torn",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -6447721
+          }
+         ]
+        }
+       }
+      ],
+      "fallback": {
+       "type": "minecraft:model",
+       "model": "wingingit:item/glider_bundle",
+       "tints": [
+        {
+         "type": "minecraft:constant",
+         "value": -6447721
+        }
+       ]
+      }
+     }
+    }
+   },
+   {
+    "when": "cyan",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:display_context",
+     "cases": [
+      {
+       "when": [
+        "gui",
+        "ground",
+        "fixed",
+        "on_shelf"
+       ],
+       "model": {
+        "type": "minecraft:range_dispatch",
+        "property": "minecraft:damage",
+        "normalize": true,
+        "entries": [
+         {
+          "threshold": 0.997,
+          "model": {
+           "type": "minecraft:model",
+           "model": "wingingit:item/glider_torn",
+           "tints": [
+            {
+             "type": "minecraft:constant",
+             "value": -15295332
+            }
+           ]
+          }
+         }
+        ],
+        "fallback": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -15295332
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:range_dispatch",
+      "property": "minecraft:damage",
+      "normalize": true,
+      "entries": [
+       {
+        "threshold": 0.997,
+        "model": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider_bundle_torn",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -15295332
+          }
+         ]
+        }
+       }
+      ],
+      "fallback": {
+       "type": "minecraft:model",
+       "model": "wingingit:item/glider_bundle",
+       "tints": [
+        {
+         "type": "minecraft:constant",
+         "value": -15295332
+        }
+       ]
+      }
+     }
+    }
+   },
+   {
+    "when": "purple",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:display_context",
+     "cases": [
+      {
+       "when": [
+        "gui",
+        "ground",
+        "fixed",
+        "on_shelf"
+       ],
+       "model": {
+        "type": "minecraft:range_dispatch",
+        "property": "minecraft:damage",
+        "normalize": true,
+        "entries": [
+         {
+          "threshold": 0.997,
+          "model": {
+           "type": "minecraft:model",
+           "model": "wingingit:item/glider_torn",
+           "tints": [
+            {
+             "type": "minecraft:constant",
+             "value": -7785800
+            }
+           ]
+          }
+         }
+        ],
+        "fallback": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -7785800
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:range_dispatch",
+      "property": "minecraft:damage",
+      "normalize": true,
+      "entries": [
+       {
+        "threshold": 0.997,
+        "model": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider_bundle_torn",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -7785800
+          }
+         ]
+        }
+       }
+      ],
+      "fallback": {
+       "type": "minecraft:model",
+       "model": "wingingit:item/glider_bundle",
+       "tints": [
+        {
+         "type": "minecraft:constant",
+         "value": -7785800
+        }
+       ]
+      }
+     }
+    }
+   },
+   {
+    "when": "blue",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:display_context",
+     "cases": [
+      {
+       "when": [
+        "gui",
+        "ground",
+        "fixed",
+        "on_shelf"
+       ],
+       "model": {
+        "type": "minecraft:range_dispatch",
+        "property": "minecraft:damage",
+        "normalize": true,
+        "entries": [
+         {
+          "threshold": 0.997,
+          "model": {
+           "type": "minecraft:model",
+           "model": "wingingit:item/glider_torn",
+           "tints": [
+            {
+             "type": "minecraft:constant",
+             "value": -12827478
+            }
+           ]
+          }
+         }
+        ],
+        "fallback": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -12827478
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:range_dispatch",
+      "property": "minecraft:damage",
+      "normalize": true,
+      "entries": [
+       {
+        "threshold": 0.997,
+        "model": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider_bundle_torn",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -12827478
+          }
+         ]
+        }
+       }
+      ],
+      "fallback": {
+       "type": "minecraft:model",
+       "model": "wingingit:item/glider_bundle",
+       "tints": [
+        {
+         "type": "minecraft:constant",
+         "value": -12827478
+        }
+       ]
+      }
+     }
+    }
+   },
+   {
+    "when": "brown",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:display_context",
+     "cases": [
+      {
+       "when": [
+        "gui",
+        "ground",
+        "fixed",
+        "on_shelf"
+       ],
+       "model": {
+        "type": "minecraft:range_dispatch",
+        "property": "minecraft:damage",
+        "normalize": true,
+        "entries": [
+         {
+          "threshold": 0.997,
+          "model": {
+           "type": "minecraft:model",
+           "model": "wingingit:item/glider_torn",
+           "tints": [
+            {
+             "type": "minecraft:constant",
+             "value": -8170446
+            }
+           ]
+          }
+         }
+        ],
+        "fallback": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -8170446
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:range_dispatch",
+      "property": "minecraft:damage",
+      "normalize": true,
+      "entries": [
+       {
+        "threshold": 0.997,
+        "model": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider_bundle_torn",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -8170446
+          }
+         ]
+        }
+       }
+      ],
+      "fallback": {
+       "type": "minecraft:model",
+       "model": "wingingit:item/glider_bundle",
+       "tints": [
+        {
+         "type": "minecraft:constant",
+         "value": -8170446
+        }
+       ]
+      }
+     }
+    }
+   },
+   {
+    "when": "green",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:display_context",
+     "cases": [
+      {
+       "when": [
+        "gui",
+        "ground",
+        "fixed",
+        "on_shelf"
+       ],
+       "model": {
+        "type": "minecraft:range_dispatch",
+        "property": "minecraft:damage",
+        "normalize": true,
+        "entries": [
+         {
+          "threshold": 0.997,
+          "model": {
+           "type": "minecraft:model",
+           "model": "wingingit:item/glider_torn",
+           "tints": [
+            {
+             "type": "minecraft:constant",
+             "value": -10585066
+            }
+           ]
+          }
+         }
+        ],
+        "fallback": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -10585066
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:range_dispatch",
+      "property": "minecraft:damage",
+      "normalize": true,
+      "entries": [
+       {
+        "threshold": 0.997,
+        "model": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider_bundle_torn",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -10585066
+          }
+         ]
+        }
+       }
+      ],
+      "fallback": {
+       "type": "minecraft:model",
+       "model": "wingingit:item/glider_bundle",
+       "tints": [
+        {
+         "type": "minecraft:constant",
+         "value": -10585066
+        }
+       ]
+      }
+     }
+    }
+   },
+   {
+    "when": "red",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:display_context",
+     "cases": [
+      {
+       "when": [
+        "gui",
+        "ground",
+        "fixed",
+        "on_shelf"
+       ],
+       "model": {
+        "type": "minecraft:range_dispatch",
+        "property": "minecraft:damage",
+        "normalize": true,
+        "entries": [
+         {
+          "threshold": 0.997,
+          "model": {
+           "type": "minecraft:model",
+           "model": "wingingit:item/glider_torn",
+           "tints": [
+            {
+             "type": "minecraft:constant",
+             "value": -5231066
+            }
+           ]
+          }
+         }
+        ],
+        "fallback": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -5231066
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:range_dispatch",
+      "property": "minecraft:damage",
+      "normalize": true,
+      "entries": [
+       {
+        "threshold": 0.997,
+        "model": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider_bundle_torn",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -5231066
+          }
+         ]
+        }
+       }
+      ],
+      "fallback": {
+       "type": "minecraft:model",
+       "model": "wingingit:item/glider_bundle",
+       "tints": [
+        {
+         "type": "minecraft:constant",
+         "value": -5231066
+        }
+       ]
+      }
+     }
+    }
+   },
+   {
+    "when": "black",
+    "model": {
+     "type": "minecraft:select",
+     "property": "minecraft:display_context",
+     "cases": [
+      {
+       "when": [
+        "gui",
+        "ground",
+        "fixed",
+        "on_shelf"
+       ],
+       "model": {
+        "type": "minecraft:range_dispatch",
+        "property": "minecraft:damage",
+        "normalize": true,
+        "entries": [
+         {
+          "threshold": 0.997,
+          "model": {
+           "type": "minecraft:model",
+           "model": "wingingit:item/glider_torn_dark",
+           "tints": [
+            {
+             "type": "minecraft:constant",
+             "value": -14869215
+            }
+           ]
+          }
+         }
+        ],
+        "fallback": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider_dark",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -14869215
+          }
+         ]
+        }
+       }
+      }
+     ],
+     "fallback": {
+      "type": "minecraft:range_dispatch",
+      "property": "minecraft:damage",
+      "normalize": true,
+      "entries": [
+       {
+        "threshold": 0.997,
+        "model": {
+         "type": "minecraft:model",
+         "model": "wingingit:item/glider_bundle_torn",
+         "tints": [
+          {
+           "type": "minecraft:constant",
+           "value": -14869215
+          }
+         ]
+        }
+       }
+      ],
+      "fallback": {
+       "type": "minecraft:model",
+       "model": "wingingit:item/glider_bundle",
+       "tints": [
+        {
+         "type": "minecraft:constant",
+         "value": -14869215
         }
        ]
       }
@@ -83,33 +1238,117 @@
    }
   ],
   "fallback": {
-   "type": "minecraft:range_dispatch",
-   "property": "minecraft:damage",
-   "normalize": true,
-   "entries": [
+   "type": "minecraft:select",
+   "property": "minecraft:display_context",
+   "cases": [
     {
-     "threshold": 0.997,
+     "when": [
+      "gui",
+      "ground",
+      "fixed",
+      "on_shelf"
+     ],
      "model": {
-      "type": "minecraft:model",
-      "model": "wingingit:item/glider_bundle_torn",
-      "tints": [
+      "type": "minecraft:select",
+      "property": "minecraft:component",
+      "component": "minecraft:dyed_color",
+      "cases": [
        {
-        "type": "minecraft:dye",
-        "default": -859456
+        "when": 1908001,
+        "model": {
+         "type": "minecraft:range_dispatch",
+         "property": "minecraft:damage",
+         "normalize": true,
+         "entries": [
+          {
+           "threshold": 0.997,
+           "model": {
+            "type": "minecraft:model",
+            "model": "wingingit:item/glider_torn_dark",
+            "tints": [
+             {
+              "type": "minecraft:dye",
+              "default": -859456
+             }
+            ]
+           }
+          }
+         ],
+         "fallback": {
+          "type": "minecraft:model",
+          "model": "wingingit:item/glider_dark",
+          "tints": [
+           {
+            "type": "minecraft:dye",
+            "default": -859456
+           }
+          ]
+         }
+        }
        }
-      ]
+      ],
+      "fallback": {
+       "type": "minecraft:range_dispatch",
+       "property": "minecraft:damage",
+       "normalize": true,
+       "entries": [
+        {
+         "threshold": 0.997,
+         "model": {
+          "type": "minecraft:model",
+          "model": "wingingit:item/glider_torn",
+          "tints": [
+           {
+            "type": "minecraft:dye",
+            "default": -859456
+           }
+          ]
+         }
+        }
+       ],
+       "fallback": {
+        "type": "minecraft:model",
+        "model": "wingingit:item/glider",
+        "tints": [
+         {
+          "type": "minecraft:dye",
+          "default": -859456
+         }
+        ]
+       }
+      }
      }
     }
    ],
    "fallback": {
-    "type": "minecraft:model",
-    "model": "wingingit:item/glider_bundle",
-    "tints": [
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:damage",
+    "normalize": true,
+    "entries": [
      {
-      "type": "minecraft:dye",
-      "default": -859456
+      "threshold": 0.997,
+      "model": {
+       "type": "minecraft:model",
+       "model": "wingingit:item/glider_bundle_torn",
+       "tints": [
+        {
+         "type": "minecraft:dye",
+         "default": -859456
+        }
+       ]
+      }
      }
-    ]
+    ],
+    "fallback": {
+     "type": "minecraft:model",
+     "model": "wingingit:item/glider_bundle",
+     "tints": [
+      {
+       "type": "minecraft:dye",
+       "default": -859456
+      }
+     ]
+    }
    }
   }
  }

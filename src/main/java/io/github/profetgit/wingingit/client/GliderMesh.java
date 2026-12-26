@@ -43,7 +43,7 @@ public final class GliderMesh {
     private static final int DARKEST = 0x3A;
 
     /** Four corners of x, y, z, u, v; which way it faces; {@code under} cloth seen from below, lit from above. */
-    private record Quad(boolean cloth, boolean under, float[] v, float nx, float ny, float nz) {
+    private record Quad(boolean cloth, boolean under, float[] v, float[] flat, float nx, float ny, float nz) {
         boolean faces(Vector3f eye) {
             return (eye.x - v[0]) * nx + (eye.y - v[1]) * ny + (eye.z - v[2]) * nz > 0;
         }
@@ -66,6 +66,7 @@ public final class GliderMesh {
     /** Read again after a resource reload. */
     public static void forget() {
         roots = null;
+        BannerCloth.forget();
     }
 
     private static List<Part> roots() {
@@ -109,7 +110,12 @@ public final class GliderMesh {
         float ux = v[5] - v[0], uy = v[6] - v[1], uz = v[7] - v[2], wx = v[15] - v[0], wy = v[16] - v[1], wz = v[17] - v[2];
         float nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
         float len = Math.max(1e-9f, Mth.sqrt(nx * nx + ny * ny + nz * nz));
-        return new Quad(cloth, seam || cloth && ny / len < -0.5f, v, nx / len, ny / len, nz / len);
+        float[] flat = v.clone();
+        for (int k = 0; k < 20; k += 5) {
+            flat[k + 3] = (v[k] - BannerCloth.LEFT) / BannerCloth.SPAN;
+            flat[k + 4] = (v[k + 2] - BannerCloth.NOSE) / BannerCloth.CHORD;
+        }
+        return new Quad(cloth, seam || cloth && ny / len < -0.5f, v, flat, nx / len, ny / len, nz / len);
     }
 
     /** Draws it at the pose's origin, the bar in the hands. */
@@ -127,11 +133,27 @@ public final class GliderMesh {
         float size = 0.55f + 0.45f * a;
         d.pose.translate(0, -0.10f * (1 - a), 0);
         d.pose.scale(size, size * (1 - 0.62f * s.roof()), size);
-        int color = lift(s.color()), through = through(light);
+        Identifier banner = s.design().isEmpty() ? null : BannerCloth.of(s.design(), s.torn(), s.torn() ? TORN : CLOTH, sheets());
+        // a design has its colours in the picture itself
+        int color = banner != null ? -1 : lift(s.color()), through = through(light);
         // shader packs darken what faces away from the sun once more
         int below = through == light ? ARGB.scaleRGB(color, THROUGH) : ARGB.linearLerp(0.14f, color, -1);
-        for (Part p : roots()) part(d, p, s, color, below, light, through, half);
+        for (Part p : roots()) part(d, p, s, banner, color, below, light, through, half);
         d.pose.popPose();
+    }
+
+    /** Every face of cloth, for laying a picture over the wing. */
+    private static List<float[]> sheets() {
+        List<float[]> out = new ArrayList<>();
+        sheets(roots(), out);
+        return out;
+    }
+
+    private static void sheets(List<Part> parts, List<float[]> out) {
+        for (Part p : parts) {
+            for (Quad q : p.quads) if (q.cloth && !q.under) out.add(q.v);
+            sheets(p.under, out);
+        }
     }
 
     private static int lift(int color) {
@@ -149,7 +171,7 @@ public final class GliderMesh {
         return light & ~0xFF | Math.max(light & 0xFF, glow << 4);
     }
 
-    private static void part(Draw d, Part p, GlidePose.Shown s, int color, int below, int light, int through, boolean half) {
+    private static void part(Draw d, Part p, GlidePose.Shown s, Identifier banner, int color, int below, int light, int through, boolean half) {
         d.pose.pushPose();
         float turn = p.hem ? hem(p, s) : p.side == 0 ? 0 : panel(p, s);
         if (turn != 0) {
@@ -159,9 +181,9 @@ public final class GliderMesh {
             else d.pose.rotateDegrees(Axis.ZP, turn * p.side);
             d.pose.translate(-p.px, -p.py, -p.pz);
         }
-        quads(d, p, true, s.torn() ? TORN : CLOTH, color, below, light, through, half);
-        quads(d, p, false, FRAME, -1, -1, light, light, half);
-        for (Part q : p.under) part(d, q, s, color, below, light, through, half);
+        quads(d, p, true, banner != null ? banner : s.torn() ? TORN : CLOTH, banner != null, color, below, light, through, half);
+        quads(d, p, false, FRAME, false, -1, -1, light, light, half);
+        for (Part q : p.under) part(d, q, s, banner, color, below, light, through, half);
         d.pose.popPose();
     }
 
@@ -198,7 +220,7 @@ public final class GliderMesh {
         return best == null ? new Vector3f(p.px, p.py, p.pz) : best;
     }
 
-    private static void quads(Draw d, Part p, boolean cloth, Identifier texture, int color, int below, int light, int through, boolean half) {
+    private static void quads(Draw d, Part p, boolean cloth, Identifier texture, boolean flat, int color, int below, int light, int through, boolean half) {
         boolean any = false;
         for (Quad q : p.quads) any |= q.cloth == cloth;
         if (!any) return;
@@ -206,8 +228,9 @@ public final class GliderMesh {
             Vector3f eye = half ? out.eye() : null;
             for (Quad q : p.quads) {
                 if (q.cloth != cloth || eye != null && !q.faces(eye)) continue;
-                if (q.under) out.quad(q.v, below, through, 0, 1, 0);
-                else out.quad(q.v, color, light, q.nx, q.ny, q.nz);
+                float[] v = flat ? q.flat : q.v;
+                if (q.under) out.quad(v, below, through, 0, 1, 0);
+                else out.quad(v, color, light, q.nx, q.ny, q.nz);
             }
         });
     }

@@ -147,7 +147,7 @@ public final class WingingSettings {
         m.group(t(remote() ? "group.server" : "group.rules"), remote() ? serverRows() : ownRows());
 
         m.scene("lines", d -> new ViewScenes.Lines()).scene("range", d -> new ViewScenes.Range()).scene("hint", d -> new ViewScenes.Hint())
-            .scene("card", d -> new ViewScenes.Card()).scene("chase", d -> new ViewScenes.Lean()).scene("widen", d -> new ViewScenes.Widen()).scene("lean", d -> new ViewScenes.Lean())
+            .scene("card", d -> new ViewScenes.Card()).scene("chase", d -> new ViewScenes.Chase()).scene("widen", d -> new ViewScenes.Widen()).scene("lean", d -> new ViewScenes.Lean())
             .scene("wing", d -> new ViewScenes.Wing())
             .scene("sound", d -> new ViewScenes.Sound()).scene("speed", d -> new RuleScenes.Speed()).scene("lift", d -> new RuleScenes.Thermal())
             .scene("wind", d -> new RuleScenes.Blow()).scene("wear", d -> new RuleScenes.Wear());

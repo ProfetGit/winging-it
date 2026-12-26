@@ -8,6 +8,8 @@
   "subtitles.wingingit.glider.splash": "Glider skips on water",
   "subtitles.wingingit.glider.scuff": "Glider brushes the ground",
   "tooltip.wingingit.torn": "Torn. Mend it with wool in an anvil",
+  "hint.wingingit.roll.title": "Do a barrel roll",
+  "hint.wingingit.roll.message": "Press %s while flying",
   "hint.wingingit.title": "Jump in mid-air to open",
   "hint.wingingit.message": "Hold the glider, then press %s",
   "card.wingingit.distance": "%s blocks",

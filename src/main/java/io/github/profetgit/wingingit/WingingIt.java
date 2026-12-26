@@ -33,6 +33,14 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.item.Item;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,6 +72,7 @@ public final class WingingIt implements ModInitializer {
         PayloadTypeRegistry.clientboundPlay().register(GlideHint.TYPE, GlideHint.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Landed.TYPE, Landed.CODEC);
         GlideServer.register();
+        washing();
         busyHands();
         ServerPlayNetworking.registerGlobalReceiver(GlideRequest.TYPE,
             (msg, ctx) -> ctx.server().execute(() -> GlideServer.request(ctx.player(), msg.open())));
@@ -76,6 +85,24 @@ public final class WingingIt implements ModInitializer {
             !(entity instanceof ServerPlayer p && source.is(DamageTypeTags.IS_FALL) && Glide.of(p).grace > 0));
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> GlideServer.clear());
         LOG.info("Winging It loaded");
+    }
+
+    /** A water cauldron takes a banner design off again, as it takes the dye. */
+    private static void washing() {
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            ItemStack held = player.getItemInHand(hand);
+            BlockState state = level.getBlockState(hit.getBlockPos());
+            if (player.isSpectator() || !held.is(GLIDER) || !held.has(DataComponents.BASE_COLOR) || !state.is(Blocks.WATER_CAULDRON))
+                return InteractionResult.PASS;
+            if (!level.isClientSide()) {
+                held.remove(DataComponents.BASE_COLOR);
+                held.set(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY);
+                held.remove(DataComponents.DYED_COLOR);
+                LayeredCauldronBlock.lowerFillLevel(state, level, hit.getBlockPos());
+                level.playSound(null, hit.getBlockPos(), SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 0.4f, 1.3f);
+            }
+            return InteractionResult.SUCCESS;
+        });
     }
 
     /** While the glider is open both hands are on the bar, on the server as much as on the player's own screen. */

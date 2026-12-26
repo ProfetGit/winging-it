@@ -30,6 +30,7 @@ import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -94,6 +95,9 @@ final class SurvivalScenes {
                 ItemStack dyed = craft(server, 2, 1, List.of(made, of(Items.DYE.red())));
                 record("a dye colours it and keeps its wear", dyed.is(WingingIt.GLIDER) && GliderItem.color(dyed) != GliderItem.CREAM
                     && dyed.getDamageValue() == 100, dyed + " " + Integer.toHexString(GliderItem.color(dyed)));
+                ItemStack flag = craft(server, 2, 1, List.of(dyed, of(Items.BANNER.red())));
+                record("a banner goes on the cloth and keeps its wear", flag.is(WingingIt.GLIDER) && flag.get(DataComponents.BASE_COLOR) == DyeColor.RED
+                    && flag.getDamageValue() == 100 && GliderItem.design(flag).size() == 1, flag + "");
                 var enchantments = player(server).registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
                 for (var key : List.of(Enchantments.UNBREAKING, Enchantments.MENDING))
                     record(key.identifier().getPath() + " applies", enchantments.getOrThrow(key).value().canEnchant(made), "refused");
@@ -113,6 +117,11 @@ final class SurvivalScenes {
             .run(mc -> mc.options.keyUse.setDown(true)).waitTicks(3).run(mc -> mc.options.keyUse.setDown(false)).waitTicks(10)
             .check("a cauldron washes the dye out", mc -> held(mc).is(WingingIt.GLIDER) && !held(mc).has(DataComponents.DYED_COLOR)
                 ? null : "holding " + held(mc) + " colour " + held(mc).get(DataComponents.DYED_COLOR))
+            .run(Scenarios.cmd("setblock -101 {g} 2 water_cauldron[level=3]"))
+            .run(Scenarios.cmd("item replace entity @p hotbar.0 with wingingit:glider[base_color=red]")).waitTicks(20)
+            .run(mc -> mc.options.keyUse.setDown(true)).waitTicks(3).run(mc -> mc.options.keyUse.setDown(false)).waitTicks(10)
+            .check("a cauldron takes the banner off", mc -> held(mc).is(WingingIt.GLIDER) && !held(mc).has(DataComponents.BASE_COLOR)
+                ? null : "holding " + held(mc) + " base " + held(mc).get(DataComponents.BASE_COLOR))
             .run(Scenarios.cmd("setblock -101 {g} 2 air"));
     }
 

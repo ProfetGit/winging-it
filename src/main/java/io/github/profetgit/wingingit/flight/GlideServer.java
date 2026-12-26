@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -43,6 +44,10 @@ public final class GlideServer {
     public static final AttachmentType<Trip> TRIP = AttachmentRegistry.create(WingingIt.id("trip"), b -> b.persistent(Trip.CODEC));
     public static final AttachmentType<Boolean> HINTED = AttachmentRegistry.create(WingingIt.id("hinted"),
         b -> b.persistent(Codec.BOOL).copyOnDeath());
+    public static final AttachmentType<Boolean> ROLL_HINTED = AttachmentRegistry.create(WingingIt.id("roll_hinted"),
+        b -> b.persistent(Codec.BOOL).copyOnDeath());
+    /** Ticks into a flight before the word about the barrel roll. */
+    private static final int ROLL_TIP = 100;
     /** On the player: blocks of the farthest flight that ended on the feet. */
     public static final AttachmentType<Integer> BEST = AttachmentRegistry.create(WingingIt.id("best"), b -> b.persistent(Codec.INT).copyOnDeath());
     public static final Identifier GLIDE_ONE_CM = WingingIt.id("glide_one_cm");
@@ -144,6 +149,7 @@ public final class GlideServer {
         Glide g = Glide.of(player);
         if (!g.open() || player.tickCount - g.rolled < 12) return;
         g.rolled = player.tickCount;
+        player.setAttached(ROLL_HINTED, true);
         GlideRoll msg = new GlideRoll(player.getId(), right);
         for (ServerPlayer viewer : PlayerLookup.tracking(player)) if (viewer != player) ServerPlayNetworking.send(viewer, msg);
     }
@@ -204,6 +210,10 @@ public final class GlideServer {
             // stops one point short of breaking, and leaves creative and Unbreaking to the game
             g.stack().hurtWithoutBreaking(1, p);
         }
+        if (g.ticks == ROLL_TIP && !p.hasAttached(ROLL_HINTED) && room(p)) {
+            p.setAttached(ROLL_HINTED, true);
+            ServerPlayNetworking.send(p, new GlideHint(true));
+        }
         Trip trip = p.getAttached(TRIP);
         if (trip == null) return;
         int cm = (int) Math.round(trip.step(p.getX(), p.getY(), p.getZ()) * 100);
@@ -227,10 +237,15 @@ public final class GlideServer {
         p.removeAttached(TRIP);
     }
 
+    /** High enough that a first roll is no risk. */
+    private static boolean room(ServerPlayer p) {
+        return p.getY() - p.level().getHeight(Heightmap.Types.MOTION_BLOCKING, p.getBlockX(), p.getBlockZ()) > 8;
+    }
+
     /** The first glider a player ever has comes with a word on how to open it. */
     private static void hint(ServerPlayer p) {
         if (p.hasAttached(HINTED) || !p.getInventory().contains(s -> s.is(WingingIt.GLIDER))) return;
         p.setAttached(HINTED, true);
-        ServerPlayNetworking.send(p, new GlideHint());
+        ServerPlayNetworking.send(p, new GlideHint(false));
     }
 }
