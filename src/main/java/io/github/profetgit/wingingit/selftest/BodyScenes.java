@@ -72,7 +72,9 @@ final class BodyScenes {
         // the swing depends on how fast the fall is at opening: set it, or a late teleport on a busy machine changes it
         // the world round the start has to be there again, or the player hangs still while the key is pressed
         s.run(cmd("tp @p 0.5 {g} 0.5 0 0")).waitTicks(60);
-        s.run(cmd("tp @p 0.5 {g60} 0.5 0 0")).until("up there", 200, mc -> mc.player.getY() > ground + 50).run(BodyScenes::reset)
+        s.run(cmd("tp @p 0.5 {g60} 0.5 0 0")).until("up there", 200, mc -> mc.player.getY() > ground + 50).run(mc -> t = mc.player.tickCount)
+            // after a trip from far away the player hangs still until the world is back
+            .until("moving again", 600, mc -> mc.player.tickCount > t).run(BodyScenes::reset)
             .run(mc -> mc.player.setDeltaMovement(0, -0.5, 0.28))
             .run(tap(true)).run(mc -> SelfTest.startCapture("opening", 90)).waitTicks(2).run(tap(false))
             .each(46, BodyScenes::probe)
