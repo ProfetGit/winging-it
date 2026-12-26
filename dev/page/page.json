@@ -26,15 +26,15 @@
   ],
   "pics": [
     {"id": "eyes", "shots": [
-      {"shot": "media/Showcase/out/wi_herofp/s08.png", "crop": [1540, 961, 190, 60], "title": "SEE WHERE AIR RISES", "sub": "WHITE WIND STROKES."},
+      {"shot": "media/Showcase/out/wi_herofp/s08.png", "crop": [1540, 961, 190, 60], "title": "SEE WHERE AIR RISES", "sub": "THIN THREADS OF WIND."},
       {"shot": "media/Showcase/out/wi_warmfp/s10.png", "crop": [1540, 961, 190, 60], "title": "FROM THE INSIDE", "sub": "WARM AIR ALL AROUND."}],
-     "alt": "Through your own eyes: white wind strokes show where air rises, on a cliff and inside warm air."}
+     "alt": "Through your own eyes: thin threads of wind show where air rises, on a cliff and inside warm air."}
   ],
   "strips": {
     "sources": {"cols": [["CLIFFS AND SLOPES", "THAT FACE THE WIND"], ["LAVA AND MAGMA", "IN THE NETHER TOO"], ["STORMS", "BRING GUSTS"]],
                 "alt": "Cliffs and slopes that face the wind lift you. So do lava and magma, in the Nether too. Storms bring gusts."},
-    "care": {"cols": [["16 DYES", "A WOOL QUILT WING"], ["IT WEARS OUT", "MEND IT WITH WOOL"], ["FRIENDS SEE IT", "THE SERVER SETS RULES"]],
-             "alt": "Dye the wool quilt wing in 16 colours. It wears out; mend it with wool. Friends see you fly, and the server sets the rules."}
+    "care": {"cols": [["DYES AND BANNERS", "MAKE THE WING YOURS"], ["IT WEARS OUT", "MEND IT WITH WOOL"], ["FRIENDS SEE IT", "THE SERVER SETS RULES"]],
+             "alt": "Dye the wool quilt wing in 16 colours, or craft it with a banner and fly your own design. It wears out; mend it with wool. Friends see you fly, and the server sets the rules."}
   },
   "settings": {
     "shot": "settings-screen.png", "crop": [40, 50, 1880, 1028],

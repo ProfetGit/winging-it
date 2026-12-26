@@ -1,6 +1,6 @@
 ![Winging It](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/banner.webp)
 
-**Winging It** is a wool glider. Jump off a cliff, open it in mid-air and ride the wind: cliffs, warm ground, campfires and lava push you higher, and white wind strokes show you where. For Minecraft 26.4.1, 26.3, 1.21.1 and 1.20.1 on Fabric, needed on the server and on every client.
+**Winging It** is a wool glider. Jump off a cliff, open it in mid-air and ride the wind: cliffs, warm ground, campfires and lava push you higher, and thin threads of wind show you where. For Minecraft 26.4.1, 26.3, 1.21.1 and 1.20.1 on Fabric, needed on the server and on every client.
 
 ![Fabric. Minecraft 1.20.1, 1.21.1, 26.3 and 26.4.1.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/tags.webp)
 
