@@ -143,7 +143,7 @@ public final class Sky implements Lift.Ground {
 
     /**
      * The warm-air columns of the cells within {@code range} of a place, reading the ground of at most {@code fresh}
-     * cells that aren't known yet.
+     * loaded cells that aren't known yet.
      */
     public List<Thermals.Column> columns(double x, double z, double range, int fresh) {
         List<Thermals.Column> out = new ArrayList<>();
@@ -158,15 +158,12 @@ public final class Sky implements Lift.Ground {
                 Cell c = cells.get(key);
                 if (c != null && c.from != spot.from()) c = null;
                 if ((c == null || t >= c.until || c.until > t + KEEP + 40) && fresh > 0) {
-                    fresh--;
                     Thermals.Read read = Thermals.read(spot, this::surface);
-                    if (read.known()) {
-                        if (cells.size() > 2048) cells.clear();
-                        c = new Cell(spot.from(), read.column(), t + KEEP + (key * 31 & 31));
-                        cells.put(key, c);
-                    } else {
-                        c = null;
-                    }
+                    // land that isn't loaded must not use up the turn of the cells behind it: it is asked again soon
+                    if (read.known()) fresh--;
+                    if (cells.size() > 2048) cells.clear();
+                    c = new Cell(spot.from(), read.column(), t + (read.known() ? KEEP + (key * 31 & 31) : 10));
+                    cells.put(key, c);
                 }
                 if (c != null && c.column != null) out.add(c.column);
             }

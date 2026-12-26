@@ -52,7 +52,7 @@ final class PerfScenes {
             return open - folded < 1.5 ? null : folded + " then " + open;
         }).run(mc -> CROWD.forEach(p -> mc.level.removeEntity(p.getId(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED)));
         s.run(mc -> Config.get().lines.count = 0).waitTicks(60).run(mc -> FRAMES.clear()).waitTicks(100).run(mc -> plain = median())
-            .run(mc -> Config.get().lines.count = 60).waitTicks(120).run(mc -> FRAMES.clear()).waitTicks(100).run(mc -> lined = median())
+            .run(mc -> Config.get().lines.count = 12).waitTicks(120).run(mc -> FRAMES.clear()).waitTicks(100).run(mc -> lined = median())
             .check("wind lines under 0.3 ms a frame", mc -> {
                 WingingItClient.LOG.info("[selftest] perf lines off {} ms, on {} ms", fmt(plain), fmt(lined));
                 return lined - plain < 0.3 ? null : plain + " then " + lined;

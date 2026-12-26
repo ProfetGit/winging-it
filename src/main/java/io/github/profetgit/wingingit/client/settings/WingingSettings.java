@@ -25,7 +25,7 @@ import org.jspecify.annotations.Nullable;
  * server's, so on someone else's server each of them shows the server's value as its only choice.
  */
 public final class WingingSettings {
-    static final int[] COUNTS = {0, 25, 60};
+    static final int[] COUNTS = {0, 6, 12};
     static final double[] RANGES = {28, 48, 80};
     static final double[] SPEEDS = {8, 10, 13};
     static final double[] LIFTS = {0.7, 1, 1.4};
@@ -137,15 +137,18 @@ public final class WingingSettings {
                 countIndex(new Config.Lines().count)),
             choice("range", names("near", "normal", "far"), () -> rangeIndex(Config.get().lines.range), i -> Config.get().lines.range = RANGES[i],
                 rangeIndex(new Config.Lines().range)),
+            bool("chase", () -> Config.get().view.chase, v -> Config.get().view.chase = v, view.chase),
             bool("hint", () -> Config.get().view.hint, v -> Config.get().view.hint = v, view.hint),
             bool("card", () -> Config.get().view.landing, v -> Config.get().view.landing = v, view.landing),
             view("widen", v -> v.widen, (v, x) -> v.widen = x),
+            view("lean", v -> v.lean, (v, x) -> v.lean = x),
             view("wing", v -> v.wing, (v, x) -> v.wing = x),
             view("sound", v -> v.sound, (v, x) -> v.sound = x));
         m.group(t(remote() ? "group.server" : "group.rules"), remote() ? serverRows() : ownRows());
 
         m.scene("lines", d -> new ViewScenes.Lines()).scene("range", d -> new ViewScenes.Range()).scene("hint", d -> new ViewScenes.Hint())
-            .scene("card", d -> new ViewScenes.Card()).scene("widen", d -> new ViewScenes.Widen()).scene("wing", d -> new ViewScenes.Wing())
+            .scene("card", d -> new ViewScenes.Card()).scene("chase", d -> new ViewScenes.Lean()).scene("widen", d -> new ViewScenes.Widen()).scene("lean", d -> new ViewScenes.Lean())
+            .scene("wing", d -> new ViewScenes.Wing())
             .scene("sound", d -> new ViewScenes.Sound()).scene("speed", d -> new RuleScenes.Speed()).scene("lift", d -> new RuleScenes.Thermal())
             .scene("wind", d -> new RuleScenes.Blow()).scene("wear", d -> new RuleScenes.Wear());
 
@@ -221,16 +224,18 @@ public final class WingingSettings {
     private static Runnable snapshot() {
         Config c = Config.get();
         int count = c.lines.count;
-        double range = c.lines.range, widen = c.view.widen, wing = c.view.wing, sound = c.view.sound, wind = c.rules.wind;
-        boolean hint = c.view.hint, landing = c.view.landing, wear = c.rules.wear;
+        double range = c.lines.range, widen = c.view.widen, lean = c.view.lean, wing = c.view.wing, sound = c.view.sound, wind = c.rules.wind;
+        boolean chase = c.view.chase, hint = c.view.hint, landing = c.view.landing, wear = c.rules.wear;
         double cruise = c.rules.flight.cruise, sink = c.rules.flight.sink, ridge = c.rules.lift.ridge, fire = c.rules.lift.fire;
         return () -> {
             Config now = Config.get();
             now.lines.count = count;
             now.lines.range = range;
             now.view.widen = widen;
+            now.view.lean = lean;
             now.view.wing = wing;
             now.view.sound = sound;
+            now.view.chase = chase;
             now.view.hint = hint;
             now.view.landing = landing;
             now.rules.wind = wind;

@@ -11,10 +11,10 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** Your own view: both hands on the bar and the front edge of the wing along the top. The camera itself never rolls. */
+/** Your own view: both hands on the bar and the front edge of the wing along the top. */
 public final class FirstPerson {
     /** Where the bar sits before the eye, how far the wing tips forward so its front edge comes into view, and its share of the bank. */
-    static final float UP = 0.70f, AHEAD = 1.1f, TIP = 24, LEAN = 0.3f;
+    static final float UP = 0.70f, AHEAD = 1.1f, TIP = 24, LEAN = 0.24f, AHEAD_OF = 0.35f;
 
     private FirstPerson() {}
 
@@ -43,8 +43,9 @@ public final class FirstPerson {
         float a = s.up(), sway = (float) Math.sin(s.wave() * 0.4f);
         ps.pushPose();
         // comes in from above, leans into the turn
-        ps.translate(0, 0.5f * (1 - a) + 0.45f * (1 - share) + 0.006f * sway + 0.02f * s.snap() + 0.005f * Math.abs(s.bank()) * a, 0.02f * s.snap());
-        ps.rotateDegrees(Axis.ZP, -s.bank() * LEAN);
+        ps.translate(0, 0.5f * (1 - a) + 0.45f * (1 - share) + 0.006f * sway + 0.02f * s.snap() + 0.004f * Math.abs(s.bank()) * a, 0.02f * s.snap());
+        // in a barrel roll the wing goes ahead of the view, and comes back after it
+        ps.rotateDegrees(Axis.ZP, -s.bank() * LEAN - s.lean() * AHEAD_OF);
         ps.pushPose();
         ps.translate(0, UP, -AHEAD);
         ps.rotateDegrees(Axis.XP, -TIP + s.nose() * 0.12f);

@@ -4,6 +4,7 @@ import io.github.profetgit.wingingit.Config;
 import io.github.profetgit.wingingit.client.settings.WingingSettings;
 import io.github.profetgit.wingingit.compat.Emf;
 import io.github.profetgit.wingingit.flight.Glide;
+import io.github.profetgit.wingingit.net.GlideRoll;
 import io.github.profetgit.wingingit.net.GlideState;
 import io.github.profetgit.wingingit.net.WorldWind;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
@@ -30,6 +31,10 @@ public final class WingingItClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientPlayNetworking.registerGlobalReceiver(GlideState.TYPE, (msg, ctx) -> ctx.client().execute(() -> state(ctx.client(), msg)));
+        ClientPlayNetworking.registerGlobalReceiver(GlideRoll.TYPE, (msg, ctx) -> ctx.client().execute(() -> {
+            if (ctx.client().level != null && ctx.client().level.getEntity(msg.player()) instanceof Player p && p != ctx.client().player)
+                GlidePose.of(p).roll(p, msg.right() ? 1 : -1);
+        }));
         ClientPlayNetworking.registerGlobalReceiver(WorldWind.TYPE, (msg, ctx) -> ctx.client().execute(() -> ClientSky.set(msg.seed(), Config.rules(msg.rules()))));
         ClientEntityEvents.ENTITY_LOAD.register((entity, level) -> {
             if (entity instanceof Player p && EARLY.remove(p.getId())) Glide.of(p).set(true);
@@ -45,7 +50,12 @@ public final class WingingItClient implements ClientModInitializer {
         });
         Hint.init();
         LandingCard.init();
-        LevelRenderEvents.COLLECT_SUBMITS.register(ctx -> WindLines.submit(new Draw(ctx.poseStack(), ctx.submitNodeCollector())));
+        LevelRenderEvents.COLLECT_SUBMITS.register(ctx -> {
+            Draw d = new Draw(ctx.poseStack(), ctx.submitNodeCollector());
+            WindLines.submit(d);
+            TipThreads.submit(d);
+            Wake.submit(d);
+        });
         WingingSettings.register();
         LOG.info("Winging It client loaded");
     }
@@ -68,14 +78,18 @@ public final class WingingItClient implements ClientModInitializer {
         Config.poll();
         if (mc.level == null || mc.player == null) {
             WindLines.clear();
+            Puffs.clear();
             return;
         }
         if (mc.isPaused()) return;
+        Puffs.tick();
         for (Player p : mc.level.players()) {
             Glide.of(p).tick();
             GlidePose.of(p).tick(p);
+            Wake.tick(p, GlidePose.of(p));
         }
         LocalGlide.tick(mc.player);
+        FlightView.tick(mc.player);
         WindLines.tick(mc);
     }
 }

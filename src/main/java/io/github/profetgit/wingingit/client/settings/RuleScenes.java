@@ -75,7 +75,7 @@ final class RuleScenes {
                 for (int i = 0; i < 3; i++) {
                     double up = 0.5 + i * 0.95, lag = i == 1 ? 1.6 : 1.0;
                     Path path = s -> new Vec3(x - lag - tail + s, y + up + (tail - s) / glide, 0.6);
-                    stroke(ps, out, path, tail, tail, true, 1 / 16.0, 0.85, (int) (ms / 200) + i, eye(8));
+                    stroke(ps, out, path, tail, tail, true, 1 / 16.0, 0.85, eye(8));
                 }
             });
         }
@@ -108,14 +108,14 @@ final class RuleScenes {
                 campfire(ps, out, 0, 0, ms);
                 player(ps, out, (float) (Math.cos(angle) * 2.2), up, (float) (Math.sin(angle) * 1.5), (float) Math.toDegrees(angle), 1,
                     14, 4, ms, Float.NaN);
-                for (int i = 0; i < 7; i++) {
-                    double start = i * 0.9, radius = 2.6 + 0.3 * (i % 2);
+                for (int i = 0; i < 4; i++) {
+                    double start = i * 1.6, radius = 2.6 + 0.3 * (i % 2);
                     Path path = s -> {
-                        double turn = start + s / radius * 0.9, high = 1.2 + s * 0.55;
+                        double turn = start + s / radius * 0.9, high = 1.2 + s * 0.75;
                         return new Vec3(Math.cos(turn) * (radius + high * 0.03), high, Math.sin(turn) * radius * 0.7);
                     };
-                    double length = 22, head = ((ms / period() * Math.max(1, Math.round(rise * 0.4)) + i / 7.0) % 1) * (length + 4);
-                    stroke(ps, out, path, length, head, true, 1 / 16.0 * 1.6, 0.55 + 0.4 * signature() / 2.0, (int) (ms / 250) + i, eye(12));
+                    double length = 22, head = ((ms / period() * Math.max(1, Math.round(rise * 0.4)) + i / 4.0) % 1) * (length + 4);
+                    stroke(ps, out, path, length, head, true, 1 / 16.0 * 1.6, 0.55 + 0.4 * signature() / 2.0, eye(12));
                 }
             });
         }
@@ -149,14 +149,14 @@ final class RuleScenes {
                     double start = i * 2.1;
                     Path smoke = s -> new Vec3(-4.5 + Math.cos(start + s * 1.1) * 0.6 + lean * s * 3, 0.8 + s, Math.sin(start + s * 1.1) * 0.6);
                     double head = ((ms / period() * 3 + i / 3.0) % 1) * 6;
-                    stroke(ps, out, smoke, 4, head, true, 1 / 16.0, 0.8, (int) (ms / 250) + i, eye(10));
+                    stroke(ps, out, smoke, 4, head, true, 1 / 16.0, 0.8, eye(10));
                 }
                 player(ps, out, (float) (-4.5 + carried), 4.6f, 0, 90, 1, 0, 0, ms, Float.NaN);
                 for (int i = 0; i < 5; i++) {
                     double y = 1.8 + i * 1.55, z = i % 2 == 0 ? -1.2 : 1.2;
                     Path path = s -> new Vec3(-8 + s, y + 0.2 * Math.sin(s * 0.7 + y), z);
                     double length = 16, head = ((ms / period() * rounds + i * 0.43) % 1) * (length + 6);
-                    stroke(ps, out, path, length, head, false, 1 / 16.0, 0.5 + 0.45 * (signature() - 50) / 100.0, (int) (ms / 250) + i, eye(10));
+                    stroke(ps, out, path, length, head, false, 1 / 16.0, 0.5 + 0.45 * (signature() - 50) / 100.0, eye(10));
                 }
             });
         }
@@ -189,7 +189,7 @@ final class RuleScenes {
                     double y = i * 0.95 + 0.2, z = i % 2 == 0 ? -1.2 : 1.3;
                     Path path = s -> new Vec3(5.5 - s, y, z);
                     double head = ((ms / 2000 + i * 0.29) % 1) * 15;
-                    stroke(ps, out, path, 11, head, true, 1 / 32.0, 0.7, (int) (ms / 250) + i, eye(12));
+                    stroke(ps, out, path, 11, head, true, 1 / 32.0, 0.7, eye(12));
                 }
             });
             int scale = 2, x = ox + 99 - 18, y = oy + 94;

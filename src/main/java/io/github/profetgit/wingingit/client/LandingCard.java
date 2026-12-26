@@ -39,6 +39,7 @@ public final class LandingCard {
         if (!Config.get().view.landing) return;
         var line = Component.translatable("card.wingingit.distance", String.format("%,d", msg.distance()));
         if (msg.high() > 0) line.append("  ").append(Component.translatable("card.wingingit.high", msg.high()).withStyle(ChatFormatting.GRAY));
+        if (msg.best()) line.append("  ").append(Component.translatable("card.wingingit.best").withStyle(ChatFormatting.GOLD));
         text = line;
         left = LIFE;
     }

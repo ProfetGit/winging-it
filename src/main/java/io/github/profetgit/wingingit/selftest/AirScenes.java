@@ -66,7 +66,7 @@ final class AirScenes {
             .check("ground reads stay few", mc -> busiest <= 40 ? null : busiest + " in a tick");
         s.run(mc -> WingingItClient.LOG.info("[selftest] clock {} lake strokes {} of {}", mc.level.getOverworldClockTime() % 24000, WindLines.heat(), WindLines.count()));
         Scenarios.still(s, "lava_lake");
-        s.check("strokes over the lake", mc -> WindLines.heat() > 3 ? null : "only " + WindLines.heat());
+        s.check("strokes over the lake", mc -> WindLines.heat() > 1 ? null : "only " + WindLines.heat());
         launch(s, 300.5, 10, 295.5);
         fly(s, "lava", 700, mc -> orbit(mc, 300.5, 300.5, 5.5, -10));
         s.check("a lava lake reaches 40", mc -> within(top - Scenarios.ground, 40));
@@ -126,7 +126,7 @@ final class AirScenes {
         for (int d : new int[] {128, 64, 20}) {
             go(s, 600.5, 0, 600.5 - d);
             s.run(mc -> column(mc, 600.5, 600.5, 8)).run(Scenarios.look(0, d == 128 ? -14 : d == 64 ? -26 : -45)).waitTicks(d == 128 ? 500 : 340)
-                .check("strokes seen from " + d, mc -> WindLines.warm() >= 4 ? null : "only " + WindLines.warm());
+                .until("strokes seen from " + d, 60, mc -> WindLines.warm() >= 3);
             s.run(mc -> WingingItClient.LOG.info("[selftest] clock {} column strokes {} of {}", mc.level.getOverworldClockTime() % 24000, WindLines.warm(), WindLines.count()));
             Scenarios.still(s, "far_" + d);
             if (d == 64) Scenarios.clip(s, "far_clip");
@@ -152,7 +152,7 @@ final class AirScenes {
             .check("no wind in the Nether", mc -> ClientSky.of(mc.level).wind().strength() == 0 ? null : "blows")
             .run(Scenarios.cmd(in + "tp @p 0.5 4 -22.5 0 8")).waitTicks(160);
         Scenarios.still(s, "nether_lake");
-        s.check("strokes over the lake", mc -> WindLines.heat() > 3 ? null : "only " + WindLines.heat())
+        s.check("strokes over the lake", mc -> WindLines.heat() > 1 ? null : "only " + WindLines.heat())
             .run(Scenarios.cmd(in + "tp @p 0.5 12 -5.5 0 0")).run(Scenarios.cmd("gamemode survival @p")).waitTicks(4);
         jump(s);
         fly(s, "nether", 800, mc -> orbit(mc, 0.5, 0.5, 5.5, -10));

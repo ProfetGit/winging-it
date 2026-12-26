@@ -3,6 +3,7 @@ package io.github.profetgit.wingingit.flight;
 import io.github.profetgit.wingingit.Config;
 import io.github.profetgit.wingingit.WingingIt;
 import io.github.profetgit.wingingit.net.GlideHint;
+import io.github.profetgit.wingingit.net.GlideRoll;
 import io.github.profetgit.wingingit.net.GlideState;
 import io.github.profetgit.wingingit.net.Landed;
 import io.github.profetgit.wingingit.net.WorldWind;
@@ -31,6 +32,8 @@ public final class GlideServer {
     private static final float HARD_HIT = 8;
     /** Ticks of safe falling after rejoining mid-flight. */
     private static final int GRACE = 60;
+    /** Ticks on the ground or in water before the server folds a glider by itself. */
+    private static final int DOWN = 8;
     /** Ticks of flight that cost one point of wear. */
     private static final int WEAR_EVERY = 40;
     /** A flight longer than this gets the landing card. */
@@ -40,6 +43,8 @@ public final class GlideServer {
     public static final AttachmentType<Trip> TRIP = AttachmentRegistry.create(WingingIt.id("trip"), b -> b.persistent(Trip.CODEC));
     public static final AttachmentType<Boolean> HINTED = AttachmentRegistry.create(WingingIt.id("hinted"),
         b -> b.persistent(Codec.BOOL).copyOnDeath());
+    /** On the player: blocks of the farthest flight that ended on the feet. */
+    public static final AttachmentType<Integer> BEST = AttachmentRegistry.create(WingingIt.id("best"), b -> b.persistent(Codec.INT).copyOnDeath());
     public static final Identifier GLIDE_ONE_CM = WingingIt.id("glide_one_cm");
     public static final FlightTrigger FLIGHT = new FlightTrigger();
 
@@ -134,6 +139,15 @@ public final class GlideServer {
         Glide.of(player).ground = Double.NaN;
     }
 
+    /** A barrel roll is only looks to everyone else: passed on, no more often than one can be flown. */
+    public static void rolled(ServerPlayer player, boolean right) {
+        Glide g = Glide.of(player);
+        if (!g.open() || player.tickCount - g.rolled < 12) return;
+        g.rolled = player.tickCount;
+        GlideRoll msg = new GlideRoll(player.getId(), right);
+        for (ServerPlayer viewer : PlayerLookup.tracking(player)) if (viewer != player) ServerPlayNetworking.send(viewer, msg);
+    }
+
     /** {@code lost}: health and absorption the hit took. */
     public static void hurt(ServerPlayer player, float lost) {
         if (lost >= HARD_HIT - 0.001F) close(player, true, Glide.REOPEN_HIT);
@@ -163,7 +177,9 @@ public final class GlideServer {
             }
             if (p.tickCount % 20 == 0) hint(p);
             if (g.open()) {
-                if (Glide.barred(p) || p.onGround() && g.ticks > 3) close(p, true);
+                // the player's own game says when it has landed; this is for when it doesn't, and lets skips over land and water pass
+                g.down = p.onGround() && g.ticks > 3 || p.isInWater() || p.isInLava() ? g.down + 1 : 0;
+                if (Glide.grounded(p) || g.down > DOWN) close(p, true);
                 else fly(p, g);
             }
             if (!g.open()) land(p);
@@ -202,7 +218,12 @@ public final class GlideServer {
         boolean lost = !p.isAlive() || p.isSpectator() || p.isPassenger() || p.getAbilities().flying || p.isFallFlying();
         boolean down = p.onGround() || p.isInWater() || p.isInLava() || p.onClimbable();
         if (!lost && !down) return;
-        if (!lost && trip.distance > CARD) ServerPlayNetworking.send(p, new Landed((int) trip.distance, (int) trip.high));
+        if (!lost && trip.distance > CARD) {
+            // the first long flight has nothing to beat
+            int before = p.getAttachedOrElse(BEST, 0), now = (int) trip.distance;
+            if (now > before) p.setAttached(BEST, now);
+            ServerPlayNetworking.send(p, new Landed(now, (int) trip.high, before > 0 && now > before));
+        }
         p.removeAttached(TRIP);
     }
 

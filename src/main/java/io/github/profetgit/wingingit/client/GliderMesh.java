@@ -165,6 +165,39 @@ public final class GliderMesh {
         d.pose.popPose();
     }
 
+    /** Where the back corner of a wing tip is, from the pose's origin, with the cloth all out. */
+    static Vector3f tip(GlidePose.Shown s, int side) {
+        List<Part> chain = new ArrayList<>();
+        for (List<Part> from = roots(); from != null; ) {
+            List<Part> next = null;
+            for (Part p : from) {
+                if (p.side != side || p.hem || p.step != chain.size() + 1) continue;
+                chain.add(p);
+                next = p.under;
+                break;
+            }
+            // the first panel may hang under the middle
+            if (next == null && chain.isEmpty() && from == roots()) for (Part p : from) if (p.side == 0 && !p.under.isEmpty()) next = p.under;
+            from = next;
+        }
+        if (chain.isEmpty()) return new Vector3f(side * 1.6f, 0.6f, 0.4f);
+        Vector3f at = new Vector3f(corner(chain.getLast(), side));
+        for (Part p : chain.reversed()) {
+            at.sub(p.px, p.py, p.pz).rotateZ((float) Math.toRadians(panel(p, s) * p.side)).add(p.px, p.py, p.pz);
+        }
+        at.y *= 1 - 0.62f * s.roof();
+        return at;
+    }
+
+    private static Vector3f corner(Part p, int side) {
+        Vector3f best = null;
+        for (Quad q : p.quads) for (int k = 0; k < 20; k += 5) {
+            float x = q.v[k], z = q.v[k + 2];
+            if (best == null || x * side + z * 0.25f > best.x * side + best.z * 0.25f) best = new Vector3f(x, q.v[k + 1], z);
+        }
+        return best == null ? new Vector3f(p.px, p.py, p.pz) : best;
+    }
+
     private static void quads(Draw d, Part p, boolean cloth, Identifier texture, int color, int below, int light, int through, boolean half) {
         boolean any = false;
         for (Quad q : p.quads) any |= q.cloth == cloth;

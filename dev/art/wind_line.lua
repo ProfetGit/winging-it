@@ -1,52 +1,14 @@
--- The wind strokes: one drawn line each, thin at the tail, full towards the front, its tip hooked up like a breath of
--- air. Four frames of the same line rippling, stacked in one picture (client/WindLines picks the row).
+-- The wind thread: a hair, two rows in the middle and one towards both ends. The game draws
+-- it along the way the air takes and only lengthens the even middle (client/WindLines).
 -- Run: aseprite --batch --script dev/art/wind_line.lua   (from the mod folder)
-local OUT = "src/main/resources/assets/wingingit/textures/misc/"
-local WHITE, SOFT = app.pixelColor.rgba(255, 255, 255, 255), app.pixelColor.rgba(143, 180, 220, 255)
-local H, FRAMES = 9, 4
--- the front: '#' white, '+' the shaded underside; its left edge joins the line at row 6 (four rows thick)
-local TIP = {
-  "...........",
-  "....####...",
-  "...##..##..",
-  "........##.",
-  "........##.",
-  "#########+.",
-  "########++.",
-  "#######+...",
-  "++++++.....",
-}
-local function stroke(name, w)
-  local spr = Sprite(w, H, ColorMode.RGB)
-  for f = 2, FRAMES do spr:newEmptyFrame() end
-  local sheet = Image(w, H * FRAMES, ColorMode.RGB)
-  for f = 1, FRAMES do
-    local img = Image(w, H, ColorMode.RGB)
-    local body = w - 11
-    for x = 0, body - 1 do
-      local k = x / body
-      -- a taper that grows on one side at a time, so the line never jumps sideways; its steps breathe a little. The
-      -- wave is in the shape the game bends it to (WindLines.draw)
-      local b = k + 0.025 * math.sin((f - 1) * math.pi / 2)
-      local thick = b < 0.18 and 1 or b < 0.44 and 2 or b < 0.74 and 3 or 4
-      local y = thick == 1 and 6 or 5
-      for t = 0, thick - 1 do
-        local c = (t == thick - 1 and thick > 1) and SOFT or WHITE
-        local yy = y + t
-        if yy < H then img:drawPixel(x, yy, c) end
-      end
-    end
-    for y = 1, H do
-      for x = 1, 11 do
-        local ch = TIP[y]:sub(x, x)
-        if ch == "#" then img:drawPixel(body + x - 1, y - 1, WHITE) elseif ch == "+" then img:drawPixel(body + x - 1, y - 1, SOFT) end
-      end
-    end
-    spr:newCel(spr.layers[1], f, img, Point(0, 0))
-    sheet:drawImage(img, Point(0, (f - 1) * H))
-  end
-  sheet:saveAs(OUT .. name .. ".png")
-  spr:saveAs("dev/art/" .. name .. ".aseprite")
+local W, H = 96, 3
+local WHITE, MID, SOFT = app.pixelColor.rgba(255, 255, 255, 255), app.pixelColor.rgba(222, 234, 246, 255), app.pixelColor.rgba(186, 208, 232, 255)
+local spr = Sprite(W, H, ColorMode.RGB)
+local img = Image(W, H, ColorMode.RGB)
+for x = 0, W - 1 do
+  img:drawPixel(x, 1, (x < 14 or x > 88) and MID or WHITE)
+  if x > 24 and x < 80 then img:drawPixel(x, 2, SOFT) end
 end
-stroke("wind_line", 96)
-stroke("wind_line_short", 48)
+spr:newCel(spr.layers[1], 1, img, Point(0, 0))
+img:saveAs("src/main/resources/assets/wingingit/textures/misc/wind_line.png")
+spr:saveAs("dev/art/wind_line.aseprite")

@@ -11,6 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 /**
  * How a player hangs under the glider and what the cloth does, for you and for the others: worked out every tick from
@@ -28,10 +29,10 @@ public final class GlidePose {
      * the cloth's load (0 slack, 1 flying, above in lift), {@code snap} the shiver after it opens, {@code ripple} 0..1,
      * {@code wave} the phase of everything that flutters, {@code left}, {@code right} and {@code roof} how far that part
      * folds out of the way, {@code flare} the feet reaching for the ground, {@code legs} how far they lag behind the body,
-     * {@code torn} holes in the cloth.
+     * {@code torn} holes in the cloth, {@code spin} how far round in a barrel roll (degrees, to the right).
      */
     public record Shown(float open, float bank, float nose, float trail, float lean, float fill, float snap, float ripple, float wave,
-                        float left, float right, float roof, float flare, float fast, float legs, float course, int color, boolean torn) {
+                        float left, float right, float roof, float flare, float fast, float legs, float course, int color, boolean torn, float spin) {
         /** First the arms lift the rolled bundle: 0..1, eased. */
         public float arms() {
             return smooth(open / 0.42f);
@@ -54,7 +55,7 @@ public final class GlidePose {
 
         /** A steady pose with no air of its own, for the settings screen's previews. */
         public static Shown still(float open, float bank, float nose, float course, float seconds) {
-            return new Shown(open, bank, nose, 12, 0, 0.75f, 0, 0.1f, seconds * 9, 0, 0, 0, 0, 0, 0, course, GliderItem.CREAM, false);
+            return new Shown(open, bank, nose, 12, 0, 0.75f, 0, 0.1f, seconds * 9, 0, 0, 0, 0, 0, 0, course, GliderItem.CREAM, false, 0);
         }
 
         private static float smooth(float t) {
@@ -63,15 +64,23 @@ public final class GlidePose {
         }
     }
 
+    /** The game draws players a little smaller than their model. */
+    private static final float SIZE = 0.9375f;
     public static final RenderStateDataKey<Shown> KEY = RenderStateDataKey.create(() -> "wingingit glide");
     /** Ticks to open and to roll it up again. */
     private static final float STEP = 1 / 6f, FOLD = 1 / 7f;
+    /** A roll ends still turning this fast (degrees a second); how far the body hangs back in one. */
+    private static final float LEFT = 110, DRAG = 0.18f;
 
     private final Spring bank = new Spring(8, 0.75f), nose = new Spring(7, 0.8f), trail = new Spring(6.2f, 0.34f), lean = new Spring(7, 0.42f),
         fill = new Spring(10, 0.55f), snap = new Spring(17, 0.22f), ripple = new Spring(8, 1), left = new Spring(9, 0.9f), right = new Spring(9, 0.9f),
         roof = new Spring(9, 0.9f), flare = new Spring(8, 0.7f), fast = new Spring(6, 1), legs = new Spring(5.2f, 0.3f);
     private float open, openO, wave, waveO, course, courseO;
     private double vx, vy, vz, was;
+    /** A barrel roll: how far through it is, 0..1. */
+    private float spin, spinO, spinRate, load, noseWas;
+    private int spinSide = 1;
+    final TipThreads tips = new TipThreads();
     private float turned;
     private boolean flying, hasCourse;
     private int color = GliderItem.CREAM;
@@ -85,6 +94,21 @@ public final class GlidePose {
         openO = open;
         waveO = wave;
         courseO = course;
+        spinO = spin;
+        if (spin >= 1) spin = spinO = 0;
+        if (spin > 0) {
+            spin = Math.min(1, spin + (float) (GlidePhysics.DT / GlidePhysics.ROLL));
+            // the body has weight: it hangs back while the wing whips round, and swings on when the wing slows down
+            float rate = (spin(1) - spin(0)) * 20;
+            lean.kick((rate - spinRate) * DRAG);
+            spinRate = rate;
+            if (spin >= 1) {
+                // what is left of the turn goes on into the sway, without a stop
+                bank.kick(spinSide * LEFT);
+                if (p instanceof net.minecraft.client.player.LocalPlayer) FlightView.rolled(spinSide * LEFT);
+                spinRate = 0;
+            }
+        }
         Glide g = Glide.of(p);
         boolean now = g.open();
         if (now && !flying) start(p);
@@ -94,11 +118,15 @@ public final class GlidePose {
         if (next >= 1 && open < 1) {
             // the cloth goes taut: it shivers, and the body it caught swings through under the bar
             snap.kick(17);
-            trail.kick(-110 - 6 * (float) Math.min(12, Math.hypot(vx, vz)));
+            trail.kick(-145 - 6 *(float) Math.min(12, Math.hypot(vx, vz)));
             GliderSounds.snap(p);
         }
         open = next;
-        if (open <= 0) return;
+        if (open <= 0) {
+            spin = spinO = spinRate = 0;
+            tips.fade();
+            return;
+        }
         if (g.stack().is(WingingIt.GLIDER)) {
             color = GliderItem.color(g.stack());
             torn = GliderItem.torn(g.stack());
@@ -126,23 +154,39 @@ public final class GlidePose {
         bank.tick(wantBank);
         nose.tick(Mth.clamp(wantNose, -60, 35));
 
-        float quick = (float) Mth.clamp((speed - 9) / 15, 0, 1), slow = (float) Mth.clamp((7.5 - speed) / 3, 0, 1);
+        float bent = (float) Math.toRadians(Math.hypot(wantNose - noseWas, course - courseO)) * 20;
+        noseWas = wantNose;
+        load += ((float) Mth.clamp(speed * bent / 20, 0, 3) - load) * 0.4f;
+        float quick = (float) Mth.clamp((speed - 9) / 19, 0, 1), slow = (float) Mth.clamp((7.5 - speed) / 3, 0, 1);
         fast.tick(quick);
         double gain = Mth.clamp((speed - was) * 20, -40, 40);
         was = speed;
-        flare.tick(now ? landing(p) : 0);
+        flare.tick(now ? landing(p) * (1 - Mth.clamp((float) (speed - 11) / 4, 0, 1)) : 0);
         // drag holds the body back when fast; losing speed swings it out in front
         trail.tick(12 + 30 * quick - 5 * slow + (float) gain * 1.1f - 34 * flare.value);
         legs.tick(trail.value);
         float push = f != null ? Mth.clamp(p.xxa, -1, 1) * -9 : 0;
         lean.tick(push + (wantBank - bank.value) * 0.55f);
-        fill.tick((float) Mth.clamp(0.75 + 0.35 * quick - 0.5 * slow + lift * 0.22, 0.1, 1.9));
+        // a swoop bends the tips up, like lift does
+        fill.tick((float) Mth.clamp(0.75 + 0.35 * quick - 0.5 * slow + lift * 0.17 + load * 0.4, 0.1, 2.1));
         snap.tick(0);
         double gust = sky.gust();
         ripple.tick((float) Mth.clamp(0.08 + slow * 0.8 + gust * 0.55 - quick * 0.06, 0, 1));
         wave += (float) ((5 + speed * 0.42 + 5 * ripple.value) * 0.05);
         if (f != null) GliderSounds.cloth(p, ripple.value, gust);
+        if (f != null && p instanceof net.minecraft.client.player.LocalPlayer me) GliderSounds.flight(me, f);
         room(p);
+        float strong = Mth.clamp(Math.max((load - 0.75f) / 0.8f, Math.max((float) (speed - 22) / 8 * 0.7f, spin > 0 ? 1 : 0)), 0, 1);
+        // fainter ones whenever it flies at all, gone only near a stall
+        strong = Math.max(strong, Mth.clamp((float) (speed - 6.5) / 3, 0, 1) * 0.6f);
+        tips.tick(p, this, now && open >= 1 ? strong : 0);
+    }
+
+    /** Where a wing tip is drawn in the world, turned and bent the way {@link GliderLayer} and {@link GliderMesh} do it. */
+    static Vec3 tip(Player p, Shown s, int side, float partial) {
+        Vector3f v = GliderMesh.tip(s, side).add(0, -0.03f, 0).rotateX((float) Math.toRadians(s.nose * GliderLayer.NOSE))
+            .rotateZ((float) Math.toRadians(-s.bank - s.spin)).rotateY((float) Math.toRadians(180 - s.course)).mul(SIZE);
+        return new Vec3(Mth.lerp(partial, p.xo, p.getX()) + v.x, Mth.lerp(partial, p.yo, p.getY()) + v.y + 2.001 * SIZE, Mth.lerp(partial, p.zo, p.getZ()) + v.z);
     }
 
     private void start(Player p) {
@@ -201,6 +245,36 @@ public final class GlidePose {
         return new Shown(Mth.lerp(partial, openO, open), bank.at(partial), nose.at(partial), trail.at(partial), lean.at(partial), fill.at(partial),
             snap.at(partial), ripple.at(partial), Mth.lerp(partial, waveO, wave), left.at(partial), right.at(partial), roof.at(partial),
             flare.at(partial), fast.at(partial), legs.at(partial) - trail.at(partial),
-            Mth.lerp(partial, courseO, course), color, torn);
+            Mth.lerp(partial, courseO, course), color, torn, spin(partial));
+    }
+
+    /** A barrel roll to that side (right is 1) begins. */
+    void roll(Player p, int side) {
+        if (open < 1 || spin > 0) return;
+        spinSide = side;
+        spin = 1e-6f;
+        spinO = 0;
+        GliderSounds.roll(p);
+    }
+
+    /** How far round it is, degrees to the right: gathers, whips over the top and slows down to {@link #LEFT}. */
+    float spin(float partial) {
+        float t = Mth.lerp(partial, spinO, spin);
+        return t <= 0 ? 0 : spinSide * t * t * t * (360 * (t * (t * 6 - 15) + 10) + LEFT * (float) GlidePhysics.ROLL * (t - 1));
+    }
+
+    /** Brushed the ground: a jolt through cloth and legs. */
+    void kick() {
+        snap.kick(9);
+        legs.kick(-160);
+    }
+
+    double speed() {
+        return was;
+    }
+
+    /** What the turn or the swoop weighs, by the way it moves. */
+    float load() {
+        return load;
     }
 }

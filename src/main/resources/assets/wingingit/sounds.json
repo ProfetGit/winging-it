@@ -47,5 +47,37 @@
     "sounds": [
       { "name": "minecraft:item/elytra/elytra_loop", "volume": 0.6 }
     ]
+  },
+  "glider.swoop": {
+    "sounds": [
+      { "name": "minecraft:mob/phantom/swoop1", "volume": 0.8 },
+      { "name": "minecraft:mob/phantom/swoop2", "volume": 0.8 },
+      { "name": "minecraft:mob/phantom/swoop3", "volume": 0.8 },
+      { "name": "minecraft:mob/phantom/swoop4", "volume": 0.8 }
+    ]
+  },
+  "glider.pass": {
+    "sounds": [
+      { "name": "minecraft:mob/phantom/swoop1", "pitch": 1.2 },
+      { "name": "minecraft:mob/phantom/swoop3", "pitch": 1.2 },
+      { "name": "minecraft:mob/phantom/swoop4", "pitch": 1.2 }
+    ]
+  },
+  "glider.splash": {
+    "subtitle": "subtitles.wingingit.glider.splash",
+    "sounds": [
+      "minecraft:mob/dolphin/splash1",
+      "minecraft:mob/dolphin/splash2",
+      "minecraft:mob/dolphin/splash3"
+    ]
+  },
+  "glider.scuff": {
+    "subtitle": "subtitles.wingingit.glider.scuff",
+    "sounds": [
+      "minecraft:entity/boat/paddle_land1",
+      "minecraft:entity/boat/paddle_land2",
+      "minecraft:entity/boat/paddle_land4",
+      "minecraft:entity/boat/paddle_land5"
+    ]
   }
 }

@@ -5,6 +5,7 @@ import io.github.profetgit.wingingit.flight.GlideServer;
 import io.github.profetgit.wingingit.item.GliderItem;
 import io.github.profetgit.wingingit.net.GlideHint;
 import io.github.profetgit.wingingit.net.GlideRequest;
+import io.github.profetgit.wingingit.net.GlideRoll;
 import io.github.profetgit.wingingit.net.GlideState;
 import io.github.profetgit.wingingit.net.Landed;
 import io.github.profetgit.wingingit.net.WorldWind;
@@ -56,6 +57,8 @@ public final class WingingIt implements ModInitializer {
             .register(out -> out.accept(GLIDER));
 
         PayloadTypeRegistry.serverboundPlay().register(GlideRequest.TYPE, GlideRequest.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(GlideRoll.TYPE, GlideRoll.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(GlideRoll.TYPE, GlideRoll.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(GlideState.TYPE, GlideState.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(WorldWind.TYPE, WorldWind.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(GlideHint.TYPE, GlideHint.CODEC);
@@ -64,6 +67,8 @@ public final class WingingIt implements ModInitializer {
         busyHands();
         ServerPlayNetworking.registerGlobalReceiver(GlideRequest.TYPE,
             (msg, ctx) -> ctx.server().execute(() -> GlideServer.request(ctx.player(), msg.open())));
+        ServerPlayNetworking.registerGlobalReceiver(GlideRoll.TYPE,
+            (msg, ctx) -> ctx.server().execute(() -> GlideServer.rolled(ctx.player(), msg.right())));
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> GlideServer.joined(handler.getPlayer()));
         EntityTrackingEvents.START_TRACKING.register(GlideServer::seen);
         ServerTickEvents.END_SERVER_TICK.register(GlideServer::tick);

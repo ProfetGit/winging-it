@@ -6,6 +6,7 @@ import io.github.profetgit.profetsettings.Ctx;
 import io.github.profetgit.profetsettings.Gfx;
 import io.github.profetgit.wingingit.Config;
 import io.github.profetgit.wingingit.client.FirstPerson;
+import io.github.profetgit.wingingit.client.FlightView;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
@@ -41,7 +42,7 @@ final class ViewScenes {
 
         @Override
         void draw(Gfx g, Ctx c, float ms) {
-            int strokes = new int[] {0, 3, 7}[signature()];
+            int strokes = new int[] {0, 2, 5}[signature()];
             shadow(g, 148, 138, 108);
             stage(g, (ps, out) -> {
                 camera(ps, 99, 132, 14, 12);
@@ -58,7 +59,7 @@ final class ViewScenes {
                         return new Vec3(x, base + (over - base) * climb + 0.12 * Math.sin(x * 0.9 + base), z);
                     };
                     double head = ((ms / period() + i * 0.41) % 1) * (LENGTH + 6);
-                    stroke(ps, out, path, LENGTH, head, false, 1 / 16.0 * 1.15, 0.92, (int) (ms / 250) + i, eye(12));
+                    stroke(ps, out, path, LENGTH, head, false, 1 / 16.0 * 1.15, 0.92, eye(12));
                 }
             });
         }
@@ -97,12 +98,12 @@ final class ViewScenes {
                     pillar(ps, out, at, -0.5f, tall++);
                 }
                 double from = PLAYER / SIZE + 1.2, length = reach / SIZE - from + 0.8;
-                for (int i = 0; i < 6; i++) {
-                    double y = 2.4 + i * 1.15, phase = i * 0.37;
+                for (int i = 0; i < 3; i++) {
+                    double y = 3 + i * 2.1, phase = i * 0.37;
                     Path path = s -> new Vec3(from + s, y + 0.15 * Math.sin((from + s) * 0.8 + y), 1.0);
                     for (int k = 0; k < 2; k++) {
                         double head = ((ms / period() + phase + k * 0.5) % 1) * (length + 3);
-                        stroke(ps, out, path, length, head, true, 1 / 16.0 * 1.25, 0.92, (int) (ms / 250) + i, eye(10));
+                        stroke(ps, out, path, length, head, true, 1 / 16.0 * 1.25, 0.92, eye(10));
                     }
                 }
             });
@@ -289,7 +290,7 @@ final class ViewScenes {
         @Override
         void draw(Gfx g, Ctx c, float ms) {
             float dive = ease(ms, 500, 600) - ease(ms, 2700, 700);
-            float fov = 70 * (1 + 0.08f * signature() / 100f * dive);
+            float fov = 70 * (1 + 0.16f * signature() / 100f * dive);
             frame(g, (ps, out) -> {
                 Stage3d.perspective(ps, fov);
                 ps.rotateDegrees(Axis.XP, 6 + 26 * dive);
@@ -304,6 +305,42 @@ final class ViewScenes {
                 g.rect(sx > 0 ? x : x - 11, y, 12, 1, 0xD0FFFFFF);
                 g.rect(x, sy > 0 ? y : y - 11, 1, 12, 0xD0FFFFFF);
             }
+        }
+    }
+
+    /** Two turns and a barrel roll, and how much of them the view goes along with. */
+    static final class Lean extends Eyes {
+        @Override
+        float period() {
+            return 5200;
+        }
+
+        @Override
+        int signature() {
+            return (int) Math.round(Config.get().view.lean * 100);
+        }
+
+        @Override
+        String off() {
+            return signature() == 0 ? t("off.lean") : null;
+        }
+
+        @Override
+        void draw(Gfx g, Ctx c, float ms) {
+            float share = signature() / 100f;
+            float bank = 42 * (ease(ms, 200, 500) - 2 * ease(ms, 1500, 700) + ease(ms, 3000, 500));
+            float t = Math.clamp((ms - 3800) / 750, 0, 1), spin = share > 0 ? 360 * t * t * t * (t * (t * 6 - 15) + 10) : 0;
+            frame(g, (ps, out) -> {
+                Stage3d.perspective(ps, 70);
+                ps.pushPose();
+                ps.rotateDegrees(Axis.ZP, FlightView.OWN * bank * share + spin);
+                ps.rotateDegrees(Axis.XP, 12);
+                country(ps, out, ms / period() * 56, 0.9f);
+                ps.popPose();
+                AvatarRenderState state = Stage3d.playerState();
+                AvatarRenderer<?> r = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(state);
+                FirstPerson.draw(ps, out, state, r, still(1, bank, 0, 0), (float) Config.get().view.wing);
+            });
         }
     }
 

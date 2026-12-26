@@ -86,7 +86,7 @@ final class BodyScenes {
         s.run(mc -> mc.options.keyUp.setDown(false)).run(look(0, 0));
         // feet reach for the ground
         s.run(BodyScenes::ready).waitTicks(8).run(place(100.5, 12, 0.5)).waitTicks(4).run(tap(true)).waitTicks(2).run(tap(false))
-            .until("near the ground", 400, mc -> mc.player.getY() - ground < 2.2).run(mc -> SelfTest.startCapture("landing", 60)).each(6, BodyScenes::probe)
+            .until("near the ground", 400, mc -> mc.player.getY() - ground < 2.2).run(mc -> SelfTest.startCapture("landing", 60)).each(8, BodyScenes::probe)
             .check("feet reach for the ground", mc -> GlidePose.of(mc.player).at(1).flare() > 0.2 ? null : "flare " + GlidePose.of(mc.player).at(1).flare())
             .until("landing", 200, mc -> !Scenarios.open(mc)).until("frames", 1200, mc -> !SelfTest.capturing())
             .waitTicks(14).check("folded and gone", mc -> GlidePose.of(mc.player).shown() ? "still there" : null)
@@ -118,7 +118,16 @@ final class BodyScenes {
         still(s, "eyes_half");
         s.run(mc -> Config.get().view.wing = 0).waitTicks(4);
         still(s, "eyes_none");
-        s.run(mc -> Config.get().view.wing = 1).run(mc -> Sky.force = null).run(cmd("tp @p 0.5 {g} 0.5"));
+        s.run(mc -> Config.get().view.wing = 1).run(BodyScenes::ready).run(cmd("tp @p 0.5 {g90} 0.5 0 0")).waitTicks(20).run(mc -> Config.get().view.chase = true)
+            .run(tap(true)).waitTicks(2).run(tap(false)).waitTicks(1);
+        still(s, "chase_1");
+        s.waitTicks(5);
+        still(s, "chase_2");
+        s.waitTicks(25);
+        still(s, "chase_3");
+        s.run(BodyScenes::ready).waitTicks(30);
+        s.check("the view comes back", mc -> mc.options.getCameraType() == CameraType.FIRST_PERSON ? null : "" + mc.options.getCameraType());
+        s.run(mc -> Config.get().view.chase = false).run(mc -> Sky.force = null).run(cmd("tp @p 0.5 {g} 0.5"));
     }
 
     /** The wing from every side on another flyer, the way others see it, and every move as a clip. */
@@ -136,6 +145,16 @@ final class BodyScenes {
             s.run(Pilot.spawn(0.5, 90, 0.5, 0, dyes[i])).run(mc -> Pilot.now.open(0, -2, 9)).run(Pilot.ride(i == 2 ? 0 : 25, i == 4 ? 30 : -14, 4.6f)).each(45, Pilot::follow);
             shot(s, "dye_" + i, 1);
         }
+        s.run(Pilot.spawn(0.5, 200, 0.5, 0, -1)).run(mc -> Pilot.now.open(0, -2, 9)).run(mc -> Pilot.now.pitch = 60).run(Pilot.ride(60, 20, 11)).each(55, Pilot::follow);
+        shot(s, "thread_dive", 1);
+        s.run(Pilot.spawn(0.5, 200, 0.5, 0, -1)).run(mc -> Pilot.now.open(0, -2, 9)).run(mc -> Pilot.now.pitch = 60).run(Pilot.ride(160, 35, 13)).each(45, Pilot::follow)
+            .run(mc -> Pilot.now.pitch = 20).each(14, mc -> {
+                Pilot.now.yaw += 6;
+                Pilot.follow(mc);
+            });
+        shot(s, "thread_turn", 1);
+        s.run(Pilot.spawn(0.5, 200, 0.5, 0, -1)).run(mc -> Pilot.now.open(0, -2, 9)).run(Pilot.ride(60, 20, 11)).each(70, Pilot::follow);
+        shot(s, "thread_cruise", 1);
         s.run(Pilot.spawn(0.5, 90, 0.5, 0, -1)).run(mc -> Pilot.now.getMainHandItem().setDamageValue(479)).run(mc -> Pilot.now.open(0, -2, 9)).run(Pilot.ride(0, -14, 5)).each(45, Pilot::follow);
         shot(s, "torn", 1);
         s.run(Pilot.spawn(0.5, 90, 0.5, 0, -1)).run(mc -> Pilot.now.open(0, -2, 9));

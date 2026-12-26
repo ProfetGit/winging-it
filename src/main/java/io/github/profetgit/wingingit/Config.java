@@ -31,8 +31,11 @@ public final class Config {
     }
 
     public static final class Lines {
-        /** Most lines at once (0 = off), how far away they show, how solid, and how big one drawn pixel is (1 = a block's pixel). */
-        public int count = 60;
+        /**
+         * Most lines at once along the land (0 = off; fires and warm air have a few of their own), how far away they show, how
+         * solid, and how big one drawn pixel is (1 = a block's pixel).
+         */
+        public int count = 12;
         public double range = 48, alpha = 0.9, size = 1;
     }
 
@@ -40,14 +43,18 @@ public final class Config {
     public static final class View {
         /** The one-time hint on how to open it, and the distance card after a long flight. */
         public boolean hint = true, landing = true;
-        /** How much the view widens in a dive (0..1 of the full 8%), and how much of the wing shows in first person (0..1). */
+        /** Gliding in first person moves the camera out behind you, and back in when you land. */
+        public boolean chase = false;
+        /** How much the view widens with speed (0..1 of the full 16%), and how much of the wing shows in first person (0..1). */
         public double widen = 1, wing = 1;
+        /** How much the camera leans into turns, rolls and sinks with the flight, 0..1. */
+        public double lean = 1;
         /** Loudness of the air and the cloth, 0..1. */
         public double sound = 1;
     }
 
-    /** Goes up when the default flight or lift numbers change: an older file then takes the new ones. */
-    private static final int VERSION = 2;
+    /** Goes up when default numbers change; an older file then takes the new ones: flight and lift from 4, wind lines from 3. */
+    private static final int VERSION = 4;
     public int version = VERSION;
     public Rules rules = new Rules();
     public Lines lines = new Lines();
@@ -87,13 +94,14 @@ public final class Config {
             stamp = modified();
             return;
         }
-        if (c.rules == null || c.version < VERSION) c.rules = new Rules();
+        if (c.rules == null || c.version < 4) c.rules = new Rules();
+        if (c.lines == null || c.version < 3) c.lines = new Lines();
         c.version = VERSION;
-        if (c.lines == null) c.lines = new Lines();
         sane(c.rules);
         if (c.view == null) c.view = new View();
         c.view.widen = range(c.view.widen, 0, 1, 1);
         c.view.wing = range(c.view.wing, 0, 1, 1);
+        c.view.lean = range(c.view.lean, 0, 1, 1);
         c.view.sound = range(c.view.sound, 0, 1, 1);
         c.lines.count = Math.clamp(c.lines.count, 0, 200);
         c.lines.range = range(c.lines.range, 8, 128, 48);
