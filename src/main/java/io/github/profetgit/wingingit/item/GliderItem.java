@@ -1,14 +1,20 @@
 package io.github.profetgit.wingingit.item;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Consumer;
+import net.minecraft.resources.Identifier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 //? if >=1.20.5 {
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.level.block.entity.BannerPatternLayers;
 //?}
+import net.minecraft.world.item.DyeColor;
 //? if >=26.1 {
 import net.minecraft.world.item.component.TooltipDisplay;
 //?}
@@ -27,8 +33,55 @@ public final class GliderItem extends Item
         super(properties);
     }
 
+    /** One layer of a banner design: the game's picture of the pattern (null: all over) and its colour. */
+    public record Paint(Identifier texture, int rgb) {}
+
+    /** The banner design sewn on the cloth, from the bottom layer up; empty without one. */
+    public static List<Paint> design(ItemStack stack) {
+        DyeColor base = base(stack);
+        if (base == null) return List.of();
+        List<Paint> out = new ArrayList<>();
+        out.add(new Paint(null, rgb(base)));
+        //? if >=1.20.5 {
+        for (BannerPatternLayers.Layer layer : stack.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY).layers()) {
+            Identifier asset = layer.pattern().value().assetId();
+            out.add(layer(asset, layer.color()));
+        }
+        //?} else {
+        /*var data = net.minecraft.world.item.BlockItem.getBlockEntityData(stack);
+        var layers = net.minecraft.world.level.block.entity.BannerBlockEntity.createPatterns(base, data.getList("Patterns", 10));
+        for (var layer : layers.subList(1, layers.size())) out.add(layer(layer.getFirst().unwrapKey().orElseThrow().location(), layer.getSecond()));
+        *///?}
+        return List.copyOf(out);
+    }
+
+    private static Paint layer(Identifier asset, DyeColor color) {
+        return new Paint(Identifier.fromNamespaceAndPath(asset.getNamespace(), "textures/entity/banner/" + asset.getPath() + ".png"), rgb(color));
+    }
+
+    /** The colour of the banner sewn on, or null without one. */
+    public static DyeColor base(ItemStack stack) {
+        //? if >=1.20.5 {
+        return stack.get(DataComponents.BASE_COLOR);
+        //?} else {
+        /*var data = net.minecraft.world.item.BlockItem.getBlockEntityData(stack);
+        return data != null && data.contains("Base") ? DyeColor.byId(data.getInt("Base")) : null;
+        *///?}
+    }
+
+    private static int rgb(DyeColor color) {
+        //? if >=1.21 {
+        return color.getTextureDiffuseColor();
+        //?} else {
+        /*float[] c = color.getTextureDiffuseColors();
+        return 0xFF000000 | (int) (c[0] * 255) << 16 | (int) (c[1] * 255) << 8 | (int) (c[2] * 255);
+        *///?}
+    }
+
     /** The cloth's colour, opaque ARGB. */
     public static int color(ItemStack stack) {
+        DyeColor base = base(stack);
+        if (base != null) return rgb(base);
         //? if >=1.20.5 {
         return DyedItemColor.getOrDefault(stack, CREAM);
         //?} else {

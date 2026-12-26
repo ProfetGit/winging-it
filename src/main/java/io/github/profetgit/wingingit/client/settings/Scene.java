@@ -10,6 +10,7 @@ import io.github.profetgit.wingingit.WingingIt;
 import io.github.profetgit.wingingit.client.Draw;
 import io.github.profetgit.wingingit.client.GlidePose;
 import io.github.profetgit.wingingit.client.GliderMesh;
+import io.github.profetgit.wingingit.client.WindLines;
 import io.github.profetgit.wingingit.item.GliderItem;
 import java.util.List;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -27,10 +28,12 @@ import net.minecraft.world.phys.Vec3;
 abstract class Scene extends Preview {
     static final int W = 198, H = 150, FULL = 0xF000F0;
     private static final Identifier GLOW = WingingIt.id("textures/gui/preview/glow.png"), SHADOW = WingingIt.id("textures/gui/preview/shadow_item.png");
-    private static final Identifier LONG_ART = WingingIt.id("textures/misc/wind_line.png"), SHORT_ART = WingingIt.id("textures/misc/wind_line_short.png");
     private static final Identifier ICON = WingingIt.id("textures/item/glider.png"), ICON_STRAPS = WingingIt.id("textures/item/glider_overlay.png");
     static final Identifier STONE = block("stone"), GRASS = block("grass_block_top"), DIRT = block("dirt");
     static final int GRASS_TINT = 0xFF91BD59;
+
+    /** The preview is small: threads as thin as in the world would hardly show. */
+    private static final double THREAD = 1.6;
 
     /** Left and top of the window, set each frame. */
     int ox, oy;
@@ -190,7 +193,7 @@ abstract class Scene extends Preview {
      * {@code eye} is the direction to the camera.
      */
     static void stroke(PoseStack ps, SubmitNodeCollector out, Path path, double length, double head, boolean brief, double pixel,
-                       double alpha, int frame, Vec3 eye) {
+                       double alpha, Vec3 eye) {
         double long_ = (brief ? 48 : 96) * pixel, tail = head - long_;
         double from = Math.max(0, tail), to = Math.min(length, head);
         if (to - from < pixel || alpha <= 0.02) return;
@@ -202,26 +205,25 @@ abstract class Scene extends Preview {
             Vec3 at = path.at(s), along = path.at(s + 0.2).subtract(path.at(s - 0.2));
             Vec3 across = along.cross(eye).normalize();
             if (across.y < 0) across = across.scale(-1);
-            across = across.scale(9 * pixel / 2);
+            across = across.scale(WindLines.TALL * THREAD * pixel / 2);
             top[i] = at.add(across);
             bottom[i] = at.subtract(across);
             u[i] = (float) Math.clamp((s - tail) / long_, 0, 1);
             double ends = Math.min(1, Math.min(s / 1.5, (length - s) / 1.5));
             a[i] = (float) (alpha * Math.max(0, ends));
         }
-        float v0 = Math.floorMod(frame, 4) / 4f, v1 = v0 + 0.25f;
-        Stage3d.flat(ps, out, brief ? SHORT_ART : LONG_ART, q -> {
+        Stage3d.flat(ps, out, WindLines.ART, q -> {
             for (int i = 0; i < n; i++) {
                 int j = i + 1, ci = ARGB.colorFromFloat(a[i], 1, 1, 1), cj = ARGB.colorFromFloat(a[j], 1, 1, 1);
                 // both ways round: whichever faces the eye is the one drawn
-                corner(q, top[i], u[i], v0, ci);
-                corner(q, top[j], u[j], v0, cj);
-                corner(q, bottom[j], u[j], v1, cj);
-                corner(q, bottom[i], u[i], v1, ci);
-                corner(q, bottom[i], u[i], v1, ci);
-                corner(q, bottom[j], u[j], v1, cj);
-                corner(q, top[j], u[j], v0, cj);
-                corner(q, top[i], u[i], v0, ci);
+                corner(q, top[i], u[i], 0, ci);
+                corner(q, top[j], u[j], 0, cj);
+                corner(q, bottom[j], u[j], 1, cj);
+                corner(q, bottom[i], u[i], 1, ci);
+                corner(q, bottom[i], u[i], 1, ci);
+                corner(q, bottom[j], u[j], 1, cj);
+                corner(q, top[j], u[j], 0, cj);
+                corner(q, top[i], u[i], 0, ci);
             }
         });
     }

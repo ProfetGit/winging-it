@@ -476,6 +476,63 @@
             ]
           }
         ]
+      },
+      "show": {
+        "clients": [
+          {
+            "user": "Pilot",
+            "role": "flyer",
+            "vars": {
+              "mode": "mp-flyer"
+            },
+            "seconds": 300
+          },
+          {
+            "user": "Watcher",
+            "role": "eyes",
+            "vars": {
+              "mode": "mp-eyes"
+            },
+            "seconds": 300,
+            "after": "Pilot joined the game"
+          }
+        ],
+        "steps": [
+          {
+            "wait": "Pilot joined the game",
+            "timeout": 240,
+            "send": [
+              "gamerule spawn_mobs false",
+              "gamemode survival Pilot",
+              "fill -2 -17 -6 2 -17 0 stone",
+              "tp Pilot 0.5 -16 -4.5 0 0",
+              "item replace entity Pilot weapon.mainhand with wingingit:glider"
+            ]
+          },
+          {
+            "wait": "Watcher joined the game",
+            "timeout": 240,
+            "send": [
+              "gamemode spectator Watcher",
+              "tp Watcher 9.5 -13 -4.5 90 10"
+            ]
+          }
+        ],
+        "checks": [
+          {
+            "name": "no_float_kick",
+            "absent": "\\w+ was kicked for floating"
+          },
+          {
+            "name": "not_corrected",
+            "count": "Pilot moved wrongly",
+            "max": 2
+          },
+          {
+            "name": "not_folded_by_server",
+            "absent": "climbed without rising air"
+          }
+        ]
       }
     }
   }

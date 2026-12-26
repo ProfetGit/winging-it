@@ -37,6 +37,8 @@ public final class Glide {
     public final Fires fires = new Fires();
     /** The flight itself: only for the player at this computer. */
     public @Nullable GlidePhysics flight;
+    /** Server: ticks in a row it seems to stand on the ground or in water, and the tick of the last roll. */
+    public int down, rolled = -100;
     /** Server: ticks flown towards the next point of wear. */
     public int air;
     /** Server: ticks of safe falling left after rejoining mid-flight. */
@@ -66,7 +68,7 @@ public final class Glide {
             hand = ready != null ? ready : player.getMainHandItem().is(WingingIt.GLIDER) ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
             slot = player.getInventory().getSelectedSlot();
         }
-        ticks = 0;
+        ticks = down = 0;
         wait = open ? 0 : REOPEN;
         if (!open) flight = null;
         watch.reset();
@@ -107,7 +109,12 @@ public final class Glide {
 
     /** Anything that folds an open glider or keeps it from opening, the ground aside. */
     public static boolean barred(Player p) {
-        return !p.isAlive() || p.isSpectator() || !held(p) || p.isInWater() || p.isInLava() || p.isPassenger() || p.onClimbable()
+        return p.isInWater() || p.isInLava() || grounded(p);
+    }
+
+    /** The same without water and lava, which a fast flight may brush. */
+    public static boolean grounded(Player p) {
+        return !p.isAlive() || p.isSpectator() || !held(p) || p.isPassenger() || p.onClimbable()
             || p.isSleeping() || p.getAbilities().flying || p.isFallFlying() || p.hasEffect(MobEffects.LEVITATION)
             || of(p).letGo();
     }

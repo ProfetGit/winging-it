@@ -1,4 +1,8 @@
 [
+  {"regex": "\\bItems\\.BANNER\\.red\\(\\)", "to": "Items.RED_BANNER", "when": "<26.1"},
+  {"regex": "\\bgetFieldOfViewModifier\\(true, mc\\.options\\.fovEffectScale\\(\\)\\.get\\(\\)\\.floatValue\\(\\)\\)", "to": "getFieldOfViewModifier()", "when": "<26.1"},
+  {"regex": "if \\(mc\\.gui\\.isHidden\\(\\) != on\\) mc\\.gui\\.toggle\\(\\);", "to": "mc.options.hideGui = on;", "when": "<26.1"},
+  {"regex": "net\\.minecraft\\.server\\.level\\.ParticleStatus", "to": "net.minecraft.client.ParticleStatus", "when": "<26.1"},
   {"regex": "org\\.jspecify\\.annotations\\.Nullable", "to": "io.github.profetgit.wingingit.old.Nullable", "when": "<1.21.9"},
   {"regex": "import net\\.minecraft\\.client\\.renderer\\.SubmitNodeCollector;", "to": "import io.github.profetgit.wingingit.old.client.SubmitNodeCollector;", "when": "<26.1"},
   {"regex": "import net\\.minecraft\\.client\\.renderer\\.rendertype\\.RenderTypes;", "to": "import io.github.profetgit.wingingit.old.client.RenderTypes;", "when": "<26.1"},

@@ -27,7 +27,7 @@ public final class GliderLayer extends RenderLayer<AvatarRenderState, PlayerMode
 /*public final class GliderLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
 *///?}
     /** How much of the flight path the wing tips with. */
-    private static final float NOSE = 0.8f;
+    static final float NOSE = 0.8f;
     /** Height of the bar over the feet, blocks, in the player's own scale. */
     static final float BAR = 1.86f;
     /** From here on other players' wings are drawn without the sides turned away, blocks. */
@@ -86,7 +86,7 @@ public final class GliderLayer extends RenderLayer<AvatarRenderState, PlayerMode
     public static void tilt(PoseStack ps, GlidePose.Shown s, float scale) {
         float a = s.up();
         ps.translate(0, BAR * scale, 0);
-        ps.rotateDegrees(Axis.ZP, (s.lean() - s.bank()) * a);
+        ps.rotateDegrees(Axis.ZP, (s.lean() - s.bank() - s.spin()) * a);
         ps.rotateDegrees(Axis.XP, pitch(s) * a);
         ps.translate(0, -BAR * scale, 0);
     }
@@ -113,8 +113,8 @@ public final class GliderLayer extends RenderLayer<AvatarRenderState, PlayerMode
         set(m.rightArm, hands, -3.10f, 0, 0.06f);
         set(m.leftArm, hands, -3.10f, 0, -0.06f);
         float lag = Mth.clamp(s.legs(), -40, 40) * 0.8f * rad, reach = s.flare();
-        set(m.rightLeg, a, 0.10f + lag + 0.10f * one * slow - 0.95f * reach, 0, 0.05f + (0.03f * two + s.lean() * 0.012f) * slow);
-        set(m.leftLeg, a, 0.17f + lag + 0.10f * two * slow - 0.62f * reach, 0, -0.05f + (0.03f * one + s.lean() * 0.012f) * slow);
+        set(m.rightLeg, a, 0.10f + lag + 0.10f * one * slow - 0.95f * reach, 0, 0.05f + 0.03f * two * slow + s.lean() * 0.012f * (0.4f + 0.6f * slow));
+        set(m.leftLeg, a, 0.17f + lag + 0.10f * two * slow - 0.62f * reach, 0, -0.05f + 0.03f * one * slow + s.lean() * 0.012f * (0.4f + 0.6f * slow));
         set(m.body, a, 0, 0, 0);
         // the neck makes up for most of the body's tilt
         set(m.head, a, Mth.clamp(down * rad + pitch(s) * 0.9f * a * rad, -1.45f, 1.2f), side * rad, (s.bank() - s.lean()) * 0.45f * a * rad);

@@ -15,6 +15,7 @@
     "client.BusyGameModeMixin",
     "client.BusyHandsMixin",
     "client.BusyPlayerMixin",
+    "client.CameraMixin",
     "client.FirstPersonHandsMixin",
     "client.ItemInHandLayerMixin",
     "client.LocalPlayerMixin",

@@ -14,9 +14,9 @@ public final class Lift {
 
     /** The numbers a server may change. */
     public static final class Tuning {
-        public double ridge = 4, reach = 24, lee = 1, fire = 5.5, fireHeight = 12, hayHeight = 28;
+        public double ridge = 5, reach = 24, lee = 1, fire = 5.5, fireHeight = 12, hayHeight = 28;
         /** Warm-air columns and their height; lava, magma and fire, and how high over them and over a lava lake. */
-        public double warm = 3, warmHeight = 96, hot = 3, hotHeight = 16, lakeHeight = 40;
+        public double warm = 4, warmHeight = 96, hot = 4, hotHeight = 16, lakeHeight = 40;
     }
 
     /** Where the five spots lie along the wind: behind the glider (upwind) to in front of it. */

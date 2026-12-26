@@ -12,12 +12,19 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 /** The cloth and the air. All of it is vanilla's own recordings (assets/wingingit/sounds.json); others hear 16 blocks far. */
 public final class GliderSounds {
     private static final SoundEvent UNFOLD = near("glider.unfold"), SNAP = near("glider.snap"), FOLD = near("glider.fold"), BOUNCE = near("glider.bounce"),
-        FLAP = near("glider.flap"), WIND = near("glider.wind"), RISE = near("glider.rise");
-    private static int quiet;
+        FLAP = near("glider.flap"), WIND = near("glider.wind"), RISE = near("glider.rise"),
+        SWOOP = near("glider.swoop"), PASS = near("glider.pass"), SPLASH = near("glider.splash"), SCUFF = near("glider.scuff");
+    /** How far out something counts as close by, and the speed from which passing it is heard. */
+    private static final double CLOSE = 3.2, RUSH = 14;
+    private static int quiet, swooped, passed;
+    private static boolean closeLeft, closeRight;
     private static double gustO;
     private static Air wind, rise;
 
@@ -55,6 +62,44 @@ public final class GliderSounds {
     /** The worn cloth won't open: a limp flap. */
     public static void limp(Player p) {
         play(p, FLAP, 0.8f, 0.7f);
+    }
+
+    static void roll(Player p) {
+        play(p, SWOOP, 0.55f, 1.25f);
+        play(p, SNAP, 0.45f, 1.15f);
+    }
+
+    /** Brushed water or land. */
+    static void skip(Player p, boolean water) {
+        play(p, water ? SPLASH : SCUFF, water ? 0.5f : 0.7f, water ? 1.15f : 1);
+    }
+
+    /** Your own flight: the pull of a swoop, and the rush of what you just miss, heard from its side. */
+    static void flight(LocalPlayer p, GlidePhysics f) {
+        if (swooped > 0) swooped--;
+        if (passed > 0) passed--;
+        float fast = Mth.clamp((float) (f.speed - RUSH) / 16, 0, 1);
+        if (swooped == 0 && f.bending > 0.9 && f.load() > 1.05) {
+            play(p, SWOOP, 0.35f + 0.4f * fast, 0.8f + 0.15f * fast);
+            swooped = 26;
+        }
+        double yaw = Math.toRadians(f.heading), rx = -Math.cos(yaw), rz = -Math.sin(yaw);
+        closeRight = pass(p, rx, rz, closeRight, f.speed, fast);
+        closeLeft = pass(p, -rx, -rz, closeLeft, f.speed, fast);
+    }
+
+    private static boolean pass(LocalPlayer p, double x, double z, boolean was, double speed, float fast) {
+        if (speed < RUSH) return false;
+        Vec3 from = p.position().add(0, 1.2, 0);
+        HitResult hit = p.level().clip(new ClipContext(from, from.add(x * CLOSE, 0, z * CLOSE), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
+        boolean close = hit.getType() != HitResult.Type.MISS;
+        float v = (0.4f + 0.45f * fast) * (float) Config.get().view.sound;
+        if (close && !was && passed == 0 && v > 0.01f) {
+            Vec3 at = hit.getLocation();
+            p.level().playLocalSound(at.x, at.y, at.z, PASS, SoundSource.PLAYERS, v, 1.15f + 0.35f * fast + 0.1f * p.getRandom().nextFloat(), false);
+            passed = 7;
+        }
+        return close;
     }
 
     /** Your own cloth: a snap when a gust comes in, flutters while it stalls. */
@@ -111,13 +156,14 @@ public final class GliderSounds {
                     want = 0.32f * Mth.clamp((float) f.lift / 3, 0, 1) * Mth.clamp((climb + 0.6f) / 1.6f, 0, 1);
                     note = 1.25f + 0.13f * Mth.clamp(climb, -1, 5);
                 } else {
-                    float k = Mth.clamp((float) f.speed / 26, 0, 1.1f);
-                    want = 0.10f + 0.75f * k * k;
-                    note = 0.82f + 0.35f * k + 0.03f * Mth.clamp(climb, -4, 4);
+                    // a murmur at cruise, a roar in a dive, and it leans on the ear in a hard turn or a swoop
+                    float k = Mth.clamp((float) f.speed / 30, 0, 1.15f), pull = Mth.clamp((float) f.load(), 0, 2);
+                    want = 0.08f + 0.95f * k * k + 0.12f * pull * k;
+                    note = 0.76f + 0.5f * k + 0.05f * pull;
                 }
             }
-            loud += (want - loud) * 0.18f;
-            tone += (note - tone) * 0.15f;
+            loud += (want - loud) * 0.25f;
+            tone += (note - tone) * 0.22f;
             volume = Math.max(0.0001f, loud * (float) Config.get().view.sound);
             pitch = tone;
             if (!on && loud < 0.01f) stop();

@@ -30,7 +30,7 @@ My calls, open to veto:
 - Flying never hurts you: a landing under an open glider costs no hearts, a wall means a bounce and a folded glider.
 - The glider never breaks. Worn out, it is "torn": it can't be opened until mended with wool. It never tears in the air.
 - Both hands are on the bar: no attacking, placing or eating while flying. Sneak lets go.
-- The camera never rolls; the glider and the body do.
+- The view leans a little into a turn and goes round with a barrel roll (setting "View leans in turns", 0 turns it off); the glider and the body do so fully.
 - One glider in 1.0, dyeable in the 16 colours. No tiers, no speed upgrades: skill is the upgrade.
 - Slower than the elytra on purpose, so the elytra stays worth the End trip.
 - No storms that punish: thunder means stronger, gustier wind, never a lightning strike on the player.
@@ -77,11 +77,14 @@ My calls, open to veto:
 All numbers are guesses, tuned at the M1 feel check, live in `config/wingingit.json`.
 | Value | Start |
 |---|---|
-| Cruise speed / sink | 10 blocks/s forward, 1.25 blocks/s down (8 to 1) |
+| Cruise speed / sink | 10 blocks/s forward, 1.2 blocks/s down (8 to 1) |
 | Slow flight | 6 blocks/s, 1.6 down |
 | Stall | below 5 blocks/s the nose drops and speed comes back; no spin, no tumble |
-| Dive | up to 26 blocks/s, 14 down |
-| Pull-out | gives back at most 70% of the height the dive spent |
+| Dive | it goes where you look; 45 degrees down reaches about 35 blocks/s |
+| Turn | half round in 1.7 s at cruise, 1.2 s leaning |
+| Skim | within 5 blocks of land or water the wing loses 55% less |
+| Barrel roll | jump in flight, 0.75 s, slips about 3 blocks to the leaning side |
+| Pull-out | gives back about 70% of the height the dive spent, less from a very steep one |
 | Turn | up to 75 degrees/s at cruise, slower when fast; bank up to 40 degrees |
 
 - The glider steers toward where you look, limited by the turn rate, so a glance to the side does not yank you around.
@@ -102,10 +105,10 @@ All numbers are guesses, tuned at the M1 feel check, live in `config/wingingit.j
 ### 5.5 Lift
 | Source | Where | Strength | Reaches |
 |---|---|---|---|
-| Ridge | in front of any slope or cliff the wind blows against | up to 4 blocks/s, by steepness and wind | 24 blocks over the crest |
-| Warm air | columns 12 to 18 wide over sand, terracotta, bare stone, farmland, savanna and badlands; clear days, 2 h after sunrise to sunset | 3 blocks/s in the middle | 96 above ground, at most y 256 |
+| Ridge | in front of any slope or cliff the wind blows against | up to 5 blocks/s, by steepness and wind | 24 blocks over the crest |
+| Warm air | columns 12 to 18 wide over sand, terracotta, bare stone, farmland, savanna and badlands; clear days, 2 h after sunrise to sunset | 4 blocks/s in the middle | 96 above ground, at most y 256 |
 | Campfire | above a lit campfire | 5.5 blocks/s (4 was too weak to take off, M1) | 12, with hay under it 28 |
-| Lava, magma, fire | above it | 3 blocks/s | 16, over lava lakes 40 |
+| Lava, magma, fire | above it | 4 blocks/s | 16, over lava lakes 40 |
 
 - Behind a crest the air sinks 1 block/s: a reason to stay on the windy side. Never more, so it can't slam anyone.
 - Lifts don't add up; the strongest one counts. Edges fade over 3 blocks, so there is no kick on entering.
@@ -117,11 +120,11 @@ All numbers are guesses, tuned at the M1 feel check, live in `config/wingingit.j
 - Block lists are tags, so packs can add blocks: `wingingit:warm_ground`, `wingingit:hot`.
 
 ### 5.6 Seeing the wind
-- Wind lines: solid pixel-art streaks that bend with the terrain, one drawn stroke each, never dots. They run along the
+- Wind lines: a few hair-thin pixel-art threads that bend with the terrain and draw themselves, never dots. They run along the
   wind and tilt up where air rises, so a cliff in the wind visibly streams upward.
 - Warm-air columns: slow turning strokes that rise, readable from 128 blocks away in daylight.
 - Rising air is marked by direction and movement, not colour, so it works for colour-blind players.
-- Lines appear within 48 blocks while a glider is in the hand or open; at most 60 at once (guess, tune at M1).
+- Lines appear within 48 blocks while a glider is in the hand or open; at most 12 at once along the land, plus 2 a fire and 4 a warm column (user, 2026-12-25).
 - In lift the cloth fills and the wing tips flex up; in sinking air the cloth goes slack.
 - Lines are lit so that they stay visible at night and under shader packs, and never turn black.
 
@@ -130,7 +133,7 @@ All numbers are guesses, tuned at the M1 feel check, live in `config/wingingit.j
 - Flying: the body hangs from the bar like a pendulum, legs trail and sway, the body leans into turns before the wing.
 - Cloth: 3 panels per side that billow with speed, ripple at stall, snap flat in a dive.
 - First person: both hands on the bar, the front edge of the wing at the top of the view, at most 15% of the screen.
-- Camera: no roll, no kick. Field of view widens by up to 8% in a dive and follows the vanilla FOV effects slider.
+- Camera: leans 30% of the bank in your own eyes, 16% from outside; a spring presses the eyes down in a swoop. Field of view widens by up to 16% in a dive and follows the vanilla FOV effects slider.
 - Other players see the same thing, driven by the synced flight state and their movement.
 - Motion runs on the game's frame time and is interruptible: closing halfway through opening folds from there.
 
@@ -299,7 +302,7 @@ Techniques may be learned from them; no code or art is copied.
 | Versions | 1, 13 (M7) |
 | Controls | 6 |
 | Discoverability | 5.6, 5.9 |
-| Accessibility | 5.6 (no colour cues), 5.7 (no roll), 5.8 (subtitles) |
+| Accessibility | 5.6 (no colour cues), 5.7 (view lean can be off), 5.8 (subtitles) |
 | Localisation | all text in language files; hint fits 50% longer text |
 | Game modes | 5.2; adventure flies as survival; creative has no wear |
 | Dimensions | 5.4, 5.5 |

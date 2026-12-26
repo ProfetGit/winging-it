@@ -15,8 +15,8 @@ fun atLeast(vararg v: Int): Boolean {
 
 // before 26 nothing has render states: drawing lives in old/
 val old = !atLeast(26, 1)
-val modernMixins = listOf("AvatarRendererMixin", "BusyGameModeMixin", "FirstPersonHandsMixin", "ItemInHandLayerMixin", "PlayerModelMixin")
-val oldMixins = listOf("BusyDropMixin", "ItemInHandLayerMixin", "ItemInHandRendererMixin", "PlayerModelMixin", "PlayerRendererMixin")
+val modernMixins = listOf("AvatarRendererMixin", "BusyGameModeMixin", "CameraMixin", "FirstPersonHandsMixin", "ItemInHandLayerMixin", "PlayerModelMixin")
+val oldMixins = listOf("BusyDropMixin", "CameraMixin", "ItemInHandLayerMixin", "ItemInHandRendererMixin", "PlayerModelMixin", "PlayerRendererMixin")
 
 val left = mutableListOf<String>()
 if (old) {
@@ -72,8 +72,10 @@ fun olden(out: File) {
 
     val components = atLeast(1, 20, 5)
     fun ingredient(v: Any?): Any? = if (v !is String) v else if (v.startsWith("#")) mapOf("tag" to v.drop(1)) else mapOf("item" to v)
+    write(File(data, "recipe/glider_banner.json"), mapOf("type" to "wingingit:banner", "category" to "equipment"))
     for (f in File(data, "recipe").listFiles().orEmpty()) {
         val r = read(f)
+        if (r["type"] == "wingingit:banner") continue
         (r["key"] as Map<String, Any?>?)?.let { r["key"] = it.mapValues { e -> ingredient(e.value) } }
         if (!components) r["result"] = mapOf("item" to (r["result"] as Map<String, Any?>)["id"])
         write(f, r)

@@ -13,3 +13,4 @@ __pycache__/
 dev/art/looks/renders/
 dev/icon/frames/
 dev/icon/*_frames/
+dev/page/out/

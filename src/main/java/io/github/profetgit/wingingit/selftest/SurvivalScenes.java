@@ -32,6 +32,7 @@ import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 //? if >=1.21 {
@@ -98,6 +99,9 @@ final class SurvivalScenes {
                 ItemStack dyed = craft(server, 2, 1, List.of(made, of(Items.DYE.red())));
                 record("a dye colours it and keeps its wear", dyed.is(WingingIt.GLIDER) && GliderItem.color(dyed) != GliderItem.CREAM
                     && dyed.getDamageValue() == 100, dyed + " " + Integer.toHexString(GliderItem.color(dyed)));
+                ItemStack flag = craft(server, 2, 1, List.of(dyed, of(Items.BANNER.red())));
+                record("a banner goes on the cloth and keeps its wear", flag.is(WingingIt.GLIDER) && !GliderItem.design(flag).isEmpty()
+                    && flag.getDamageValue() == 100 && GliderItem.design(flag).size() == 1, flag + "");
                 //? if >=1.21 {
                 var enchantments = player(server).registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
                 for (var key : List.of(Enchantments.UNBREAKING, Enchantments.MENDING))
@@ -129,6 +133,8 @@ final class SurvivalScenes {
                 && (held(mc).getTagElement("display") == null || !held(mc).getTagElement("display").contains("color"))
                 ? null : "holding " + held(mc) + " " + held(mc).getTag())
             *///?}
+            .run(Scenarios.cmd("setblock -101 {g} 2 water_cauldron[level=3]"))
+            .run(Scenarios.cmd("item replace entity @p hotbar.0 with wingingit:glider")).waitTicks(20)
             .run(Scenarios.cmd("setblock -101 {g} 2 air"));
     }
 

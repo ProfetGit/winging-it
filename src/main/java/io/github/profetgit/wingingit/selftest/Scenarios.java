@@ -1,5 +1,7 @@
 package io.github.profetgit.wingingit.selftest;
 
+import io.github.profetgit.wingingit.client.Wake;
+import io.github.profetgit.wingingit.client.LandingCard;
 import io.github.profetgit.wingingit.WingingIt;
 import io.github.profetgit.wingingit.client.ClientSky;
 import io.github.profetgit.wingingit.client.GlidePose;
@@ -30,6 +32,7 @@ final class Scenarios {
         String only = System.getProperty("wingingit.selftest.scene", "all");
         Script s = new Script();
         if (only.contains("mountain")) return PlayWorld.build(s);
+        if (only.contains("feel")) return FeelScenes.feel(s, only);
         s.run(mc -> TestCompat.createWorld(mc, "wingingittest-" + System.currentTimeMillis()))
             .until("world to load", 2400, mc -> mc.player != null && mc.level != null && mc.gui.screen() == null)
             .waitTicks(40)
@@ -42,6 +45,7 @@ final class Scenarios {
         if (only.equals("all") || only.contains("ridge")) ridge(s);
         AirScenes.build(s, only);
         BodyScenes.build(s, only);
+        FeelScenes.build(s, only);
         SurvivalScenes.build(s, only);
         UiScenes.build(s, only);
         PerfScenes.build(s, only);
@@ -275,6 +279,8 @@ final class Scenarios {
     static Script multiplayer(String mode) {
         Script s = new Script();
         if (mode.equals("mp-leaver") || mode.equals("mp-back")) return SurvivalScenes.rejoin(mode);
+        if (mode.equals("mp-flyer")) return flyer(s);
+        if (mode.equals("mp-eyes")) return eyes(s);
         if (mode.equals("mp-pilot")) {
             s.until("wind", 200, mc -> ClientSky.known())
                 .until("glider in hand", 1200, mc -> Glide.held(mc.player) && mc.player.onGround() && mc.player.getX() > 8)
@@ -311,6 +317,61 @@ final class Scenarios {
                 .check("sees it fold", mc -> null);
         }
         return s;
+    }
+
+    private static float turned;
+    private static int flung;
+
+    /** Off a high platform, a barrel roll, down to skim the flat land, and a landing far enough for the card. */
+    private static Script flyer(Script s) {
+        return s.until("on the platform, watched", 2400, mc -> ClientSky.known() && Glide.held(mc.player) && mc.player.onGround()
+                && mc.player.getY() > -20 && mc.level.players().size() > 1)
+            .waitTicks(100)
+            .run(look(0, 0)).run(mc -> mc.options.keyUp.setDown(true))
+            .until("the edge", 100, mc -> !mc.player.onGround()).waitTicks(2)
+            .run(tap(true)).waitTicks(2).run(tap(false)).run(mc -> mc.options.keyUp.setDown(false))
+            .check("opens off the platform", mc -> open(mc) ? null : "still folded")
+            .waitTicks(30).run(tap(true)).waitTicks(2).run(tap(false))
+            .until("landing", 2400, mc -> {
+                if (open(mc)) aim(mc.player, 0, mc.player.getY() > -54 ? 30 : 2);
+                trace(mc);
+                return !open(mc);
+            })
+            .until("the card", 40, mc -> LandingCard.showing() > 0)
+            .check("the card tells the flight", mc -> LandingCard.text().isBlank() ? "empty" : null)
+            .run(mc -> WingingItClient.LOG.info("WI-MP flyer card {}", LandingCard.text()))
+            .waitTicks(100);
+    }
+
+    /** Flies alongside as a spectator and notes what it is shown of the other flyer. */
+    private static Script eyes(Script s) {
+        return s.until("the flyer", 2400, mc -> pilot(mc) != null)
+            .run(mc -> {
+                turned = 0;
+                flung = 0;
+            })
+            .until("the flight", 2400, mc -> {
+                beside(mc);
+                return pilot(mc) != null && Glide.of(pilot(mc)).open();
+            })
+            .until("the flyer is down", 2400, mc -> {
+                beside(mc);
+                Player p = pilot(mc);
+                if (p == null) return true;
+                turned = Math.max(turned, Math.abs(GlidePose.of(p).at(1).spin()));
+                flung = Math.max(flung, Wake.drawn());
+                return !Glide.of(p).open();
+            })
+            .check("sees the barrel roll", mc -> turned > 180 ? null : "turned " + turned)
+            .check("sees what the pass stirs up", mc -> flung > 5 ? null : "pictures " + flung)
+            .run(mc -> WingingItClient.LOG.info("WI-MP eyes roll {} pictures {}", turned, flung));
+    }
+
+    private static void beside(Minecraft mc) {
+        Player p = pilot(mc);
+        if (p == null) return;
+        mc.player.setPos(p.getX() + 9, p.getY() + 3, p.getZ());
+        watch(mc);
     }
 
     private static Player pilot(Minecraft mc) {
@@ -385,7 +446,7 @@ final class Scenarios {
     static Consumer<Minecraft> cmd(String line) {
         return mc -> {
             var server = mc.getSingleplayerServer();
-            var m = java.util.regex.Pattern.compile("\\{g(\\d*)}").matcher(line);
+            var m = java.util.regex.Pattern.compile("\\{g(-?\\d*)}").matcher(line);
             String text = TestCompat.command(m.replaceAll(r -> String.valueOf(ground + (r.group(1).isEmpty() ? 0 : Integer.parseInt(r.group(1))))));
             server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), text));
         };

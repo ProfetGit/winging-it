@@ -24,7 +24,7 @@ import net.minecraft.client.input.MouseButtonInfo;
 
 /** The settings screen: every control clicked, the file read back, and stills of every preview. */
 final class UiScenes {
-    private static final String[] KEYS = {"lines", "range", "hint", "card", "widen", "wing", "sound", "speed", "lift", "wind", "wear"};
+    private static final String[] KEYS = {"lines", "range", "hint", "card", "widen", "lean", "wing", "sound", "speed", "lift", "wind", "wear"};
     private static Config before = new Config();
 
     private UiScenes() {}
@@ -87,19 +87,19 @@ final class UiScenes {
         s.run(mc -> {
                 mc.gui.setScreen(null);
                 defaults();
-                Config.get().lines.count = 40;
+                Config.get().lines.count = 8;
                 Config.get().rules.flight.cruise = 11;
                 Config.save();
             })
             .run(UiScenes::open)
             .waitTicks(20)
             .check("ui: an odd number shows as the nearest choice", mc -> setting(mc, "lines").get.get().equals(1) ? null : "lines " + setting(mc, "lines").get.get())
-            .check("ui: opening the screen rewrites nothing", mc -> Config.get().lines.count == 40 ? null : "count " + Config.get().lines.count);
+            .check("ui: opening the screen rewrites nothing", mc -> Config.get().lines.count == 8 ? null : "count " + Config.get().lines.count);
         reveal(s, "lines");
         s.run(mc -> click(mc, hub(mc).debugPoint("lines", 0.9f))).waitTicks(6);
         reveal(s, "speed");
         s.run(mc -> click(mc, hub(mc).debugPoint("speed", 0.9f))).waitTicks(6)
-            .check("ui: the choices wrote their numbers", mc -> Config.get().lines.count == 60 && Config.get().rules.flight.cruise != 11 ? null
+            .check("ui: the choices wrote their numbers", mc -> Config.get().lines.count == 12 && Config.get().rules.flight.cruise != 11 ? null
                 : "count " + Config.get().lines.count + " cruise " + Config.get().rules.flight.cruise)
             .check("ui: the glide stays 8 to 1", mc -> {
                 double glide = Config.get().rules.flight.cruise / Config.get().rules.flight.sink;
@@ -112,7 +112,7 @@ final class UiScenes {
                 JsonObject o = file();
                 int count = o.getAsJsonObject("lines").get("count").getAsInt();
                 double cruise = o.getAsJsonObject("rules").getAsJsonObject("flight").get("cruise").getAsDouble();
-                return count == 40 && cruise == 11 ? null : "count " + count + " cruise " + cruise;
+                return count == 8 && cruise == 11 ? null : "count " + count + " cruise " + cruise;
             });
         s.run(mc -> defaults()).run(UiScenes::open).waitTicks(20);
         reveal(s, "hint");
@@ -135,7 +135,7 @@ final class UiScenes {
             .waitTicks(8)
             .run(mc -> click(mc, hub(mc).debugPreset(1)))
             .waitTicks(10)
-            .check("ui: Quiet turns the view down", mc -> Config.get().lines.count == 25 && !Config.get().view.hint && !Config.get().view.landing ? null
+            .check("ui: Quiet turns the view down", mc -> Config.get().lines.count == 6 && !Config.get().view.hint && !Config.get().view.landing ? null
                 : "count " + Config.get().lines.count)
             .check("ui: Quiet leaves the world rules alone", mc -> Config.get().rules.wind == 1.3 ? null : "wind " + Config.get().rules.wind);
         still(s, "ui-preset-quiet");
@@ -199,8 +199,8 @@ final class UiScenes {
 
     private static void previews(Script s) {
         preview(s, "lines", "off", () -> Config.get().lines.count = 0, 1000);
-        preview(s, "lines", "few", () -> Config.get().lines.count = 25, 1000);
-        preview(s, "lines", "normal", () -> Config.get().lines.count = 60, 400, 1000, 1900);
+        preview(s, "lines", "few", () -> Config.get().lines.count = 6, 1000);
+        preview(s, "lines", "normal", () -> Config.get().lines.count = 12, 400, 1000, 1900);
         preview(s, "range", "near", () -> Config.get().lines.range = 28, 900);
         preview(s, "range", "normal", () -> Config.get().lines.range = 48, 900);
         preview(s, "range", "far", () -> Config.get().lines.range = 80, 400, 900);
@@ -210,6 +210,7 @@ final class UiScenes {
         preview(s, "card", "off", () -> Config.get().view.landing = false, 3200);
         for (int v : new int[] {0, 50, 100}) {
             preview(s, "widen", "" + v, () -> Config.get().view.widen = v / 100.0, 1900);
+            preview(s, "lean", "" + v, () -> Config.get().view.lean = v / 100.0, 700, 1900);
             preview(s, "wing", "" + v, () -> Config.get().view.wing = v / 100.0, 700);
             preview(s, "sound", "" + v, () -> Config.get().view.sound = v / 100.0, 700);
         }
@@ -314,11 +315,11 @@ final class UiScenes {
         JsonObject o = file(), lines = o.getAsJsonObject("lines"), view = o.getAsJsonObject("view"), rules = o.getAsJsonObject("rules");
         Object shown = setting(mc, key).get.get();
         Object held = switch (key) {
-            case "lines" -> lines.get("count").getAsInt() == new int[] {0, 25, 60}[(int) shown] ? shown : "count " + lines.get("count");
+            case "lines" -> lines.get("count").getAsInt() == new int[] {0, 6, 12}[(int) shown] ? shown : "count " + lines.get("count");
             case "range" -> lines.get("range").getAsDouble() == new double[] {28, 48, 80}[(int) shown] ? shown : "range " + lines.get("range");
             case "hint" -> view.get("hint").getAsBoolean();
             case "card" -> view.get("landing").getAsBoolean();
-            case "widen", "wing", "sound" -> (int) Math.round(view.get(key).getAsDouble() * 100);
+            case "widen", "lean", "wing", "sound" -> (int) Math.round(view.get(key).getAsDouble() * 100);
             case "speed" -> rules.getAsJsonObject("flight").get("cruise").getAsDouble() == new double[] {8, 10, 13}[(int) shown] ? shown : "other";
             case "lift" -> Math.abs(rules.getAsJsonObject("lift").get("fire").getAsDouble() - 5.5 * new double[] {0.7, 1, 1.4}[(int) shown]) < 0.01
                 ? shown : "other";

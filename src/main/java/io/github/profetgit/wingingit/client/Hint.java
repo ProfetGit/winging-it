@@ -30,7 +30,8 @@ public final class Hint {
     /** How deep it must go down ahead to be worth a second word. */
     private static final int DEEP = 6;
 
-    private static boolean wanted;
+    private static boolean wanted, rolling;
+    private static int rolls;
     private static int received, shown;
     /** Ticks after the first word before the second one may come; short in the tests. */
     public static int later = 400;
@@ -44,13 +45,21 @@ public final class Hint {
         return shown;
     }
 
+    /** How often the word about the barrel roll came up; for the tests. */
+    public static int rolls() {
+        return rolls;
+    }
+
     /** How often the server has asked for the hint; for the tests. */
     public static int received() {
         return received;
     }
 
     static void init() {
-        ClientPlayNetworking.registerGlobalReceiver(GlideHint.TYPE, (msg, ctx) -> ctx.client().execute(() -> show(ctx.client())));
+        ClientPlayNetworking.registerGlobalReceiver(GlideHint.TYPE, (msg, ctx) -> ctx.client().execute(() -> {
+            if (!msg.roll()) show(ctx.client());
+            else if (Config.get().view.hint && Glide.of(ctx.client().player).open()) roll(ctx.client());
+        }));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             LocalPlayer p = mc.player;
             if (p == null) return;
@@ -61,7 +70,7 @@ public final class Hint {
                 }
                 return;
             }
-            wanted = false;
+            if (!rolling) wanted = false;
             again = 0;
             // whatever was being eaten or drawn is let be: the hands are on the bar
             if (p.isUsingItem()) p.stopUsingItem();
@@ -99,17 +108,28 @@ public final class Hint {
     private static void toast(Minecraft mc) {
         if (!Config.get().view.hint) return;
         wanted = true;
+        rolling = false;
         shown++;
         //? if >=26.1 {
-        mc.gui.toastManager().addToast(new HowToOpen(mc.font));
-        mc.gui.toastManager().addToast(new HowToOpen(mc.font));
+        mc.gui.toastManager().addToast(new Word(mc.font, "hint.wingingit.title", "hint.wingingit.message"));
         //?} else {
-        /*mc.getToasts().addToast(new HowToOpen(mc.font));
+        /*mc.getToasts().addToast(new Word(mc.font, "hint.wingingit.title", "hint.wingingit.message"));
+        *///?}
+    }
+
+    private static void roll(Minecraft mc) {
+        wanted = true;
+        rolling = true;
+        rolls++;
+        //? if >=26.1 {
+        mc.gui.toastManager().addToast(new Word(mc.font, "hint.wingingit.roll.title", "hint.wingingit.roll.message"));
+        //?} else {
+        /*mc.getToasts().addToast(new Word(mc.font, "hint.wingingit.roll.title", "hint.wingingit.roll.message"));
         *///?}
     }
 
     /** Looks like the game's own tutorial toasts, with the glider for a picture. */
-    private static final class HowToOpen implements Toast {
+    private static final class Word implements Toast {
         private static final Identifier BACKGROUND = Identifier.withDefaultNamespace("toast/tutorial");
         /** The tutorial toasts' own title colour. */
         private static final int TITLE = 0xFF500050, TEXT = 0xFF000000;
@@ -119,9 +139,9 @@ public final class Hint {
         private final ItemStack icon = new ItemStack(WingingIt.GLIDER);
         private Visibility visibility = Visibility.SHOW;
 
-        HowToOpen(Font font) {
-            title = font.split(Component.translatable("hint.wingingit.title"), 126);
-            message = font.split(Component.translatable("hint.wingingit.message",
+        Word(Font font, String head, String body) {
+            title = font.split(Component.translatable(head), 126);
+            message = font.split(Component.translatable(body,
                 Component.keybind("key.jump").withStyle(ChatFormatting.BOLD)), 126);
         }
 

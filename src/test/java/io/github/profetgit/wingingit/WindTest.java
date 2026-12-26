@@ -39,7 +39,7 @@ class WindTest {
     @Test
     void ridgeLiftsInFrontSinksBehindAndEndsAboveTheCrest() {
         double front = Lift.ridge(T, WindTest::cliff, EAST, -8, 100, 0);
-        assertTrue(front > 2.5 && front <= 4, "front " + front);
+        assertTrue(front > T.ridge * 0.6 && front <= T.ridge, "front " + front);
         assertTrue(Lift.ridge(T, WindTest::cliff, new Wind.Now(-1, 0, 6), -8, 100, 0) < 0, "lee");
         assertTrue(Lift.ridge(T, WindTest::cliff, new Wind.Now(-1, 0, 9), -8, 100, 0) >= -1, "never sinks more than 1");
         assertEquals(0, Lift.ridge(T, WindTest::cliff, EAST, -8, 114 + 24, 0), 1e-9);
@@ -157,8 +157,8 @@ class WindTest {
     @Test
     void warmAirLeansAndStops() {
         Thermals.Column c = new Thermals.Column(0, 0, 8, 64, 0, 9600);
-        assertEquals(3, Thermals.lift(T, c, Wind.Now.CALM, 0, 100, 0), 1e-9);
-        assertEquals(3, Thermals.lift(T, c, Wind.Now.CALM, 6.4, 100, 0), 1e-9);
+        assertEquals(T.warm, Thermals.lift(T, c, Wind.Now.CALM, 0, 100, 0), 1e-9);
+        assertEquals(T.warm, Thermals.lift(T, c, Wind.Now.CALM, 6.4, 100, 0), 1e-9);
         assertEquals(0, Thermals.lift(T, c, Wind.Now.CALM, 9.6, 100, 0), 1e-9);
         assertEquals(0, Thermals.lift(T, c, Wind.Now.CALM, 0, 160.5, 0), 1e-9);
         assertTrue(Thermals.lift(T, c, Wind.Now.CALM, 0, 150, 0) > 2);
@@ -185,12 +185,12 @@ class WindTest {
 
     @Test
     void hotBlocks() {
-        assertEquals(3, Lift.hot(T, false, 0, 5), 1e-9);
+        assertEquals(T.hot, Lift.hot(T, false, 0, 5), 1e-9);
         assertEquals(0, Lift.hot(T, false, 0, 16.5), 1e-9);
         assertEquals(0, Lift.hot(T, false, 3, 5), 1e-9);
-        assertEquals(1.5, Lift.hot(T, false, 1.5, 5), 1e-9);
+        assertEquals(T.hot / 2, Lift.hot(T, false, 1.5, 5), 1e-9);
         assertEquals(0, Lift.hot(T, false, 0, -2), 1e-9);
-        assertEquals(3, Lift.hot(T, true, 0, 30), 1e-9);
+        assertEquals(T.hot, Lift.hot(T, true, 0, 30), 1e-9);
         assertEquals(0, Lift.hot(T, true, 0, 40.5), 1e-9);
     }
 

@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** A dive widens the view a little; vanilla's own FOV Effects slider still rules it. */
+/** Speed widens the view; vanilla's own FOV Effects slider still rules it. */
 @Mixin(AbstractClientPlayer.class)
 public abstract class WiderViewMixin {
     @Inject(method = "getFieldOfViewModifier", at = @At("RETURN"), cancellable = true)
@@ -23,6 +23,6 @@ public abstract class WiderViewMixin {
         float effects = net.minecraft.client.Minecraft.getInstance().options.fovEffectScale().get().floatValue();
     *///?}
         float fast = GlidePose.of(p).at(1).fast();
-        cir.setReturnValue(cir.getReturnValueF() * Mth.lerp(effects, 1, 1 + 0.08f * fast * (float) Config.get().view.widen));
+        cir.setReturnValue(cir.getReturnValueF() * Mth.lerp(effects, 1, 1 + 0.16f * fast * (float) Config.get().view.widen));
     }
 }
