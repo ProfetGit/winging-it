@@ -1,8 +1,8 @@
 # Changelog
 
-## 1.0.0 — 2026-12-25
+## 1.0.0 — 2026-12-26
 
-First release, for Fabric. Needed on the server and on every player's game, with Fabric API.
+First release, for Fabric on Minecraft 26.4.1, 26.3, 1.21.1 and 1.20.1. Needed on the server and on every player's game, with Fabric API.
 
 - A wool glider. Craft it from three wool, two string and two sticks. Jump off something, press jump again in mid-air and it opens.
 - Look to steer. Dive for speed and pull up to swoop back into the sky. Back slows you down for landing, sneak lets go.
@@ -16,6 +16,10 @@ First release, for Fabric. Needed on the server and on every player's game, with
 - A wind that turns over time. Rain makes it stronger, thunderstorms add gusts.
 - Wear and mending: a worn-out glider is torn, and wool in an anvil fixes it.
 - 16 dye colours.
+- Banner designs: craft the glider with a banner and the pattern flies with you. A water cauldron washes it off.
+- White trails off the wing tips.
+- Optional third-person view while gliding (off by default).
+- One-time tips for opening the glider and for the barrel roll.
 - Other players see your flight.
 - Settings with live previews (through Mod Menu). The server sets the flight rules.
 - Three advancements and a distance statistic.

@@ -8,7 +8,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+//? if >=26.4 {
+/*import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
+*///?} else {
 import net.minecraft.client.renderer.texture.DynamicTexture;
+//?}
 import net.minecraft.resources.Identifier;
 
 /**
@@ -28,12 +33,20 @@ final class BannerCloth {
     private static float[][] map;
     private static final Map<Key, Identifier> MADE = new HashMap<>();
     private static int count;
+    //? if >=26.4 {
+    /*// this version leaves closing them to whoever made them
+    private static final List<TextureResources> HELD = new java.util.ArrayList<>();
+    *///?}
 
     private BannerCloth() {}
 
     static void forget() {
         var textures = Minecraft.getInstance().getTextureManager();
-        MADE.values().forEach(textures::release);
+        MADE.values().stream().filter(java.util.Objects::nonNull).forEach(textures::release);
+        //? if >=26.4 {
+        /*HELD.forEach(TextureResources::close);
+        HELD.clear();
+        *///?}
         MADE.clear();
         map = null;
     }
@@ -158,10 +171,16 @@ final class BannerCloth {
     }
 
     private static void register(Identifier id, NativeImage image) {
-        //? if >=1.21.5 {
-        DynamicTexture texture = new DynamicTexture(id::toString, image);
-        //?} else
-        /*DynamicTexture texture = new DynamicTexture(image);*/
-        Minecraft.getInstance().getTextureManager().register(id, texture);
+        var textures = Minecraft.getInstance().getTextureManager();
+        //? if >=26.4 {
+        /*TextureResources made = TextureResources.from2dImage(id::toString, image);
+        image.close();
+        HELD.add(made);
+        textures.registerProvider(id, new ExternalTextureProvider(made));
+        *///?} else if >=1.21.5 {
+        textures.register(id, new DynamicTexture(id::toString, image));
+        //?} else {
+        /*textures.register(id, new DynamicTexture(image));
+        *///?}
     }
 }
