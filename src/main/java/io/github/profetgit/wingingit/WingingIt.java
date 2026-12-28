@@ -8,7 +8,7 @@ import io.github.profetgit.wingingit.net.GlideRequest;
 import io.github.profetgit.wingingit.net.GlideRoll;
 import io.github.profetgit.wingingit.net.GlideState;
 import io.github.profetgit.wingingit.net.Landed;
-import io.github.profetgit.wingingit.net.WorldWind;
+import io.github.profetgit.wingingit.net.WorldRules;
 import net.fabricmc.api.ModInitializer;
 //? if >=26.1 {
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
@@ -86,7 +86,7 @@ public final class WingingIt implements ModInitializer {
         PayloadTypeRegistry.serverboundPlay().register(GlideRoll.TYPE, GlideRoll.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(GlideRoll.TYPE, GlideRoll.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(GlideState.TYPE, GlideState.CODEC);
-        PayloadTypeRegistry.clientboundPlay().register(WorldWind.TYPE, WorldWind.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(WorldRules.TYPE, WorldRules.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(GlideHint.TYPE, GlideHint.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Landed.TYPE, Landed.CODEC);
         GlideServer.register();

@@ -18,22 +18,22 @@ public final class GlidePhysics {
 
     /** The numbers a server may change ({@code config/wingingit.json}). */
     public static final class Tuning {
-        public double cruise = 10, sink = 1.2, slow = 6, slowSink = 1.6, dive = 32, diveSink = 17, turn = 100;
+        public double cruise = 10, sink = 0.6, slow = 6, slowSink = 0.9, dive = 32, diveSink = 17, turn = 100;
     }
 
     /** What the pilot does: look pitch and yaw in degrees (down is positive), dive -1..1 (back is a flare), lean -1..1 (right is positive). */
     public record Input(double pitch, double yaw, double dive, double lean, boolean slowFalling) {}
 
     /**
-     * What the air does: rising speed, and the drift the wind gives. {@code under} is how far below the feet land or water
-     * lies, {@code clear} the least path angle (radians, up is positive) that stays clear of the land ahead.
+     * What the air does: rising speed. {@code under} is how far below the feet land or water lies, {@code clear} the least
+     * path angle (radians, up is positive) that stays clear of the land ahead.
      */
-    public record Air(double up, double driftX, double driftZ, double under, double clear) {
+    public record Air(double up, double under, double clear) {
         public static final double FREE = -Math.PI / 2;
-        public static final Air STILL = new Air(0, 0, 0);
+        public static final Air STILL = new Air(0);
 
-        public Air(double up, double driftX, double driftZ) {
-            this(up, driftX, driftZ, 100, FREE);
+        public Air(double up) {
+            this(up, 100, FREE);
         }
     }
 
@@ -53,7 +53,18 @@ public final class GlidePhysics {
     private double rest;
     /** Rising air as felt: follows the air by at most {@link #liftStep} a tick. */
     public double lift;
-    public double driftX, driftZ;
+    /** Built up by skimming fast and low, 0..1; looking up spends it on height. */
+    public double charge;
+    /** What the next soar is worth, 1 down towards nothing: each takes some, and only standing on the ground gives it back. */
+    public double vigour = 1;
+    static final double TIRE = 0.65;
+    /** Set when a charge has just been spent; whoever plays the sound takes it back. */
+    public boolean soared;
+    /** Height a boost still owes, and how fast it is being paid. */
+    private double owed, thrown;
+    /** A charge from this much can be spent; a full one is worth this many blocks. */
+    public static final double READY = 0.35, SOAR = 24;
+    static final double FILL = 2.5, DRAIN = 25, SOAR_PITCH = -12;
     /** Ground velocity after the last step, blocks per second. */
     public double vx, vy, vz;
     /** Seconds since opening. */
@@ -97,6 +108,11 @@ public final class GlidePhysics {
     public GlidePhysics running() {
         if (Math.hypot(fallX, fallZ) > 3) speed = Math.max(speed, RUNNING);
         return this;
+    }
+
+    /** Thrown up this many blocks over the next second or two, speed untouched. */
+    public void boost(double blocks) {
+        owed += blocks;
     }
 
     /** Starts a barrel roll to that side (right is positive); false while it can't. */
@@ -164,6 +180,13 @@ public final class GlidePhysics {
 
         double swift = smooth((speed - 1.1 * t.cruise) / (0.5 * t.cruise));
         skim = swift * smooth((SKIM - air.under) / (SKIM - 1.5));
+        charge = skim > 0.2 ? Math.min(1, charge + skim * DT / FILL) : Math.max(0, charge - DT / DRAIN);
+        if (charge >= READY && in.pitch < SOAR_PITCH) {
+            boost(charge * SOAR * vigour);
+            vigour *= TIRE;
+            charge = 0;
+            soared = true;
+        }
         double bank = Math.toRadians(bank(t));
         // steep down or steep up the wing hardly works: a dive gathers quickly, and a swoop keeps most of what it earned
         double wall = wall(t, speed), free = 1 - FREE_SAVES * smooth((Math.abs(Math.sin(path)) - 0.15) / 0.35);
@@ -203,12 +226,10 @@ public final class GlidePhysics {
         if (air.up > 1 && time <= UNFOLD + CATCH) lifted = true;
         double give = lifted && time <= LIFTED ? 1.5 : LIFT_STEP;
         lift += clamp(air.up - lift, -give, give);
-        double calm = 1 - Math.exp(-DT / 1.2);
-        driftX += (air.driftX - driftX) * calm;
-        driftZ += (air.driftZ - driftZ) * calm;
-
+        thrown += (owed - thrown) * 0.35;
+        owed = Math.max(0, owed - thrown * DT);
         double yaw = Math.toRadians(heading), flat = mean * Math.cos(path);
-        double gx = -Math.sin(yaw) * flat - Math.cos(yaw) * slip + driftX, gz = Math.cos(yaw) * flat - Math.sin(yaw) * slip + driftZ, gy = vertical + lift;
+        double gx = -Math.sin(yaw) * flat - Math.cos(yaw) * slip, gz = Math.cos(yaw) * flat - Math.sin(yaw) * slip, gy = vertical + lift + thrown;
 
         // the cloth unrolls while the body still falls, then takes the weight; rising air fills it sooner
         double hold = smooth(time * rush / (lifted ? LIFTED : UNFOLD + CATCH));

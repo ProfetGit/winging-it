@@ -31,7 +31,7 @@ public final class FirstPerson {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
         if (p == null || !GlidePose.of(p).shown()) return false;
-        GlidePose.Shown s = GlidePose.of(p).at(partial);
+        GlidePose.Shown s = GlidePose.of(p).own(partial);
         if (s.cloth() <= 0) return false;
         draw(ps, collector, state, mc.getEntityRenderDispatcher().getRenderer(state), s, (float) Config.get().view.wing);
         return true;
@@ -43,9 +43,9 @@ public final class FirstPerson {
         float a = s.up(), sway = (float) Math.sin(s.wave() * 0.4f);
         ps.pushPose();
         // comes in from above, leans into the turn
-        ps.translate(0, 0.5f * (1 - a) + 0.45f * (1 - share) + 0.006f * sway + 0.02f * s.snap() + 0.004f * Math.abs(s.bank()) * a, 0.02f * s.snap());
+        ps.translate(0, 0.5f * (1 - a) + 0.45f * (1 - share) + 0.006f * sway + 0.02f * s.snap() + s.rise() * a, 0.02f * s.snap());
         // in a barrel roll the wing goes ahead of the view, and comes back after it
-        ps.rotateDegrees(Axis.ZP, -s.bank() * LEAN - s.lean() * AHEAD_OF);
+        ps.rotateDegrees(Axis.ZP, -s.tilt());
         ps.pushPose();
         ps.translate(0, UP, -AHEAD);
         ps.rotateDegrees(Axis.XP, -TIP + s.nose() * 0.12f);

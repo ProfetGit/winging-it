@@ -27,7 +27,7 @@ class GlideWatchTest {
                     yaw += r.nextDouble() * 200 - 100;
                 }
                 if (r.nextInt(80) == 0) up = r.nextInt(3) == 0 ? 4 : r.nextInt(2) == 0 ? -1 : 0;
-                g.step(t, new Input(pitch, yaw, 0, 0, false), new Air(up, 1.5, 1));
+                g.step(t, new Input(pitch, yaw, 0, 0, false), new Air(up));
                 x += g.vx * 0.05;
                 y += g.vy * 0.05;
                 z += g.vz * 0.05;

@@ -29,10 +29,10 @@ class FlightTest {
     }
 
     @Test
-    void glidesEightToOne() {
+    void glidesSixteenToOne() {
         GlidePhysics g = cruising();
         fly(g, 400, 0, 0, 0, Air.STILL);
-        assertEquals(8, z / -y, 0.8, "glide ratio");
+        assertEquals(16.6, z / -y, 0.8, "glide ratio");
         assertEquals(10, g.speed, 0.5, "cruise speed");
     }
 
@@ -43,7 +43,7 @@ class FlightTest {
         y = 0;
         fly(g, 200, -30, 0, 0, Air.STILL);
         assertEquals(6, g.speed, 0.6);
-        assertEquals(-1.5, y / 10, 0.25);
+        assertEquals(-0.9, y / 10, 0.25);
     }
 
     @Test
@@ -75,7 +75,7 @@ class FlightTest {
                         fly(g, 1, up, 0, 0, Air.STILL);
                         peak = Math.max(peak, y);
                     }
-                    assertTrue(peak < 0.5, "gained height: down " + down + " look " + look + " up " + up + ": " + peak);
+                    assertTrue(peak < 1.5, "gained height: down " + down + " look " + look + " up " + up + ": " + peak);
                     double share = (peak - low) / -low;
                     if (low < -20) best = Math.max(best, share);
                     // what a player does: two seconds down at the valley, then up at the sky
@@ -103,7 +103,7 @@ class FlightTest {
             fly(g, 50, 45, 0, 0, Air.STILL);
             fly(g, 14, 0, 0, 0, Air.STILL);
             z = 0;
-            while (g.speed > 12) fly(g, 1, 0, 0, 0, new Air(0, 0, 0, low == 1 ? 1 : 100, low == 1 ? 0 : Air.FREE));
+            while (g.speed > 12) fly(g, 1, 0, 0, 0, new Air(0, low == 1 ? 1 : 100, low == 1 ? 0 : Air.FREE));
             over[low] = z;
         }
         System.out.println("level run from a dive: high up " + over[0] + ", skimming " + over[1]);
@@ -114,14 +114,14 @@ class FlightTest {
     void theLandPushesOnlyAFastFlight() {
         GlidePhysics fast = cruising();
         fly(fast, 40, 45, 0, 0, Air.STILL);
-        fly(fast, 12, 20, 0, 0, new Air(0, 0, 0, 2, 0.1));
+        fly(fast, 12, 20, 0, 0, new Air(0, 2, 0.1));
         assertTrue(fast.path > 0, "still going down at " + fast.path);
         GlidePhysics slow = cruising();
-        fly(slow, 40, 0, 0, 0, new Air(0, 0, 0, 2, 0.1));
-        assertTrue(slow.vy < -0.8, "a slow glider must be let down: " + slow.vy);
+        fly(slow, 40, 0, 0, 0, new Air(0, 2, 0.1));
+        assertTrue(slow.vy < -0.5, "a slow glider must be let down: " + slow.vy);
         GlidePhysics braking = cruising();
         fly(braking, 40, 45, 0, 0, Air.STILL);
-        fly(braking, 80, 0, 0, -1, new Air(0, 0, 0, 2, 0.1));
+        fly(braking, 80, 0, 0, -1, new Air(0, 2, 0.1));
         assertTrue(braking.speed < 11, "braking left " + braking.speed);
     }
 
@@ -171,7 +171,9 @@ class FlightTest {
                 }
                 if (r.nextInt(60) == 0) g.roll(r.nextBoolean() ? 1 : -1);
                 if (r.nextInt(200) == 0) g.skipped();
-                g.step(T, new Input(pitch, yaw, dive, lean, false), r.nextInt(3) == 0 ? Air.STILL : new Air(0, 0, 0, r.nextDouble() * 6, r.nextDouble() - 0.5));
+                // the soar off a skim is the one thing that adds height, on purpose
+                g.charge = 0;
+                g.step(T, new Input(pitch, yaw, dive, lean, false), r.nextInt(3) == 0 ? Air.STILL : new Air(0, r.nextDouble() * 6, r.nextDouble() - 0.5));
                 y += g.vy * GlidePhysics.DT;
                 double now = g.energy(y);
                 assertTrue(now <= e + 1e-6, "energy grew by " + (now - e));
@@ -230,7 +232,7 @@ class FlightTest {
         GlidePhysics g = cruising();
         double was = g.lift;
         for (int i = 0; i < 60; i++) {
-            fly(g, 1, 0, 0, 0, new Air(i < 30 ? 4 : -1, 0, 0));
+            fly(g, 1, 0, 0, 0, new Air(i < 30 ? 4 : -1));
             assertTrue(Math.abs(g.lift - was) <= 0.3);
             was = g.lift;
         }

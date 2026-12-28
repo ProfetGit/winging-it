@@ -24,7 +24,7 @@ import net.minecraft.client.input.MouseButtonInfo;
 
 /** The settings screen: every control clicked, the file read back, and stills of every preview. */
 final class UiScenes {
-    private static final String[] KEYS = {"lines", "range", "hint", "card", "widen", "lean", "wing", "sound", "speed", "lift", "wind", "wear"};
+    private static final String[] KEYS = {"hint", "card", "widen", "lean", "wing", "sound", "speed", "wear"};
     private static Config before = new Config();
 
     private UiScenes() {}
@@ -87,32 +87,28 @@ final class UiScenes {
         s.run(mc -> {
                 mc.gui.setScreen(null);
                 defaults();
-                Config.get().lines.count = 8;
                 Config.get().rules.flight.cruise = 11;
                 Config.save();
             })
             .run(UiScenes::open)
             .waitTicks(20)
-            .check("ui: an odd number shows as the nearest choice", mc -> setting(mc, "lines").get.get().equals(1) ? null : "lines " + setting(mc, "lines").get.get())
-            .check("ui: opening the screen rewrites nothing", mc -> Config.get().lines.count == 8 ? null : "count " + Config.get().lines.count);
-        reveal(s, "lines");
-        s.run(mc -> click(mc, hub(mc).debugPoint("lines", 0.9f))).waitTicks(6);
+            .check("ui: an odd number shows as the nearest choice", mc -> setting(mc, "speed").get.get().equals(1) ? null : "speed " + setting(mc, "speed").get.get())
+            .check("ui: opening the screen rewrites nothing", mc -> Config.get().rules.flight.cruise == 11 ? null : "cruise " + Config.get().rules.flight.cruise);
         reveal(s, "speed");
         s.run(mc -> click(mc, hub(mc).debugPoint("speed", 0.9f))).waitTicks(6)
-            .check("ui: the choices wrote their numbers", mc -> Config.get().lines.count == 12 && Config.get().rules.flight.cruise != 11 ? null
-                : "count " + Config.get().lines.count + " cruise " + Config.get().rules.flight.cruise)
-            .check("ui: the glide stays 8 to 1", mc -> {
+            .check("ui: the choices wrote their numbers", mc -> Config.get().rules.flight.cruise != 11 ? null
+                : "cruise " + Config.get().rules.flight.cruise)
+            .check("ui: the glide stays as long", mc -> {
                 double glide = Config.get().rules.flight.cruise / Config.get().rules.flight.sink;
-                return Math.abs(glide - 10 / 1.2) < 0.1 ? null : "glide " + glide;
+                return Math.abs(glide - 10 / 0.6) < 0.1 ? null : "glide " + glide;
             })
             .run(mc -> click(mc, hub(mc).debugCancel()))
             .waitTicks(10)
             .check("ui: Cancel closes the screen", mc -> mc.gui.screen() instanceof ProfetSettingsScreen ? "still open" : null)
             .check("ui: Cancel restores the file's numbers", mc -> {
                 JsonObject o = file();
-                int count = o.getAsJsonObject("lines").get("count").getAsInt();
                 double cruise = o.getAsJsonObject("rules").getAsJsonObject("flight").get("cruise").getAsDouble();
-                return count == 8 && cruise == 11 ? null : "count " + count + " cruise " + cruise;
+                return cruise == 11 ? null : "cruise " + cruise;
             });
         s.run(mc -> defaults()).run(UiScenes::open).waitTicks(20);
         reveal(s, "hint");
@@ -126,7 +122,7 @@ final class UiScenes {
     private static void presets(Script s) {
         s.run(mc -> {
                 defaults();
-                Config.get().rules.wind = 1.3;
+                Config.get().rules.wear = false;
                 Config.save();
             })
             .run(UiScenes::open)
@@ -135,9 +131,9 @@ final class UiScenes {
             .waitTicks(8)
             .run(mc -> click(mc, hub(mc).debugPreset(1)))
             .waitTicks(10)
-            .check("ui: Quiet turns the view down", mc -> Config.get().lines.count == 6 && !Config.get().view.hint && !Config.get().view.landing ? null
-                : "count " + Config.get().lines.count)
-            .check("ui: Quiet leaves the world rules alone", mc -> Config.get().rules.wind == 1.3 ? null : "wind " + Config.get().rules.wind);
+            .check("ui: Quiet turns the view down", mc -> !Config.get().view.hint && !Config.get().view.landing ? null
+                : "hint or card still on")
+            .check("ui: Quiet leaves the world rules alone", mc -> !Config.get().rules.wear ? null : "wear is on");
         still(s, "ui-preset-quiet");
         s.run(mc -> click(mc, hub(mc).debugPreset(0)))
             .waitTicks(10)
@@ -150,26 +146,23 @@ final class UiScenes {
                 defaults();
                 Config.Rules r = new Config.Rules();
                 r.flight.cruise = 13;
-                r.lift.ridge = 2.8;
-                r.wind = 1.2;
                 r.wear = false;
                 WingingSettings.debugServer(r);
             })
             .run(UiScenes::open)
             .waitTicks(20)
             .check("ui: on a server the rules show its values", mc -> {
-                String got = setting(mc, "speed").options[0] + " " + setting(mc, "lift").options[0] + " " + setting(mc, "wind").options[0] + " "
-                    + setting(mc, "wear").options[0];
-                return got.equals("Fast Gentle 120% Off") ? null : got;
+                String got = setting(mc, "speed").options[0] + " " + " " + setting(mc, "wear").options[0];
+                return got.equals("Fast Off") ? null : got;
             });
-        for (String key : new String[] {"speed", "lift", "wind", "wear"}) {
+        for (String key : new String[] {"speed", "wear"}) {
             reveal(s, key);
             s.run(mc -> click(mc, hub(mc).debugPoint(key, 0.9f)))
                 .waitTicks(3)
                 .run(mc -> click(mc, hub(mc).debugPoint(key, 0.1f)))
                 .waitTicks(3)
                 .check("ui: " + key + " can't be changed on a server", mc -> !setting(mc, key).changed() && hub(mc).debugReset(key) == null
-                    && Config.get().rules.wind == 1 && Config.get().rules.flight.cruise == 10 && Config.get().rules.wear ? null : "changed");
+                    && Config.get().rules.flight.cruise == 10 && Config.get().rules.wear ? null : "changed");
         }
         still(s, "ui-server-rules");
         s.run(mc -> {
@@ -198,12 +191,6 @@ final class UiScenes {
     }
 
     private static void previews(Script s) {
-        preview(s, "lines", "off", () -> Config.get().lines.count = 0, 1000);
-        preview(s, "lines", "few", () -> Config.get().lines.count = 6, 1000);
-        preview(s, "lines", "normal", () -> Config.get().lines.count = 12, 400, 1000, 1900);
-        preview(s, "range", "near", () -> Config.get().lines.range = 28, 900);
-        preview(s, "range", "normal", () -> Config.get().lines.range = 48, 900);
-        preview(s, "range", "far", () -> Config.get().lines.range = 80, 400, 900);
         preview(s, "hint", "on", () -> {}, 200, 1000, 1700, 2500, 3400);
         preview(s, "hint", "off", () -> Config.get().view.hint = false, 2500);
         preview(s, "card", "on", () -> {}, 700, 1700, 2300, 3200, 4300);
@@ -218,9 +205,7 @@ final class UiScenes {
         for (int i = 0; i < 3; i++) {
             int n = i;
             preview(s, "speed", "" + i, () -> setSpeed(n), 900);
-            preview(s, "lift", "" + i, () -> setLift(n), 1900);
         }
-        for (int v : new int[] {50, 100, 150}) preview(s, "wind", "" + v, () -> Config.get().rules.wind = v / 100.0, 500, 2900);
         preview(s, "wear", "on", () -> {}, 200, 3000);
         preview(s, "wear", "off", () -> Config.get().rules.wear = false, 3000);
         // the same screen at GUI scale 3
@@ -228,7 +213,7 @@ final class UiScenes {
         for (String key : KEYS) preview(s, key, "gs3", () -> {}, key.equals("hint") || key.equals("card") ? 2600 : 1500);
         // a moving stretch of some, on the live clock
         s.run(mc -> gui(mc, usual(mc)));
-        for (String key : new String[] {"lines", "hint", "speed", "lift"}) {
+        for (String key : new String[] {"hint", "speed"}) {
             preview(s, key, "live", () -> {}, 0);
             s.run(mc -> Preview.debugTime = -1).waitTicks(10)
                 .capture("ui-live-" + key, 90).until(key + " frames", 1200, mc -> !SelfTest.capturing()).waitTicks(2);
@@ -245,7 +230,7 @@ final class UiScenes {
             .until("the title screen", 1200, mc -> mc.level == null && mc.getSingleplayerServer() == null)
             .waitTicks(20)
             .run(mc -> mc.gui.setScreen(new TitleScreen()));
-        for (String key : new String[] {"hint", "wear", "lines"}) {
+        for (String key : new String[] {"hint", "wear"}) {
             preview(s, key, "title", () -> {}, 2000);
             s.check("ui: the " + key + " preview works without a world", mc -> mc.level == null && key.equals(hub(mc).debugPreviewKind()) ? null
                 : "preview " + hub(mc).debugPreviewKind());
@@ -256,13 +241,7 @@ final class UiScenes {
     private static void setSpeed(int i) {
         double cruise = new double[] {8, 10, 13}[i];
         Config.get().rules.flight.cruise = cruise;
-        Config.get().rules.flight.sink = cruise * 0.12;
-    }
-
-    private static void setLift(int i) {
-        double share = new double[] {0.7, 1, 1.4}[i];
-        Config.get().rules.lift.ridge = 4 * share;
-        Config.get().rules.lift.fire = 5.5 * share;
+        Config.get().rules.flight.sink = cruise * 0.06;
     }
 
     private static void open(Minecraft mc) {
@@ -312,18 +291,13 @@ final class UiScenes {
 
     /** Null when the file holds what the screen shows for {@code key}. */
     private static String inFile(Minecraft mc, String key) {
-        JsonObject o = file(), lines = o.getAsJsonObject("lines"), view = o.getAsJsonObject("view"), rules = o.getAsJsonObject("rules");
+        JsonObject o = file(), view = o.getAsJsonObject("view"), rules = o.getAsJsonObject("rules");
         Object shown = setting(mc, key).get.get();
         Object held = switch (key) {
-            case "lines" -> lines.get("count").getAsInt() == new int[] {0, 6, 12}[(int) shown] ? shown : "count " + lines.get("count");
-            case "range" -> lines.get("range").getAsDouble() == new double[] {28, 48, 80}[(int) shown] ? shown : "range " + lines.get("range");
             case "hint" -> view.get("hint").getAsBoolean();
             case "card" -> view.get("landing").getAsBoolean();
             case "widen", "lean", "wing", "sound" -> (int) Math.round(view.get(key).getAsDouble() * 100);
             case "speed" -> rules.getAsJsonObject("flight").get("cruise").getAsDouble() == new double[] {8, 10, 13}[(int) shown] ? shown : "other";
-            case "lift" -> Math.abs(rules.getAsJsonObject("lift").get("fire").getAsDouble() - 5.5 * new double[] {0.7, 1, 1.4}[(int) shown]) < 0.01
-                ? shown : "other";
-            case "wind" -> (int) Math.round(rules.get("wind").getAsDouble() * 100);
             default -> rules.get("wear").getAsBoolean();
         };
         return shown.equals(held) ? null : "screen " + shown + ", file " + held;
@@ -341,7 +315,6 @@ final class UiScenes {
     private static void restore(Config from) {
         Config c = Config.get(), fresh = copy(from);
         c.rules = fresh.rules;
-        c.lines = fresh.lines;
         c.view = fresh.view;
         Config.save();
     }

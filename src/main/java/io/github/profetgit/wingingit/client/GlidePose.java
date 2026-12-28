@@ -31,10 +31,11 @@ public final class GlidePose {
      * {@code wave} the phase of everything that flutters, {@code left}, {@code right} and {@code roof} how far that part
      * folds out of the way, {@code flare} the feet reaching for the ground, {@code legs} how far they lag behind the body,
      * {@code torn} holes in the cloth, {@code spin} how far round in a barrel roll (degrees, to the right).
+     * {@code tilt} and {@code rise} are the wing in your own view: right side down, and blocks up out of the way in a turn.
      */
     public record Shown(float open, float bank, float nose, float trail, float lean, float fill, float snap, float ripple, float wave,
                         float left, float right, float roof, float flare, float fast, float legs, float course, int color, boolean torn, float spin,
-                        List<GliderItem.Paint> design) {
+                        float tilt, float rise, List<GliderItem.Paint> design) {
         /** First the arms lift the rolled bundle: 0..1, eased. */
         public float arms() {
             return smooth(open / 0.42f);
@@ -57,7 +58,8 @@ public final class GlidePose {
 
         /** A steady pose with no air of its own, for the settings screen's previews. */
         public static Shown still(float open, float bank, float nose, float course, float seconds) {
-            return new Shown(open, bank, nose, 12, 0, 0.75f, 0, 0.1f, seconds * 9, 0, 0, 0, 0, 0, 0, course, GliderItem.CREAM, false, 0, List.of());
+            return new Shown(open, bank, nose, 12, 0, 0.75f, 0, 0.1f, seconds * 9, 0, 0, 0, 0, 0, 0, course, GliderItem.CREAM, false, 0,
+                bank * FirstPerson.LEAN, RISE * ((float) Math.hypot(bank, 15) - 15), List.of());
         }
 
         private static float smooth(float t) {
@@ -73,10 +75,18 @@ public final class GlidePose {
     private static final float STEP = 1 / 6f, FOLD = 1 / 7f;
     /** A roll ends still turning this fast (degrees a second); how far the body hangs back in one. */
     private static final float LEFT = 110, DRAG = 0.18f;
+    /** Your own view: blocks the wing rises per degree of bank, and the share of its load the cloth lets go each tick. */
+    private static final float RISE = 0.004f, EASE = 0.06f;
 
     private final Spring bank = new Spring(8, 0.75f), nose = new Spring(7, 0.8f), trail = new Spring(6.2f, 0.34f), lean = new Spring(7, 0.42f),
         fill = new Spring(10, 0.55f), snap = new Spring(17, 0.22f), ripple = new Spring(8, 1), left = new Spring(9, 0.9f), right = new Spring(9, 0.9f),
         roof = new Spring(9, 0.9f), flare = new Spring(8, 0.7f), fast = new Spring(6, 1), legs = new Spring(5.2f, 0.3f);
+    /**
+     * The wing in your own view. It turns over in one sweep with the view, and stays up from one turn into the next: whatever
+     * follows the size of the bank (height, load) would dip and jump back each time it passes level.
+     */
+    private final Spring tilt = new Spring(8, 0.9f), ahead = new Spring(7, 0.42f), rise = new Spring(2.5f, 1), full = new Spring(10, 0.55f);
+    private float held;
     private float open, openO, wave, waveO, course, courseO;
     private double vx, vy, vz, was;
     /** A barrel roll: how far through it is, 0..1. */
@@ -104,10 +114,12 @@ public final class GlidePose {
             // the body has weight: it hangs back while the wing whips round, and swings on when the wing slows down
             float rate = (spin(1) - spin(0)) * 20;
             lean.kick((rate - spinRate) * DRAG);
+            ahead.kick((rate - spinRate) * DRAG);
             spinRate = rate;
             if (spin >= 1) {
                 // what is left of the turn goes on into the sway, without a stop
                 bank.kick(spinSide * LEFT);
+                tilt.kick(spinSide * LEFT * FirstPerson.LEAN);
                 if (p instanceof net.minecraft.client.player.LocalPlayer) FlightView.rolled(spinSide * LEFT);
                 spinRate = 0;
             }
@@ -171,13 +183,18 @@ public final class GlidePose {
         legs.tick(trail.value);
         float push = f != null ? Mth.clamp(p.xxa, -1, 1) * -9 : 0;
         lean.tick(push + (wantBank - bank.value) * 0.55f);
+        tilt.tick(wantBank * FirstPerson.LEAN + push * FirstPerson.AHEAD_OF);
+        ahead.tick(0);
+        rise.tick(RISE * Math.abs(wantBank));
         // a swoop bends the tips up, like lift does
-        fill.tick((float) Mth.clamp(0.75 + 0.35 * quick - 0.5 * slow + lift * 0.17 + load * 0.4, 0.1, 2.1));
+        double air = 0.75 + 0.35 * quick - 0.5 * slow + lift * 0.17;
+        fill.tick((float) Mth.clamp(air + load * 0.4, 0.1, 2.1));
+        held = Math.max(load, held + (load - held) * EASE);
+        full.tick((float) Mth.clamp(air + held * 0.4, 0.1, 2.1));
         snap.tick(0);
-        double gust = sky.gust();
-        ripple.tick((float) Mth.clamp(0.08 + slow * 0.8 + gust * 0.55 - quick * 0.06, 0, 1));
+        ripple.tick((float) Mth.clamp(0.08 + slow * 0.8 - quick * 0.06, 0, 1));
         wave += (float) ((5 + speed * 0.42 + 5 * ripple.value) * 0.05);
-        if (f != null) GliderSounds.cloth(p, ripple.value, gust);
+        if (f != null) GliderSounds.cloth(p, ripple.value);
         if (f != null && p instanceof net.minecraft.client.player.LocalPlayer me) GliderSounds.flight(me, f);
         room(p);
         float strong = Mth.clamp(Math.max((load - 0.75f) / 0.8f, Math.max((float) (speed - 22) / 8 * 0.7f, spin > 0 ? 1 : 0)), 0, 1);
@@ -201,10 +218,12 @@ public final class GlidePose {
         was = Math.sqrt(vx * vx + vy * vy + vz * vz);
         turned = 0;
         if (open <= 0) {
-            for (Spring s : new Spring[] {bank, nose, lean, snap, ripple, left, right, roof, flare, fast}) s.set(0);
+            held = 0;
+            for (Spring s : new Spring[] {bank, nose, lean, snap, ripple, left, right, roof, flare, fast, tilt, ahead, rise}) s.set(0);
             trail.set(4);
             legs.set(4);
             fill.set(0.2f);
+            full.set(0.2f);
         }
         GliderSounds.unfold(p);
     }
@@ -246,10 +265,20 @@ public final class GlidePose {
     }
 
     public Shown at(float partial) {
+        return at(partial, fill);
+    }
+
+    /** The same in your own view. */
+    Shown own(float partial) {
+        return at(partial, full);
+    }
+
+    private Shown at(float partial, Spring fill) {
         return new Shown(Mth.lerp(partial, openO, open), bank.at(partial), nose.at(partial), trail.at(partial), lean.at(partial), fill.at(partial),
             snap.at(partial), ripple.at(partial), Mth.lerp(partial, waveO, wave), left.at(partial), right.at(partial), roof.at(partial),
             flare.at(partial), fast.at(partial), legs.at(partial) - trail.at(partial),
-            Mth.lerp(partial, courseO, course), color, torn, spin(partial), design);
+            Mth.lerp(partial, courseO, course), color, torn, spin(partial),
+            tilt.at(partial) + ahead.at(partial) * FirstPerson.AHEAD_OF, rise.at(partial), design);
     }
 
     /** A barrel roll to that side (right is 1) begins. */

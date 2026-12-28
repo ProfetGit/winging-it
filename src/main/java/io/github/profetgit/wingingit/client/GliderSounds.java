@@ -25,7 +25,6 @@ public final class GliderSounds {
     private static final double CLOSE = 3.2, RUSH = 14;
     private static int quiet, swooped, passed;
     private static boolean closeLeft, closeRight;
-    private static double gustO;
     private static Air wind, rise;
 
     private GliderSounds() {}
@@ -69,6 +68,11 @@ public final class GliderSounds {
         play(p, SNAP, 0.45f, 1.15f);
     }
 
+    static void soar(Player p) {
+        play(p, SWOOP, 0.9f, 0.8f);
+        play(p, SNAP, 0.8f, 0.9f);
+    }
+
     /** Brushed water or land. */
     static void skip(Player p, boolean water) {
         play(p, water ? SPLASH : SCUFF, water ? 0.5f : 0.7f, water ? 1.15f : 1);
@@ -102,17 +106,13 @@ public final class GliderSounds {
         return close;
     }
 
-    /** Your own cloth: a snap when a gust comes in, flutters while it stalls. */
-    static void cloth(Player p, float ripple, double gust) {
+    /** Your own cloth: flutters while it stalls. */
+    static void cloth(Player p, float ripple) {
         if (quiet > 0) quiet--;
-        if (gust > 0.35 && gustO <= 0.35) {
-            play(p, FLAP, 0.9f, 1);
-            quiet = 8;
-        } else if (quiet == 0 && ripple > 0.45f) {
+        if (quiet == 0 && ripple > 0.45f) {
             play(p, FLAP, 0.25f + 0.35f * ripple, 1.25f);
             quiet = 7 + p.getRandom().nextInt(9);
         }
-        gustO = gust;
     }
 
     private static Air air(Air old, LocalPlayer p, SoundEvent s, boolean lifting) {

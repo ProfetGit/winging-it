@@ -15,7 +15,6 @@ import static io.github.profetgit.wingingit.selftest.Scenarios.*;
 import io.github.profetgit.wingingit.Config;
 import io.github.profetgit.wingingit.client.GlidePose;
 import io.github.profetgit.wingingit.client.WingingItClient;
-import io.github.profetgit.wingingit.wind.Sky;
 import java.util.Locale;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -68,7 +67,7 @@ final class BodyScenes {
 
     /** Seen from the side: opening, the swing, a turn, a dive, the landing. */
     private static void open(Script s) {
-        s.run(calm()).run(give()).run(heal()).run(camera(CameraType.THIRD_PERSON_BACK));
+        s.run(give()).run(heal()).run(camera(CameraType.THIRD_PERSON_BACK));
         // the swing depends on how fast the fall is at opening: set it, or a late teleport on a busy machine changes it
         // the world round the start has to be there again, or the player hangs still while the key is pressed
         s.run(cmd("tp @p 0.5 {g} 0.5 0 0")).waitTicks(60);
@@ -113,12 +112,12 @@ final class BodyScenes {
         s.run(BodyScenes::ready).waitTicks(8).run(place(150.5, 21, 0.5)).waitTicks(3).run(tap(true)).waitTicks(2).run(tap(false)).each(12, mc -> mc.player.setPos(mc.player.getX(), ground + 21.9, mc.player.getZ()))
             .check("the cloth lies flat under a roof", mc -> GlidePose.of(mc.player).at(1).roof() > 0.5 ? null : "roof " + GlidePose.of(mc.player).at(1).roof());
         still(s, "roof");
-        s.run(mc -> Sky.force = null).run(camera(CameraType.FIRST_PERSON)).run(cmd("tp @p 0.5 {g} 0.5"));
+        s.run(camera(CameraType.FIRST_PERSON)).run(cmd("tp @p 0.5 {g} 0.5"));
     }
 
     /** What the pilot sees: opening, level, turning, diving, and the wing setting turned down. */
     private static void eyes(Script s) {
-        s.run(calm()).run(give()).run(heal()).run(cmd("gamerule send_command_feedback false")).run(cmd("time set 2000")).run(camera(CameraType.FIRST_PERSON));
+        s.run(give()).run(heal()).run(cmd("gamerule send_command_feedback false")).run(cmd("time set 2000")).run(camera(CameraType.FIRST_PERSON));
         s.run(cmd("tp @p 0.5 {g90} 0.5 0 0")).waitTicks(4).run(tap(true)).run(mc -> SelfTest.startCapture("eyes_open", 60)).waitTicks(2).run(tap(false))
             .until("frames", 1200, mc -> !SelfTest.capturing()).waitTicks(14);
         still(s, "eyes_level");
@@ -141,12 +140,12 @@ final class BodyScenes {
         still(s, "chase_3");
         s.run(BodyScenes::ready).waitTicks(30);
         s.check("the view comes back", mc -> mc.options.getCameraType() == CameraType.FIRST_PERSON ? null : "" + mc.options.getCameraType());
-        s.run(mc -> Config.get().view.chase = false).run(mc -> Sky.force = null).run(cmd("tp @p 0.5 {g} 0.5"));
+        s.run(mc -> Config.get().view.chase = false).run(cmd("tp @p 0.5 {g} 0.5"));
     }
 
     /** The wing from every side on another flyer, the way others see it, and every move as a clip. */
     private static void cloth(Script s) {
-        s.run(calm()).run(cmd("gamerule send_command_feedback false")).run(cmd("gamemode spectator @p")).run(cmd("time set 2000")).run(mc -> mc.options.fov().set(50)).run(cmd("tp @p 0.5 {g90} 0.5")).waitTicks(20);
+        s.run(cmd("gamerule send_command_feedback false")).run(cmd("gamemode spectator @p")).run(cmd("time set 2000")).run(mc -> mc.options.fov().set(50)).run(cmd("tp @p 0.5 {g90} 0.5")).waitTicks(20);
         float[][] views = {{0, -12, 4.2f}, {180, -8, 4.2f}, {90, 4, 4.2f}, {35, 35, 4.4f}, {145, -35, 4.4f}, {0, 75, 4.4f}};
         s.run(Pilot.spawn(0.5, 90, 0.5, 0, -1)).run(mc -> Pilot.now.open(0, -2, 9));
         for (int i = 0; i < views.length; i++) {
@@ -209,7 +208,7 @@ final class BodyScenes {
                 return Pilot.now.getY() - ground < 1.9;
             }).run(mc -> spotAhead(mc)).run(mc -> SelfTest.startCapture("m_land", 120)).each(42, Pilot::follow);
         done(s);
-        s.run(Pilot.gone()).run(mc -> mc.options.fov().set(70)).run(cmd("gamemode survival @p")).run(mc -> Sky.force = null).run(cmd("tp @p 0.5 {g} 0.5"));
+        s.run(Pilot.gone()).run(mc -> mc.options.fov().set(70)).run(cmd("gamemode survival @p")).run(cmd("tp @p 0.5 {g} 0.5"));
     }
 
     private static void banner(Minecraft mc, int which) {

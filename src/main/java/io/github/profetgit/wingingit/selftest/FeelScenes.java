@@ -1,7 +1,6 @@
 package io.github.profetgit.wingingit.selftest;
 
 import static io.github.profetgit.wingingit.selftest.Scenarios.aim;
-import static io.github.profetgit.wingingit.selftest.Scenarios.calm;
 import static io.github.profetgit.wingingit.selftest.Scenarios.camera;
 import static io.github.profetgit.wingingit.selftest.Scenarios.cmd;
 import static io.github.profetgit.wingingit.selftest.Scenarios.give;
@@ -14,12 +13,10 @@ import static io.github.profetgit.wingingit.selftest.Scenarios.still;
 import static io.github.profetgit.wingingit.selftest.Scenarios.tap;
 import static io.github.profetgit.wingingit.selftest.Scenarios.unhurt;
 
-import io.github.profetgit.wingingit.client.ClientSky;
 import io.github.profetgit.wingingit.client.GlidePose;
 import io.github.profetgit.wingingit.client.WingingItClient;
 import io.github.profetgit.wingingit.flight.Glide;
 import io.github.profetgit.wingingit.flight.GlidePhysics;
-import io.github.profetgit.wingingit.wind.Sky;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -48,16 +45,16 @@ final class FeelScenes {
 
     static void build(Script s, String only) {
         List<Part> parts = List.of(new Part("low", FeelScenes::low), new Part("lake", FeelScenes::lake), new Part("touch", FeelScenes::touch),
-            new Part("brake", FeelScenes::brake), new Part("roll", FeelScenes::roll),
+            new Part("brake", FeelScenes::brake), new Part("roll", FeelScenes::roll), new Part("carve", FeelScenes::carve),
             new Part("ground", FeelScenes::ground), new Part("splash", FeelScenes::splash));
         for (Part part : parts) {
             if (!only.equals("all") && !only.contains(part.name)) continue;
-            s.run(calm()).run(give()).run(heal()).run(cmd("gamerule send_command_feedback false")).run(mc -> mc.options.renderDistance().set(12));
+            s.run(give()).run(heal()).run(cmd("gamerule send_command_feedback false")).run(mc -> mc.options.renderDistance().set(12));
             s.run(mc -> mc.options.chatVisibility().set(net.minecraft.world.entity.player.ChatVisiblity.HIDDEN));
             // the user's own field of view
             s.run(mc -> mc.options.fov().set(80));
             part.scene.accept(s);
-            s.run(look(0, 0)).run(mc -> Sky.force = null).run(cmd("tp @p 0.5 {g} 0.5"));
+            s.run(look(0, 0)).run(cmd("tp @p 0.5 {g} 0.5"));
         }
     }
 
@@ -221,6 +218,39 @@ final class FeelScenes {
         still(s, "turn_eyes");
     }
 
+    /** Left, right, left on the keys in your own eyes: the wing goes over in one sweep. */
+    private static void carve(Script s) {
+        s.run(cmd("tp @p 700.5 {g90} 0.5 0 0")).waitTicks(5).run(camera(CameraType.FIRST_PERSON)).run(tap(true)).waitTicks(2).run(tap(false)).run(look(0, 12)).waitTicks(50)
+            .run(mc -> {
+                low = 100;
+                spun = 0;
+                t = 0;
+                SelfTest.startCapture("carve_eyes", 200);
+            });
+        for (int i = 0; i < 4; i++) {
+            boolean left = i % 2 == 0;
+            s.run(mc -> {
+                mc.options.keyLeft.setDown(left);
+                mc.options.keyRight.setDown(!left);
+            }).each(14, mc -> {
+                log(mc, "carve");
+                GlidePose.Shown now = GlidePose.of(mc.player).at(1);
+                // how far the wing drops back between two turns, and how far over it swings
+                if (++t == 14) far = now.rise();
+                if (t > 14) low = Math.min(low, now.rise());
+                spun = Math.max(spun, Math.abs(now.tilt()));
+            });
+        }
+        s.run(mc -> {
+            mc.options.keyLeft.setDown(false);
+            mc.options.keyRight.setDown(false);
+        });
+        films(s);
+        s.check("the wing stays up between two turns", mc -> low > far - 0.01 ? null : "from " + far + " down to " + low)
+            .check("and doesn't swing past", mc -> spun < 18 ? null : "tilted " + spun);
+        s.check("flew the turns", mc -> open(mc) && server(mc) ? null : "folded");
+    }
+
     // ------------------------------------------------------------------ a free flight
 
     /** The play world's mountain: down its windy side, along the valley, up again, round. */
@@ -235,13 +265,14 @@ final class FeelScenes {
         return s;
     }
 
+    private static final net.minecraft.world.phys.Vec3 EAST = new net.minecraft.world.phys.Vec3(1, 0, 0);
+
     private static void flight(Script s, String name, CameraType view) {
         s.run(mc -> io.github.profetgit.wingingit.client.LocalGlide.close(mc.player)).run(cmd("gamemode survival @p")).run(give()).run(cmd("tp @p 130.5 185 -8241.5")).waitTicks(3)
             .run(mc -> {
-                var w = ClientSky.of(mc.level).wind();
-                mc.player.setYRot((float) Math.toDegrees(Math.atan2(w.x(), -w.z())));
+                mc.player.setYRot((float) Math.toDegrees(Math.atan2(EAST.x, -EAST.z)));
                 mc.player.setXRot(5);
-                mc.player.setDeltaMovement(-w.x() * 0.3, 0.1, -w.z() * 0.3);
+                mc.player.setDeltaMovement(-EAST.x * 0.3, 0.1, -EAST.z * 0.3);
                 t = 0;
             }).run(camera(view)).run(tap(true)).waitTicks(2).run(tap(false)).run(mc -> SelfTest.startCapture(name, 1320));
         s.each(440, FeelScenes::pilot).until("frames", 4000, mc -> !SelfTest.capturing())

@@ -1,6 +1,5 @@
 package io.github.profetgit.wingingit.client;
 
-import io.github.profetgit.wingingit.Config;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -64,7 +63,7 @@ public final class TipThreads {
 
     static void submit(Draw d) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || Config.get().lines.count == 0) return;
+        if (mc.level == null) return;
         float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         Vec3 cam = mc.gameRenderer.mainCamera().position();
         List<TipThreads> out = new ArrayList<>();
@@ -75,7 +74,7 @@ public final class TipThreads {
             if (t.any() && p.distanceToSqr(cam) < 96 * 96) out.add(t);
         }
         if (out.isEmpty()) return;
-        d.glow(WindLines.ART, q -> {
+        d.glow(Threads.ART, q -> {
             for (TipThreads t : out) {
                 // a soft wide glow under a bright core
                 for (boolean left : new boolean[] {true, false}) {
@@ -86,6 +85,8 @@ public final class TipThreads {
             }
         });
     }
+
+    private static final double SOLID_ALL = 0.9;
 
     private void draw(Draw.Quads out, Vec3 cam, float partial, boolean left, double thick, double solid, double near) {
         Vec3 a = null, b = null, last = null;
@@ -114,13 +115,13 @@ public final class TipThreads {
             if (wide < 1e-7) continue;
             double dist = here.length(), old = Mth.clamp(age / KEEP, 0, 1);
             // it is gone before it comes near the eye, or it would be a cable across the view
-            float alpha = (float) Math.min(1, Config.get().lines.alpha * solid * p.strong * Math.pow(1 - old, 1.4) * Mth.clamp(gone / START, 0, 1)
+            float alpha = (float) Math.min(1, SOLID_ALL * solid * p.strong * Math.pow(1 - old, 1.4) * Mth.clamp(gone / START, 0, 1)
                 * Mth.clamp((dist - 2.2) / 3.5, 0, 1) * Mth.clamp((96 - dist) / 30, 0, 1));
-            across = across.scale(WindLines.TALL * WindLines.thin(dist) * thick * (1 - 0.85 * old) / 2 / wide);
+            across = across.scale(Threads.TALL * Threads.thin(dist) * thick * (1 - 0.85 * old) / 2 / wide);
             // the strip must not turn over where the thread runs past the line of sight
             if (across.dot(a.subtract(b)) < 0) across = across.scale(-1);
             Vec3 c = here.add(across), e = here.subtract(across);
-            if (alpha > 0 || alphaO > 0) WindLines.piece(out, a.scale(near), b.scale(near), 0.25f, alphaO, c.scale(near), e.scale(near), 0.25f, alpha);
+            if (alpha > 0 || alphaO > 0) Threads.piece(out, a.scale(near), b.scale(near), 0.25f, alphaO, c.scale(near), e.scale(near), 0.25f, alpha);
             a = c;
             b = e;
             alphaO = alpha;

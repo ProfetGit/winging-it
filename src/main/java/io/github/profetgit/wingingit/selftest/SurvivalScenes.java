@@ -50,7 +50,7 @@ final class SurvivalScenes {
 
     static void build(Script s, String only) {
         if (!only.equals("all") && !only.contains("survival")) return;
-        s.run(Scenarios.calm()).run(Scenarios.cmd("gamerule show_advancement_messages false")).run(Scenarios.cmd("clear @p"))
+        s.run(Scenarios.cmd("gamerule show_advancement_messages false")).run(Scenarios.cmd("clear @p"))
             .run(Scenarios.cmd("advancement revoke @p everything")).run(Scenarios.cmd("recipe take @p *"))
             // gliders fold high up on purpose here; falling is what the mp case "rejoin" looks at
             .run(Scenarios.cmd("gamerule fall_damage false"))

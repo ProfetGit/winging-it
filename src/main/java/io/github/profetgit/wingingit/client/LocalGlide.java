@@ -6,7 +6,6 @@ import io.github.profetgit.wingingit.flight.GlidePhysics;
 import io.github.profetgit.wingingit.net.GlideRequest;
 import io.github.profetgit.wingingit.net.GlideRoll;
 import io.github.profetgit.wingingit.wind.Sky;
-import io.github.profetgit.wingingit.wind.Wind;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -48,6 +47,9 @@ public final class LocalGlide {
     /** Ticks since the feet were last on the ground. */
     private static int off;
 
+    /** The soaring left in you: it outlasts letting go and opening again, only the ground restores it. */
+    private static double vigour = 1;
+
     private LocalGlide() {}
 
     /** A fresh jump press in the air. True when it opened the glider (the elytra then stays shut). */
@@ -65,6 +67,7 @@ public final class LocalGlide {
         sneaking = p.input.keyPresses.shift() ? -1 : 0;
         g.set(true);
         g.flight = new GlidePhysics(v.x, v.y, v.z, p.getYRot());
+        g.flight.vigour = vigour;
         if (off < RUN_UP) g.flight.running();
         ClientPlayNetworking.send(new GlideRequest(true));
         return true;
@@ -90,6 +93,7 @@ public final class LocalGlide {
 
     static void tick(LocalPlayer p) {
         off = p.onGround() ? 0 : off + 1;
+        if (p.onGround()) vigour = 1;
         Glide g = Glide.of(p);
         if (!g.open()) return;
         if (!p.input.keyPresses.shift()) sneaking = 0;
@@ -105,11 +109,15 @@ public final class LocalGlide {
         Sky sky = ClientSky.of(p.level());
         Config.Rules rules = sky.rules();
         double lift = sky.lift(p.getX(), p.getY(), p.getZ(), g.fires.near(p.level(), p.getX(), p.getZ(), Glide.FIRE_RANGE));
-        Wind.Now wind = sky.wind();
-        double push = wind.strength() * rules.drift;
         if (p.zza <= 0) running = false;
         f.step(rules.flight, new GlidePhysics.Input(p.getXRot(), p.getYRot(), running ? 0 : Math.signum(p.zza), -Math.signum(p.xxa),
-            p.hasEffect(MobEffects.SLOW_FALLING)), new GlidePhysics.Air(lift, wind.x() * push, wind.z() * push, under(p), clear(p, f, sky)));
+            p.hasEffect(MobEffects.SLOW_FALLING)), new GlidePhysics.Air(lift, under(p), clear(p, f, sky)));
+
+        vigour = f.vigour;
+        if (f.soared) {
+            f.soared = false;
+            GliderSounds.soar(p);
+        }
 
         Vec3 want = new Vec3(f.vx, f.vy, f.vz).scale(GlidePhysics.DT);
         double water = water(p.level(), p.position().add(want));

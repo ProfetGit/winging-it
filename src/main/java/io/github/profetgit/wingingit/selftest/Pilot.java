@@ -95,7 +95,7 @@ final class Pilot extends RemotePlayer {
         GlidePhysics f = g.flight;
         Vec3 from = position();
         if (g.open() && f != null) {
-            f.step(ClientSky.of(level()).rules().flight, new GlidePhysics.Input(pitch, yaw, forward, -strafe, false), new GlidePhysics.Air(lift, 0, 0));
+            f.step(ClientSky.of(level()).rules().flight, new GlidePhysics.Input(pitch, yaw, forward, -strafe, false), new GlidePhysics.Air(lift));
             setPos(from.add(f.vx * GlidePhysics.DT, f.vy * GlidePhysics.DT, f.vz * GlidePhysics.DT));
             if (getY() <= Scenarios.ground) {
                 setPos(getX(), Scenarios.ground, getZ());

@@ -1,12 +1,15 @@
 package io.github.profetgit.wingingit.flight;
 
+//? if >=1.21 {
+//?}
+import net.minecraft.world.phys.AABB;
 import io.github.profetgit.wingingit.Config;
 import io.github.profetgit.wingingit.WingingIt;
 import io.github.profetgit.wingingit.net.GlideHint;
 import io.github.profetgit.wingingit.net.GlideRoll;
 import io.github.profetgit.wingingit.net.GlideState;
 import io.github.profetgit.wingingit.net.Landed;
-import io.github.profetgit.wingingit.net.WorldWind;
+import io.github.profetgit.wingingit.net.WorldRules;
 import io.github.profetgit.wingingit.wind.Sky;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
@@ -25,7 +28,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.StatFormatter;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.biome.BiomeManager;
 
 /** The server's side: decides who glides, tells everyone who sees them, and keeps falls and the floating kick off. */
 public final class GlideServer {
@@ -79,13 +81,8 @@ public final class GlideServer {
         *///?}
     }
 
-    /** The wind's own seed: hashed, so the world's seed can't be read from it. */
-    static long seed(MinecraftServer server) {
-        return BiomeManager.obfuscateSeed(server.overworld().getSeed() ^ 0x57494E47L);
-    }
-
     public static Sky sky(ServerLevel level) {
-        return SKIES.computeIfAbsent(level, l -> new Sky(l, seed(l.getServer()), Config.get().rules));
+        return SKIES.computeIfAbsent(level, l -> new Sky(l, Config.get().rules));
     }
 
     public static void clear() {
@@ -94,7 +91,7 @@ public final class GlideServer {
     }
 
     public static void welcome(ServerPlayer player) {
-        ServerPlayNetworking.send(player, new WorldWind(seed(player.level().getServer()), Config.toJson(Config.get().rules)));
+        ServerPlayNetworking.send(player, new WorldRules(Config.toJson(Config.get().rules)));
     }
 
     /** Joining: a player who left mid-flight comes back falling, and is not hurt for it for a moment. */
@@ -194,7 +191,7 @@ public final class GlideServer {
         if (sent != Config.generation()) {
             boolean first = sent == -1;
             sent = Config.generation();
-            for (Sky s : SKIES.values()) s.set(seed(server), Config.get().rules);
+            for (Sky s : SKIES.values()) s.set(Config.get().rules);
             if (!first) for (ServerPlayer p : server.getPlayerList().getPlayers()) welcome(p);
         }
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
@@ -234,6 +231,8 @@ public final class GlideServer {
         *///?}
         if (g.ticks % 20 == 0) tell(p, true, false);
         double lift = sky(p.level()).lift(p.getX(), p.getY(), p.getZ(), g.fires.near(p.level(), p.getX(), p.getZ(), Glide.FIRE_RANGE));
+        AABB below = p.getBoundingBox().expandTowards(0, -6, 0);
+        if (moving(p).length() * 20 > 11 && (!p.level().noCollision(p, below) || p.level().containsAnyLiquid(below))) g.watch.skimmed();
         if (g.watch.impossible(p.getX(), p.getY(), p.getZ(), lift)) {
             WingingIt.LOG.info("{} climbed without rising air; glider folded", p.getPlainTextName());
             close(p, true);

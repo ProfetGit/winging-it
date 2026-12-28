@@ -6,7 +6,7 @@ import io.github.profetgit.wingingit.compat.Emf;
 import io.github.profetgit.wingingit.flight.Glide;
 import io.github.profetgit.wingingit.net.GlideRoll;
 import io.github.profetgit.wingingit.net.GlideState;
-import io.github.profetgit.wingingit.net.WorldWind;
+import io.github.profetgit.wingingit.net.WorldRules;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
@@ -46,7 +46,7 @@ public final class WingingItClient implements ClientModInitializer {
             if (ctx.client().level != null && ctx.client().level.getEntity(msg.player()) instanceof Player p && p != ctx.client().player)
                 GlidePose.of(p).roll(p, msg.right() ? 1 : -1);
         }));
-        ClientPlayNetworking.registerGlobalReceiver(WorldWind.TYPE, (msg, ctx) -> ctx.client().execute(() -> ClientSky.set(msg.seed(), Config.rules(msg.rules()))));
+        ClientPlayNetworking.registerGlobalReceiver(WorldRules.TYPE, (msg, ctx) -> ctx.client().execute(() -> ClientSky.set(Config.rules(msg.rules()))));
         ClientEntityEvents.ENTITY_LOAD.register((entity, level) -> {
             if (entity instanceof Player p && EARLY.remove(p.getId())) Glide.of(p).set(true);
         });
@@ -68,7 +68,6 @@ public final class WingingItClient implements ClientModInitializer {
         WorldRenderEvents.AFTER_TRANSLUCENT.register(ctx -> {
             var buffers = (MultiBufferSource.BufferSource) ctx.consumers();
             Draw d = new Draw(ctx.matrixStack(), new SubmitNodeCollector(buffers));
-            WindLines.submit(d);
             TipThreads.submit(d);
             Wake.submit(d);
             buffers.endBatch();
@@ -77,10 +76,10 @@ public final class WingingItClient implements ClientModInitializer {
         *///?}
         Hint.init();
         LandingCard.init();
+        ChargeBar.init();
         //? if >=26.1 {
         LevelRenderEvents.COLLECT_SUBMITS.register(ctx -> {
             Draw d = new Draw(ctx.poseStack(), ctx.submitNodeCollector());
-            WindLines.submit(d);
             TipThreads.submit(d);
             Wake.submit(d);
         });
@@ -106,7 +105,6 @@ public final class WingingItClient implements ClientModInitializer {
     private static void tick(Minecraft mc) {
         Config.poll();
         if (mc.level == null || mc.player == null) {
-            WindLines.clear();
             Puffs.clear();
             return;
         }
@@ -123,6 +121,5 @@ public final class WingingItClient implements ClientModInitializer {
         }
         LocalGlide.tick(mc.player);
         FlightView.tick(mc.player);
-        WindLines.tick(mc);
     }
 }

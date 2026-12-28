@@ -10,7 +10,7 @@ import io.github.profetgit.wingingit.WingingIt;
 import io.github.profetgit.wingingit.client.Draw;
 import io.github.profetgit.wingingit.client.GlidePose;
 import io.github.profetgit.wingingit.client.GliderMesh;
-import io.github.profetgit.wingingit.client.WindLines;
+import io.github.profetgit.wingingit.client.Threads;
 import io.github.profetgit.wingingit.item.GliderItem;
 import java.util.List;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -23,7 +23,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * What the previews share: a window of 198 x 150 in a pool of light, a side-on camera over a few blocks, the player with
- * the real wing, the mod's own wind strokes, and the one line that says an option is off.
+ * the real wing, streaks of passing air, and the one line that says an option is off.
  */
 abstract class Scene extends Preview {
     static final int W = 198, H = 150, FULL = 0xF000F0;
@@ -189,7 +189,7 @@ abstract class Scene extends Preview {
     }
 
     /**
-     * One wind stroke as the world draws it: the mod's own art laid along a path, its head {@code head} blocks along.
+     * One streak of passing air: the mod's own art laid along a path, its head {@code head} blocks along.
      * {@code eye} is the direction to the camera.
      */
     static void stroke(PoseStack ps, SubmitNodeCollector out, Path path, double length, double head, boolean brief, double pixel,
@@ -205,14 +205,14 @@ abstract class Scene extends Preview {
             Vec3 at = path.at(s), along = path.at(s + 0.2).subtract(path.at(s - 0.2));
             Vec3 across = along.cross(eye).normalize();
             if (across.y < 0) across = across.scale(-1);
-            across = across.scale(WindLines.TALL * THREAD * pixel / 2);
+            across = across.scale(Threads.TALL * THREAD * pixel / 2);
             top[i] = at.add(across);
             bottom[i] = at.subtract(across);
             u[i] = (float) Math.clamp((s - tail) / long_, 0, 1);
             double ends = Math.min(1, Math.min(s / 1.5, (length - s) / 1.5));
             a[i] = (float) (alpha * Math.max(0, ends));
         }
-        Stage3d.flat(ps, out, WindLines.ART, q -> {
+        Stage3d.flat(ps, out, Threads.ART, q -> {
             for (int i = 0; i < n; i++) {
                 int j = i + 1, ci = ARGB.colorFromFloat(a[i], 1, 1, 1), cj = ARGB.colorFromFloat(a[j], 1, 1, 1);
                 // both ways round: whichever faces the eye is the one drawn

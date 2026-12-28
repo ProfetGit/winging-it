@@ -5,12 +5,9 @@ import io.github.profetgit.wingingit.client.LandingCard;
 import io.github.profetgit.wingingit.WingingIt;
 import io.github.profetgit.wingingit.client.ClientSky;
 import io.github.profetgit.wingingit.client.GlidePose;
-import io.github.profetgit.wingingit.client.WindLines;
 import io.github.profetgit.wingingit.client.WingingItClient;
 import io.github.profetgit.wingingit.flight.Glide;
 import io.github.profetgit.wingingit.flight.GlidePhysics;
-import io.github.profetgit.wingingit.wind.Sky;
-import io.github.profetgit.wingingit.wind.Wind;
 import java.util.Locale;
 import java.util.function.Consumer;
 import net.fabricmc.loader.api.FabricLoader;
@@ -42,7 +39,6 @@ final class Scenarios {
         if (only.equals("all") || only.contains("rules")) rules(s);
         if (only.equals("all") || only.contains("glide")) glide(s);
         if (only.equals("all") || only.contains("campfire")) campfire(s);
-        if (only.equals("all") || only.contains("ridge")) ridge(s);
         AirScenes.build(s, only);
         BodyScenes.build(s, only);
         FeelScenes.build(s, only);
@@ -55,7 +51,7 @@ final class Scenarios {
     private static void smoke(Script s) {
         s.check("mod loaded", mc -> FabricLoader.getInstance().isModLoaded("wingingit") ? null : "wingingit not loaded")
             .check("player alive", mc -> mc.player.isAlive() ? null : "player not alive")
-            .check("wind known", mc -> ClientSky.known() ? null : "no wind from the server")
+            .check("rules known", mc -> ClientSky.known() ? null : "no rules from the server")
             .run(give())
             .waitTicks(20);
         still(s, "smoke");
@@ -64,7 +60,7 @@ final class Scenarios {
     // ------------------------------------------------------------------ opening and closing
 
     private static void rules(Script s) {
-        s.run(calm()).run(give());
+        s.run(give());
         // holding jump from the ground never opens it
         s.run(mc -> mc.options.keyJump.setDown(true)).run(mc -> aloft = 0)
             .each(40, mc -> aloft += open(mc) ? 1 : 0)
@@ -125,7 +121,7 @@ final class Scenarios {
     // ------------------------------------------------------------------ 60 blocks up, no lift
 
     private static void glide(Script s) {
-        s.run(calm()).run(give());
+        s.run(give());
         launch(s);
         s.check("opens off the edge", mc -> open(mc) ? null : "still folded").run(cmd("tick rate 60"));
         land(s);
@@ -172,7 +168,7 @@ final class Scenarios {
     // ------------------------------------------------------------------ flat ground, a campfire
 
     private static void campfire(Script s) {
-        s.run(calm()).run(give()).run(heal())
+        s.run(give()).run(heal())
             .run(cmd("tp @p 200.5 {g} 200.5 0 0")).waitTicks(30)
             .run(cmd("setblock 200 {g} 203 campfire")).run(cmd("tp @p 200.5 {g} 195.5 0 -18")).waitTicks(140);
         still(s, "campfire");
@@ -199,64 +195,6 @@ final class Scenarios {
         still(s, "over_fire");
         s.run(look(90, 0)).run(cmd("tick rate 60")).until("landing", 1500, mc -> !open(mc)).run(cmd("tick rate 20")).waitTicks(5)
             .check("campfire landing doesn't hurt", unhurt());
-    }
-
-    // ------------------------------------------------------------------ a cliff in the wind
-
-    private static void ridge(Script s) {
-        s.run(mc -> Sky.force = new Wind.Now(1, 0, 6)).run(give()).run(heal())
-            .run(cmd("tp @p 400.5 {g} 0.5")).waitTicks(60);
-        for (int y = 0; y < 60; y += 10) {
-            for (int z = -90; z < 90; z += 60)
-                s.run(cmd("fill 420 {g" + y + "} " + z + " 440 {g" + (y + 9) + "} " + (z + 59) + " stone")).waitTicks(2);
-        }
-        s.run(cmd("fill 411 {g14} -1 413 {g14} 1 glass")).run(cmd("tp @p 385.5 {g} 0.5 -90 -20")).waitTicks(140);
-        still(s, "ridge_from_below");
-        s.run(cmd("tp @p 412.5 {g15} 0.5 -20 10")).waitTicks(120);
-        still(s, "ridge_ledge");
-        clip(s, "ridge_ledge_clip");
-        s.check("lines climb at the cliff", mc -> {
-            double v = WindLines.slope(new Vec3(412, ground + 25, 0), 45);
-            return v > 0.25 ? null : "mean slope " + v + " of " + WindLines.count();
-        });
-        s.run(mc -> {
-                start = mc.player.position();
-                top = jolt = lastLift = 0;
-                aloft = 0;
-                best = 1;
-                mc.options.keyUp.setDown(true);
-                mc.player.setYRot(0);
-            })
-            .until("the edge", 60, mc -> !mc.player.onGround()).waitTicks(2)
-            .run(tap(true)).waitTicks(2).run(tap(false)).run(mc -> mc.options.keyUp.setDown(false))
-            .check("opens off the ledge", mc -> open(mc) ? null : "still folded");
-        s.each(160, Scenarios::soar);
-        still(s, "ridge_flying");
-        s.run(mc -> SelfTest.startCapture("ridge_inside", 120)).each(50, Scenarios::soar);
-        s.run(camera(CameraType.THIRD_PERSON_BACK)).each(20, Scenarios::soar);
-        still(s, "ridge_flying_3p");
-        s.run(camera(CameraType.FIRST_PERSON)).run(cmd("tick rate 60")).each(1600, Scenarios::soar).run(cmd("tick rate 20"))
-            .check("ridge climbs 40 blocks", mc -> top >= 40 ? null : "rose " + top)
-            .check("lift changes gently", mc -> jolt <= 0.3 ? null : "changed " + jolt + " in a tick")
-            .check("still flying", mc -> open(mc) && server(mc) ? null : "folded after " + aloft + " ticks")
-            .run(mc -> WingingItClient.LOG.info("[selftest] ridge rose {} jolt {}", top, jolt));
-        still(s, "ridge_top");
-        s.run(mc -> Sky.force = null).run(cmd("tp @p 0.5 {g} 0.5"));
-    }
-
-    /** Back and forth along the cliff's windy side, turning away from it at each end. */
-    static void soar(Minecraft mc) {
-        if (!open(mc)) return;
-        aloft++;
-        Player p = mc.player;
-        if (p.getZ() > 50) best = -1;
-        if (p.getZ() < -50) best = 1;
-        double dx = Math.clamp((410 - p.getX()) * 0.8 - 1.5, -6, 6);
-        aim(p, Math.toDegrees(Math.atan2(-dx, best * 10)), -4);
-        top = Math.max(top, p.getY() - start.y);
-        GlidePhysics f = Glide.of(p).flight;
-        if (f.caught() && aloft > 15) jolt = Math.max(jolt, Math.abs(f.lift - lastLift));
-        lastLift = f.lift;
     }
 
     /** Round a point, slowly. */
@@ -424,10 +362,6 @@ final class Scenarios {
 
     static Consumer<Minecraft> camera(CameraType type) {
         return mc -> mc.options.setCameraType(type);
-    }
-
-    static Consumer<Minecraft> calm() {
-        return mc -> Sky.force = Wind.Now.CALM;
     }
 
     static Consumer<Minecraft> give() {

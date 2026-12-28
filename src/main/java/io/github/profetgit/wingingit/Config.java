@@ -14,7 +14,7 @@ import net.fabricmc.loader.api.FabricLoader;
 
 /**
  * {@code config/wingingit.json}, re-read while the game runs when the file changes. Unknown keys stay, missing or bad
- * ones get their defaults. {@link Rules} are the server's to decide and go to every client; {@link Lines} are yours.
+ * ones get their defaults. {@link Rules} are the server's to decide and go to every client; {@link View} is yours.
  */
 public final class Config {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -24,19 +24,8 @@ public final class Config {
         /** Speeds and sink in blocks per second, turn in degrees per second. */
         public GlidePhysics.Tuning flight = new GlidePhysics.Tuning();
         public Lift.Tuning lift = new Lift.Tuning();
-        /** Times the wind's strength, and the share of it that carries a glider along. */
-        public double wind = 1, drift = 0.25;
         /** Flying wears the glider out. */
         public boolean wear = true;
-    }
-
-    public static final class Lines {
-        /**
-         * Most lines at once along the land (0 = off; fires and warm air have a few of their own), how far away they show, how
-         * solid, and how big one drawn pixel is (1 = a block's pixel).
-         */
-        public int count = 12;
-        public double range = 48, alpha = 0.9, size = 1;
     }
 
     /** What only this player sees and hears. */
@@ -53,11 +42,10 @@ public final class Config {
         public double sound = 1;
     }
 
-    /** Goes up when default numbers change; an older file then takes the new ones: flight and lift from 4, wind lines from 3. */
-    private static final int VERSION = 4;
+    /** Goes up when default numbers change; an older file then takes the new ones. */
+    private static final int VERSION = 6;
     public int version = VERSION;
     public Rules rules = new Rules();
-    public Lines lines = new Lines();
     public View view = new View();
 
     private static volatile Config current = new Config();
@@ -94,8 +82,7 @@ public final class Config {
             stamp = modified();
             return;
         }
-        if (c.rules == null || c.version < 4) c.rules = new Rules();
-        if (c.lines == null || c.version < 3) c.lines = new Lines();
+        if (c.rules == null || c.version < VERSION) c.rules = new Rules();
         c.version = VERSION;
         sane(c.rules);
         if (c.view == null) c.view = new View();
@@ -103,10 +90,6 @@ public final class Config {
         c.view.wing = range(c.view.wing, 0, 1, 1);
         c.view.lean = range(c.view.lean, 0, 1, 1);
         c.view.sound = range(c.view.sound, 0, 1, 1);
-        c.lines.count = Math.clamp(c.lines.count, 0, 200);
-        c.lines.range = range(c.lines.range, 8, 128, 48);
-        c.lines.alpha = range(c.lines.alpha, 0, 1, 0.9);
-        c.lines.size = range(c.lines.size, 0.25, 4, 1);
         generation++;
         write(GSON.toJsonTree(c).getAsJsonObject(), raw);
         // tests run a server on other rules without touching its file
@@ -138,19 +121,9 @@ public final class Config {
         f.diveSink = range(f.diveSink, f.sink, 40, Math.max(d.diveSink, f.sink));
         f.turn = range(f.turn, 5, 360, d.turn);
         Lift.Tuning l = r.lift == null ? r.lift = new Lift.Tuning() : r.lift, e = new Lift.Tuning();
-        l.ridge = range(l.ridge, 0, 20, e.ridge);
-        l.reach = range(l.reach, 1, 256, e.reach);
-        l.lee = range(l.lee, 0, 5, e.lee);
         l.fire = range(l.fire, 0, 20, e.fire);
         l.fireHeight = range(l.fireHeight, 1, 128, e.fireHeight);
         l.hayHeight = range(l.hayHeight, 1, 128, e.hayHeight);
-        l.warm = range(l.warm, 0, 20, e.warm);
-        l.warmHeight = range(l.warmHeight, 16, 256, e.warmHeight);
-        l.hot = range(l.hot, 0, 20, e.hot);
-        l.hotHeight = range(l.hotHeight, 1, 64, e.hotHeight);
-        l.lakeHeight = range(l.lakeHeight, 1, 64, e.lakeHeight);
-        r.wind = range(r.wind, 0, 5, 1);
-        r.drift = range(r.drift, 0, 1, 0.25);
     }
 
     private static double range(double v, double lo, double hi, double other) {

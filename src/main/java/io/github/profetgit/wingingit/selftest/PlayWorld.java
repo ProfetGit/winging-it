@@ -1,9 +1,6 @@
 package io.github.profetgit.wingingit.selftest;
 
-import io.github.profetgit.wingingit.client.ClientSky;
 import io.github.profetgit.wingingit.client.WingingItClient;
-import io.github.profetgit.wingingit.wind.Lift;
-import io.github.profetgit.wingingit.wind.Wind;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -16,7 +13,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -37,16 +33,19 @@ final class PlayWorld {
 
     private PlayWorld() {}
 
-    /** The wind of a world seed, the way GlideServer makes it. */
-    private static long wind(long world) {
-        return BiomeManager.obfuscateSeed(world ^ 0x57494E47L);
+    /** The way a player at the start faces away from: the slope climbs towards here. */
+    private record Way(double x, double z) {
+        static Way of(long world) {
+            double a = new java.util.Random(world).nextDouble() * Math.PI * 2;
+            return new Way(Math.cos(a), Math.sin(a));
+        }
     }
 
     static Script build(Script s) {
         int skip = Integer.getInteger("wingingit.selftest.skip", 0);
         s.run(mc -> {
-                seed = seed(skip);
-                WingingItClient.LOG.info("[selftest] probe seed {} wind {}", seed, Wind.at(wind(seed), 0));
+                seed = skip + 1;
+                WingingItClient.LOG.info("[selftest] probe seed {}", seed);
                 TestCompat.createNormalWorld(mc, "mountain", seed);
             })
             .until("world to load", 4000, mc -> mc.player != null && mc.level != null && mc.gui.screen() == null)
@@ -70,39 +69,8 @@ final class PlayWorld {
         }
         s.run(mc -> mc.player.setYRot(yaw + 90)).run(mc -> mc.player.setXRot(-8)).waitTicks(80);
         Scenarios.clip(s, "mountain_clip");
-        s.check("rising air ahead", mc -> {
-            Vec3 v = Vec3.directionFromRotation(0, yaw);
-            double best = 0;
-            for (int d = 4; d <= 60; d += 4) best = Math.max(best, ClientSky.of(mc.level).ridge(start.getX() + v.x * d, start.getY() + 2, start.getZ() + v.z * d));
-            WingingItClient.LOG.info("[selftest] probe best lift ahead {}", best);
-            return best > 1.5 ? null : "best " + best;
-        });
-        // the way up must be there: air that rises faster than the wing sinks, 40 above the start, within a short flight
-        s.check("a climb of 40 is there", mc -> {
-            double high = 0;
-            Vec3 v = Vec3.directionFromRotation(0, yaw);
-            for (int k = -120; k <= 120; k += 6) for (int d = -30; d <= 30; d += 6) for (int up = 0; up <= 90; up += 5)
-                if (up > high && ClientSky.of(mc.level).ridge(start.getX() + v.x * d - v.z * k, start.getY() + up, start.getZ() + v.z * d + v.x * k) > 1.8) high = up;
-            WingingItClient.LOG.info("[selftest] probe air climbs to {} above the start", high);
-            return high >= 45 ? null : "only " + high;
-        });
         return s.run(Scenarios.cmd("save-all flush")).waitTicks(60);
     }
-
-    /** A seed whose wind blows well and turns little in the first 20 minutes. */
-    private static long seed(int skip) {
-        for (long s = 1; s < 3_000_000; s++) {
-            Wind.Now a = Wind.at(wind(s), 0);
-            boolean good = true;
-            for (int t = 0; t <= 24_000 && good; t += 2_000) {
-                Wind.Now b = Wind.at(wind(s), t);
-                good = b.strength() > 5 && a.x() * b.x() + a.z() * b.z() > Math.cos(Math.toRadians(25));
-            }
-            if (good && skip-- == 0) return s;
-        }
-        throw new IllegalStateException("no seed with a steady wind");
-    }
-
 
     private static int base(ServerLevel level, Map<Long, Integer> seen, double x, double z) {
         int bx = Math.floorDiv((int) x, 8) * 8, bz = Math.floorDiv((int) z, 8) * 8;
@@ -111,15 +79,12 @@ final class PlayWorld {
     }
 
     /**
-     * From the terrain noise alone: a place on a windy slope, well above the valley in front, with rising air along the
-     * slope both ways and ground behind it at least 35 higher, so a climb of 40 is there to be found.
+     * From the terrain noise alone: a place on a slope, well above the valley in front, with ground behind it at least 35 higher, so a climb of 40 is there to be found.
      */
     private static void search(MinecraftServer server) {
         ServerLevel level = server.overworld();
-        Wind.Now w = Wind.at(wind(seed), 0);
+        Way w = Way.of(seed);
         Map<Long, Integer> seen = new HashMap<>();
-        Lift.Tuning t = new Lift.Tuning();
-        Lift.Ground ground = (x, z) -> base(level, seen, x, z);
         long until = System.nanoTime() + 45_000_000_000L;
         spots = new ArrayList<>();
         for (int ring = 0; ring < 130 && System.nanoTime() < until; ring++)
@@ -132,15 +97,13 @@ final class PlayWorld {
                     int front = base(level, seen, x - w.x() * 48, z - w.z() * 48), back = -99;
                     for (int d = 16; d <= 64; d += 16) back = Math.max(back, base(level, seen, x + w.x() * d, z + w.z() * d));
                     if (y - front < 30 || back - y < 25) continue;
-                    double along = 0;
                     int crest = 0;
                     for (int k = -6; k <= 6; k++) {
                         double px = x - w.x() * 10 - w.z() * k * 16, pz = z - w.z() * 10 + w.x() * k * 16;
-                        along += Lift.ridge(t, ground, w, px, y, pz);
                         for (int d = 8; d <= 40; d += 16) crest = Math.max(crest, base(level, seen, px + w.x() * d, pz + w.z() * d));
                     }
                     if (crest - y < 35 || !bare(level, w, x, y, z)) continue;
-                    spots.add(new Spot(x, y, z, along / 13 + Math.min(2, (y - front) / 40.0)));
+                    spots.add(new Spot(x, y, z, Math.min(2, (y - front) / 40.0)));
                 }
         spots.sort(Comparator.comparingDouble(p -> -p.score));
         WingingItClient.LOG.info("[selftest] probe {} spots, best {}", spots.size(), spots.isEmpty() ? null : spots.subList(0, Math.min(3, spots.size())));
@@ -151,7 +114,7 @@ final class PlayWorld {
         Biomes.CHERRY_GROVE, Biomes.SNOWY_PLAINS, Biomes.WINDSWEPT_SAVANNA, Biomes.SAVANNA_PLATEAU);
 
     /** Open mountain land here, in front and along the slope: no forest in the way of the view or the wing. */
-    private static boolean bare(ServerLevel level, Wind.Now w, int x, int y, int z) {
+    private static boolean bare(ServerLevel level, Way w, int x, int y, int z) {
         int open = 0;
         for (int k = -2; k <= 2; k++)
             for (int d = -48; d <= 32; d += 40) {
@@ -166,7 +129,7 @@ final class PlayWorld {
     /** In the finished land: solid footing with a clear drop on the windward side. */
     private static void settle(MinecraftServer server) {
         ServerLevel level = server.overworld();
-        Wind.Now w = Wind.at(wind(seed), 0);
+        Way w = Way.of(seed);
         Spot c = spots.get(0);
         double best = -1e9;
         for (int dx = -56; dx <= 56; dx += 2)

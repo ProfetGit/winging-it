@@ -23,6 +23,11 @@ public final class GlideWatch {
         surplus = given = 0;
     }
 
+    /** A tick fast and low, which charges a soar. */
+    public void skimmed() {
+        given += 0.45;
+    }
+
     /** Every tick with the position and the rising air there; true when the flight can't be real. */
     public boolean impossible(double px, double py, double pz, double lift) {
         given += Math.max(0, lift) * GlidePhysics.DT;
