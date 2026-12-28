@@ -1,28 +1,24 @@
-![Winging It](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/banner.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/banner.webp" alt="Winging It"></p>
 
-**Winging It** is a wool glider. Jump off a cliff, open it in mid-air and ride the wind: cliffs, warm ground, campfires and lava push you higher, and white wind strokes show you where. For Minecraft 26.4.1, 26.3, 1.21.1 and 1.20.1 on Fabric, needed on the server and on every client.
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/tags.webp" alt="Fabric. Minecraft 1.20.1, 1.21.1, 26.3 and 26.4.1."></p>
 
-![Fabric. Minecraft 1.20.1, 1.21.1, 26.3 and 26.4.1.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/tags.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/hero.webp" alt="Jump off a cliff, press jump again in mid-air, and the glider opens. Look where you want to go."></p>
 
-![Jump off a cliff, press jump again in mid-air, and the glider opens. The wind hitting the cliff lifts you above it.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/hero.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/desc/title-features.webp" alt="Features"></p>
 
-![Features](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/desc/title-features.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/soar.webp" alt="Fly fast and low to fill a small bar, then look up and soar back into the sky."></p>
 
-![Through your own eyes: white wind strokes show where air rises, on a cliff and inside warm air.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/eyes.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/moves.webp" alt="Press jump in flight for a barrel roll. A light touch on water only makes you skip. Open late in a long fall and it still saves you."></p>
 
-![Circle up in warm air over deserts and badlands on sunny days.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/warm.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/camp.webp" alt="Open over a campfire and rise on its heat. A hay bale under the fire sends you higher."></p>
 
-![Cliffs and slopes that face the wind lift you. So do lava and magma, in the Nether too. Storms bring gusts.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/sources.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/land.webp" alt="Hold back to slow down, land on your feet and run on. The glider here is dyed red."></p>
 
-![Open over a campfire and rise on its heat. A hay bale under the fire sends you higher.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/camp.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/care.webp" alt="Dye the wool quilt wing in 16 colours, or craft it with a banner and fly your own design. It wears out; mend it with wool. Friends see you fly, and the server sets the rules."></p>
 
-![Hold back to slow down, land on your feet and run on. The glider here is dyed red.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/land.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/desc/title-settings.webp" alt="Settings"></p>
 
-![Dye the wool quilt wing in 16 colours. It wears out; mend it with wool. Friends see you fly, and the server sets the rules.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/care.webp)
-
-![Settings](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/desc/title-settings.webp)
-
-![The settings screen: wind lines, sounds and view, each with a preview. Servers set the flight rules.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/settings.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/settings.webp" alt="The settings screen: view, sounds and tips, each with a preview. Servers set the flight rules."></p>
 
 **Recipe:** three wool on top, then string, stick, string, then one more stick under the middle.
 
@@ -32,10 +28,10 @@
 
 Mod by **Profet**, developed with the help of an AI assistant.
 
-![More from Profet](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/desc/title-more-from-profet.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/desc/title-more-from-profet.webp" alt="More from Profet"></p>
 
 <!-- promo:start -->
-<p align="center">
+<p style="text-align: center">
 <a href="https://www.curseforge.com/minecraft/mc-mods/travelers-lantern"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/promo/travelers-lantern.webp" alt="Traveler's Lantern: Your light. Hands free. Client or server." width="414"></a>
 <a href="https://www.curseforge.com/minecraft/mc-mods/tidy-pockets"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/promo/tidy-pockets.webp" alt="Tidy Pockets: One click. All sorted. Client side." width="414"></a>
 <br>
@@ -44,14 +40,16 @@ Mod by **Profet**, developed with the help of an AI assistant.
 </p>
 <!-- promo:end -->
 
-![Support](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/desc/title-support.webp)
-
-<p align="center">
-<a href="https://ko-fi.com/profetgit"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/kofi-banner.webp" alt="Support me on Ko-fi: every coffee fuels the next update" width="836"></a>
-</p>
-
-![License](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/desc/title-license.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/desc/title-license.webp" alt="License"></p>
 
 All rights reserved. Free on any server. Modpacks: credit Profet and link here. No re-uploading or selling. Not an official Minecraft product. [Full license](https://github.com/ProfetGit/winging-it/blob/main/LICENSE)
 
-![](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/desc/divider.webp)
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/desc/title-support.webp" alt="Support"></p>
+
+<p style="text-align: center">
+<a href="https://ko-fi.com/profetgit"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/kofi-banner.webp" alt="Support me on Ko-fi: every coffee fuels the next update" width="836"></a>
+</p>
+
+**More from Profet:** [GitHub](https://github.com/ProfetGit/winging-it) (source and issues) · [Ko-fi](https://ko-fi.com/profetgit)
+
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/desc/divider.webp" alt=""></p>

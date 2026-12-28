@@ -1,28 +1,24 @@
 ![Winging It](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/banner.webp)
 
-**Winging It** is a wool glider. Jump off a cliff, open it in mid-air and just fly: skim low and fast, then look up to soar. Campfires lift you off flat ground. For Minecraft 26.4.1, 26.3, 1.21.1 and 1.20.1 on Fabric, needed on the server and on every client.
-
 ![Fabric. Minecraft 1.20.1, 1.21.1, 26.3 and 26.4.1.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/tags.webp)
 
-![Jump off a cliff, press jump again in mid-air, and the glider opens. The wind hitting the cliff lifts you above it.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/hero.webp)
+![Jump off a cliff, press jump again in mid-air, and the glider opens. Look where you want to go.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/hero.webp)
 
 ![Features](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/desc/title-features.webp)
 
-![Through your own eyes: white wind strokes show where air rises, on a cliff and inside warm air.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/eyes.webp)
+![Fly fast and low to fill a small bar, then look up and soar back into the sky.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/soar.webp)
 
-![Circle up in warm air over deserts and badlands on sunny days.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/warm.webp)
-
-![Cliffs and slopes that face the wind lift you. So do lava and magma, in the Nether too. Storms bring gusts.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/sources.webp)
+![Press jump in flight for a barrel roll. A light touch on water only makes you skip. Open late in a long fall and it still saves you.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/moves.webp)
 
 ![Open over a campfire and rise on its heat. A hay bale under the fire sends you higher.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/camp.webp)
 
 ![Hold back to slow down, land on your feet and run on. The glider here is dyed red.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/land.webp)
 
-![Dye the wool quilt wing in 16 colours. It wears out; mend it with wool. Friends see you fly, and the server sets the rules.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/care.webp)
+![Dye the wool quilt wing in 16 colours, or craft it with a banner and fly your own design. It wears out; mend it with wool. Friends see you fly, and the server sets the rules.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/care.webp)
 
 ![Settings](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/desc/title-settings.webp)
 
-![The settings screen: wind lines, sounds and view, each with a preview. Servers set the flight rules.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/settings.webp)
+![The settings screen: view, sounds and tips, each with a preview. Servers set the flight rules.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/settings.webp)
 
 **Recipe:** three wool on top, then string, stick, string, then one more stick under the middle.
 
