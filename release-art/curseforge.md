@@ -1,6 +1,6 @@
 <p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/banner.webp" alt="Winging It"></p>
 
-<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/tags.webp" alt="Fabric. Minecraft 1.20.1, 1.21.1, 26.3 and 26.4.1."></p>
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/tags-3f87d204.webp" alt="Fabric. Minecraft 1.20.1, 1.21.1 and 26.4.1."></p>
 
 <p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/hero.webp" alt="Jump off a cliff, press jump again in mid-air, and the glider opens. Look where you want to go."></p>
 

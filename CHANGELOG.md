@@ -2,7 +2,7 @@
 
 ## 1.0.9 — 2026-12-28
 
-First release, for Fabric on Minecraft 26.4.1, 26.3, 1.21.1 and 1.20.1. Needed on the server and on every player's game, with Fabric API.
+First release, for Fabric on Minecraft 26.4.1, 1.21.1 and 1.20.1. Needed on the server and on every player's game, with Fabric API.
 
 - A wool glider. Craft it from three wool, two string and two sticks. Jump off something, press jump again in mid-air and it opens.
 - Look to steer. Dive for speed and pull up to swoop back into the sky. Back slows you down for landing, sneak lets go.

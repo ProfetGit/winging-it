@@ -1,6 +1,6 @@
 ![Winging It](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/banner.webp)
 
-![Fabric. Minecraft 1.20.1, 1.21.1, 26.3 and 26.4.1.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/tags.webp)
+![Fabric. Minecraft 1.20.1, 1.21.1 and 26.4.1.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/tags-3f87d204.webp)
 
 ![Jump off a cliff, press jump again in mid-air, and the glider opens. Look where you want to go.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/hero.webp)
 

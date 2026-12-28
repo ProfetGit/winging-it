@@ -7,8 +7,8 @@
     "headline": ["#FFF7E3", "#FFF7E3", "#F2E2C0", "#F2E2C0", "#F2E2C0", "#DDBE8C", "#DDBE8C", "#DDBE8C", "#C89A62", "#C89A62"]
   },
   "tags": {
-    "rows": [["FABRIC"], ["1.20.1", "1.21.1", "26.3", "26.4.1"]],
-    "alt": "Fabric. Minecraft 1.20.1, 1.21.1, 26.3 and 26.4.1."
+    "rows": [["FABRIC"], ["1.20.1", "1.21.1", "26.4.1"]],
+    "alt": "Fabric. Minecraft 1.20.1, 1.21.1 and 26.4.1."
   },
   "clips": [
     {"id": "hero", "take": "media/Showcase/out/wi_hero/wi_hero.mp4", "start": 1.2, "end": 5.95, "crop": [1824, 1027, 48, 0],
