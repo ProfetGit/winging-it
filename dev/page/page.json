@@ -11,16 +11,16 @@
     "alt": "Fabric. Minecraft 1.20.1, 1.21.1, 26.3 and 26.4.1."
   },
   "clips": [
-    {"id": "hero", "take": "media/Showcase/out/wi_hero/wi_hero.mp4", "start": 1.2, "end": 7.0, "crop": [1824, 1027, 48, 26],
+    {"id": "hero", "take": "media/Showcase/out/wi_hero/wi_hero.mp4", "start": 1.2, "end": 5.95, "crop": [1824, 1027, 48, 0],
      "title": "JUMP OFF AND JUST FLY", "sub": "PRESS JUMP AGAIN IN MID-AIR TO OPEN.",
      "alt": "Jump off a cliff, press jump again in mid-air, and the glider opens. Look where you want to go."},
-    {"id": "soar", "take": "media/Showcase/out/wi_soar/wi_soar.mp4", "start": 1.0, "end": 7.0, "crop": [1824, 1027, 48, 26],
+    {"id": "soar", "take": "media/Showcase/out/wi_soar/wi_soar.mp4", "start": 1.6, "end": 7.5, "crop": [1824, 1027, 48, 53],
      "title": "SKIM LOW THEN SOAR", "sub": "FLY FAST AND LOW. THEN LOOK UP.",
      "alt": "Fly fast and low to fill a small bar, then look up and soar back into the sky."},
     {"id": "camp", "take": "media/Showcase/out/wi_camp/wi_camp.mp4", "start": 0.7, "end": 5.9, "crop": [1600, 901, 160, 90],
      "title": "A CAMPFIRE IS A LIFT", "sub": "PUT HAY UNDER IT TO GO HIGHER.",
      "alt": "Open over a campfire and rise on its heat. A hay bale under the fire sends you higher."},
-    {"id": "land", "take": "media/Showcase/out/wi_land/wi_land.mp4", "start": 1.0, "end": 5.9, "crop": [1824, 1027, 48, 0],
+    {"id": "land", "take": "media/Showcase/out/wi_land/wi_land.mp4", "start": 1.0, "end": 5.6, "crop": [1824, 1027, 48, 53],
      "title": "FLARE AND LAND ON YOUR FEET", "sub": "HOLD BACK TO SLOW DOWN. THEN RUN ON.",
      "alt": "Hold back to slow down, land on your feet and run on. The glider here is dyed red."}
   ],

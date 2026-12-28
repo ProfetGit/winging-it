@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.7 — 2026-12-28
+## 1.0.8 — 2026-12-28
 
 First release, for Fabric on Minecraft 26.4.1, 26.3, 1.21.1 and 1.20.1. Needed on the server and on every player's game, with Fabric API.
 

@@ -22,7 +22,7 @@ import net.minecraft.util.Mth;
 
 /** How the body, the cloth and the camera move. */
 final class BodyScenes {
-    private static float low, high, last, biggest;
+    private static float low, high, last, biggest, reach;
     private static int calmAt, t;
     private static double fov;
 
@@ -37,6 +37,7 @@ final class BodyScenes {
     private static void probe(Minecraft mc) {
         GlidePose.Shown p = GlidePose.of(mc.player).at(1);
         t++;
+        reach = Math.max(reach, p.flare());
         low = Math.min(low, p.trail());
         high = Math.max(high, p.trail());
         biggest = Math.max(biggest, Math.abs(p.trail() - last));
@@ -99,9 +100,11 @@ final class BodyScenes {
         s.run(mc -> mc.options.keyUp.setDown(false)).run(look(0, 0));
         // feet reach for the ground
         s.run(BodyScenes::ready).waitTicks(8).run(place(100.5, 12, 0.5)).waitTicks(4).run(tap(true)).waitTicks(2).run(tap(false))
-            .until("near the ground", 400, mc -> mc.player.getY() - ground < 2.2).run(mc -> SelfTest.startCapture("landing", 60)).each(8, BodyScenes::probe)
-            .check("feet reach for the ground", mc -> GlidePose.of(mc.player).at(1).flare() > 0.2 ? null : "flare " + GlidePose.of(mc.player).at(1).flare())
-            .until("landing", 200, mc -> !Scenarios.open(mc)).until("frames", 1200, mc -> !SelfTest.capturing())
+            .until("near the ground", 400, mc -> mc.player.getY() - ground < 2.2).run(mc -> reach = 0).run(mc -> SelfTest.startCapture("landing", 60))
+            .until("landing", 200, mc -> {
+                probe(mc);
+                return !Scenarios.open(mc);
+            }).check("feet reach for the ground", mc -> reach > 0.5 ? null : "flare " + reach).until("frames", 1200, mc -> !SelfTest.capturing())
             .waitTicks(14).check("folded and gone", mc -> GlidePose.of(mc.player).shown() ? "still there" : null)
             .check("landing doesn't hurt", unhurt());
         // a wall beside the right tip, a roof

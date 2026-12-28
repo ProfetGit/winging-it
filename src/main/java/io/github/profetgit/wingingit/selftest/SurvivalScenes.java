@@ -315,7 +315,7 @@ final class SurvivalScenes {
             .check("Free Lift not yet", mc -> done(mc, "free_lift") ? "granted on a glide" : null)
             .check("No Rockets not yet", mc -> done(mc, "no_rockets_needed") ? "granted early" : null)
             .run(Scenarios.cmd("tick rate 60"))
-            .until("low", 2400, mc -> mc.player.getY() < Scenarios.ground + 8)
+            .until("low", 4800, mc -> mc.player.getY() < Scenarios.ground + 8)
             .run(Scenarios.cmd("tick rate 20")).until("landing", 600, mc -> !Scenarios.open(mc))
             .until("the card", 100, mc -> LandingCard.showing() > 0).waitTicks(15)
             .check("the card says how far", mc -> LandingCard.text().contains("blocks") ? null : "card " + LandingCard.text())

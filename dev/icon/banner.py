@@ -20,16 +20,7 @@ INK = (0x1B, 0x1D, 0x36)
 STROKE_FRAMES = 24
 
 # cells of the 192 x 64 banner grid: (sheet, x, y, start, length, mirrored)
-BANNER_STROKES = [
-    ("stroke_long", 110, 29, 36, 72, False),
-    ("stroke_short", 115, 43, 54, 60, False),
-    ("stroke_long", 160, 27, 46, 72, True),
-    ("stroke_short", 155, 41, 70, 60, True),
-    ("stroke_short", 106, 39, 116, 66, False),
-    ("stroke_short", 165, 14, 134, 66, True),
-    ("stroke_short", 121, 44, 152, 66, False),
-    ("stroke_long", 156, 29, 164, 72, True),
-]
+BANNER_STROKES = []         # the wind is out of the mod (2026-12-26), and its curls with it
 ART_AT = (880, 2)          # where the 512 render lands on the 1536 x 512 banner
 
 

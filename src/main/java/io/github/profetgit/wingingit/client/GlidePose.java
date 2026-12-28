@@ -133,7 +133,7 @@ public final class GlidePose {
         if (next >= 1 && open < 1) {
             // the cloth goes taut: it shivers, and the body it caught swings through under the bar
             snap.kick(17);
-            trail.kick(-145 - 6 *(float) Math.min(12, Math.hypot(vx, vz)));
+            trail.kick(-175 - 6 *(float) Math.min(12, Math.hypot(vx, vz)));
             GliderSounds.snap(p);
         }
         open = next;

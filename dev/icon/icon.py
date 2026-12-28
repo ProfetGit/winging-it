@@ -17,7 +17,7 @@ PICK, STILL = "a", 70
 SKY = (0x4E, 0x9B, 0xDB, 255)
 INK = (0x1B, 0x1D, 0x36)
 HOOK_FRAMES = 36
-HOOKS = [(176, 126), (86, 126)]     # (first frame, length): two pulses a loop, so a hook is always rising
+HOOKS = []     # (first frame, length): the wind is out of the mod (2026-12-26), and its hooks with it
 
 
 def sprite(name):
