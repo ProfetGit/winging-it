@@ -100,8 +100,8 @@ def main():
         return
 
     # the animation starts on the still, so a player that shows one picture shows the good one
-    # the in-jar picture doubled: one pixel size throughout, and small to download
-    frames = [times(icon(128, (STILL + i) % N), 256) for i in range(N)]
+    # the in-jar picture times four: one pixel size throughout; CurseForge wants 400 px or more
+    frames = [times(icon(128, (STILL + i) % N), 512) for i in range(N)]
     out = rel / "icon-animated-60fps.webp"
     frames[0].save(out, save_all=True, append_images=frames[1:], duration=durations(N), loop=0, lossless=True, quality=100, method=6)
     back = Image.open(out)

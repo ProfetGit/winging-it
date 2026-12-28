@@ -2,6 +2,7 @@
   "name": "Winging It",
   "repo": "winging-it",
   "promo_page": "homely",
+  "bisect": "p0Dtk",
   "theme": {
     "ink": "#1B1D36", "panel": "#4E9BDB", "panel_hi": "#7FBCEB", "panel_lo": "#3A79B4",
     "headline": ["#FFF7E3", "#FFF7E3", "#F2E2C0", "#F2E2C0", "#F2E2C0", "#DDBE8C", "#DDBE8C", "#DDBE8C", "#C89A62", "#C89A62"]

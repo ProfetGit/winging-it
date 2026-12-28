@@ -50,6 +50,12 @@ All rights reserved. Free on any server. Modpacks: credit Profet and link here. 
 <a href="https://ko-fi.com/profetgit"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/kofi-banner.webp" alt="Support me on Ko-fi: every coffee fuels the next update" width="836"></a>
 </p>
 
+<p style="text-align: center">
+<a href="https://url-shortener.curseforge.com/p0Dtk"><img src="https://raw.githubusercontent.com/ProfetGit/assets/main/bisecthosting-banner.webp" alt="Get 25% off your first month at BisectHosting" width="836"></a>
+</p>
+
+<p style="text-align: center">The BisectHosting link is an affiliate link: 25% off your first month, and I get a small commission.</p>
+
 **More from Profet:** [GitHub](https://github.com/ProfetGit/winging-it) (source and issues) · [Ko-fi](https://ko-fi.com/profetgit)
 
 <p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/desc/divider.webp" alt=""></p>
