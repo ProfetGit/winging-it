@@ -167,4 +167,4 @@ end
 -- lettering ---------------------------------------------------------------------------------------------------------
 local CREAM = { "#FFFFFF", "#FFF7E3", "#FFF7E3", "#FFF7E3", "#F2E2C0", "#F2E2C0", "#F2E2C0", "#DDBE8C", "#DDBE8C", "#DDBE8C" }
 PA.title_sprite(OUT .. "banner_title", "WINGING IT", { bands = CREAM, extrude = { "#9C6D35", "#6B4522" }, outline = "#1B1D36" })
-PA.label_sprite(OUT .. "banner_tagline", "RIDE THE WIND.", function(i) return i > 5 and "#FFE9B8" or "#FFFFFF" end, "#1B1D36")
+PA.label_sprite(OUT .. "banner_tagline", "JUMP OFF AND GLIDE.", function(i) return i > 5 and "#FFE9B8" or "#FFFFFF" end, "#1B1D36")

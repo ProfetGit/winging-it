@@ -54,7 +54,8 @@ final class FeelScenes {
             // the user's own field of view
             s.run(mc -> mc.options.fov().set(80));
             part.scene.accept(s);
-            s.run(look(0, 0)).run(cmd("tp @p 0.5 {g} 0.5"));
+            // down and folded before the next one, or its jump comes too soon to open
+            s.run(look(0, 0)).run(cmd("tp @p 0.5 {g} 0.5")).waitTicks(40);
         }
     }
 

@@ -1,6 +1,7 @@
 # Winging It — PRD
 
 Status: draft (2026-12-24). Mod id `wingingit`, package `io.github.profetgit.wingingit`. Tracker: `STATUS.md`.
+**Stale since 2026-12-26: the wind was removed (1.0.5). Flight is skim, then look up to soar, plus campfires; see `DECISIONS.md`.**
 Art study so far: `media/Glider/` (November 2026).
 
 ## 1. Summary

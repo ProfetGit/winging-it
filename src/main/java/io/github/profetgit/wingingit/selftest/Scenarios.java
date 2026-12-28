@@ -125,9 +125,9 @@ final class Scenarios {
         launch(s);
         s.check("opens off the edge", mc -> open(mc) ? null : "still folded").run(cmd("tick rate 60"));
         land(s);
-        s.check("glide covers 430 to 530 blocks", mc -> {
+        s.check("glide covers 820 to 1010 blocks", mc -> {
                 double d = land.subtract(start).horizontalDistance();
-                return d >= 430 && d <= 530 ? null : "covered " + d;
+                return d >= 820 && d <= 1010 ? null : "covered " + d;
             })
             .run(mc -> WingingItClient.LOG.info("[selftest] glide covered {} blocks, down at {} on ground {}", land.subtract(start).horizontalDistance(), mc.player.position(),
                 mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, mc.player.getBlockX(), mc.player.getBlockZ())))

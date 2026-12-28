@@ -1,6 +1,6 @@
 # Winging It guide
 
-A wool glider for Minecraft. Jump off something high, open it, and stay up by finding rising air.
+A wool glider for Minecraft. Jump off something high, open it, and just fly.
 
 ## Make a glider
 
@@ -8,9 +8,9 @@ Three wool along the top. Under it: string, stick, string. Then one more stick u
 
 ## Fly it
 
-- **Open:** hold the glider in either hand, jump off, and press jump again in mid-air. You need about two blocks of air below you, or a fire or hot blocks pushing you up.
+- **Open:** hold the glider in either hand, jump off, and press jump again in mid-air. You need about two blocks of air below you, or a lit campfire pushing you up.
 - **Steer:** look where you want to go. Left and right turn harder.
-- **Dive:** hold forward to go faster. A dive can bring you back up, but never higher than you started.
+- **Dive:** hold forward to go faster. Pull up after it and you get most of the height back.
 - **Slow down and land:** hold back. You slow, flare and can run on.
 - **Let go:** hold sneak for a moment. Close to the ground it lets go at once. A quick tap high up does nothing.
 - **Both hands are busy.** You cannot attack or use things while flying, and the drop key does nothing.
@@ -24,23 +24,13 @@ The glider does not open in water or lava, while riding, climbing or sleeping, w
 - Low over land and water the glider follows the ground, loses less and skips off a light touch.
 - Press jump in flight for a barrel roll.
 
-## Where the air rises
+## Soar
 
-While you hold a glider, thin threads of wind show where air goes up.
+Fly fast and low, close over land or water, and a small bar fills under the crosshair. Once it turns gold, look up and the glider soars. A full bar is worth about 24 blocks. Each soar gives you less than the one before, until you stand on the ground again.
 
-| Source | When | Note |
-| --- | --- | --- |
-| Cliffs and slopes | The wind blows against them | Strongest just above the crest. Behind the crest the air sinks. |
-| Warm ground | Sunny days in the Overworld | Deserts, savanna, badlands, bare stone, gravel, farmland and dirt paths. Columns come and go. |
-| Campfires | Always while lit | A hay bale under the fire sends you much higher. |
-| Lava, magma and fire | Always | Big lava lakes reach higher, in the Nether too. |
-| The End | Always | The wind lifts you at island edges. |
+## Campfires
 
-The strongest source counts. They do not add up.
-
-## Weather
-
-Rain makes the wind stronger. Thunderstorms make it stronger still and add gusts. The wind slowly turns over time, and pushes you a little as you fly.
+A lit campfire lifts you, even from flat ground: jump over it and open. It carries you about 12 blocks up, or about 28 with a hay bale under the fire. A roof over the fire blocks it.
 
 ## Wear, mending, colours and banners
 
@@ -66,8 +56,8 @@ Everyone sees you fly, with the wing, your pose, your colour or banner, and the 
 
 With Mod Menu installed, open the mod's settings from the mods list. Each option has a live preview.
 
-- What you see and hear: wind lines, how far you see them, the opening tip, the distance message, the wider view in a dive, how much the view leans in turns, third person while gliding, how much of the wing you see, and sounds.
-- World rules: flight speed, lift strength, wind strength and whether gliders wear out.
+- What you see and hear: the opening tip, the distance message, the wider view in a dive, how much the view leans in turns, third person while gliding, how much of the wing you see, and sounds.
+- World rules: flight speed and whether gliders wear out.
 
 On a server, the world rules come from the server and you can only look at them.
 

@@ -24,7 +24,7 @@ import net.minecraft.client.input.MouseButtonInfo;
 
 /** The settings screen: every control clicked, the file read back, and stills of every preview. */
 final class UiScenes {
-    private static final String[] KEYS = {"hint", "card", "widen", "lean", "wing", "sound", "speed", "wear"};
+    private static final String[] KEYS = {"chase", "hint", "card", "widen", "lean", "wing", "sound", "speed", "wear"};
     private static Config before = new Config();
 
     private UiScenes() {}
@@ -152,7 +152,7 @@ final class UiScenes {
             .run(UiScenes::open)
             .waitTicks(20)
             .check("ui: on a server the rules show its values", mc -> {
-                String got = setting(mc, "speed").options[0] + " " + " " + setting(mc, "wear").options[0];
+                String got = setting(mc, "speed").options[0] + " " + setting(mc, "wear").options[0];
                 return got.equals("Fast Off") ? null : got;
             });
         for (String key : new String[] {"speed", "wear"}) {
@@ -294,7 +294,7 @@ final class UiScenes {
         JsonObject o = file(), view = o.getAsJsonObject("view"), rules = o.getAsJsonObject("rules");
         Object shown = setting(mc, key).get.get();
         Object held = switch (key) {
-            case "hint" -> view.get("hint").getAsBoolean();
+            case "chase", "hint" -> view.get(key).getAsBoolean();
             case "card" -> view.get("landing").getAsBoolean();
             case "widen", "lean", "wing", "sound" -> (int) Math.round(view.get(key).getAsDouble() * 100);
             case "speed" -> rules.getAsJsonObject("flight").get("cruise").getAsDouble() == new double[] {8, 10, 13}[(int) shown] ? shown : "other";
