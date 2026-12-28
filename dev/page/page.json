@@ -17,7 +17,7 @@
     {"id": "soar", "take": "media/Showcase/out/wi_soar/wi_soar.mp4", "start": 1.6, "end": 7.5, "crop": [1824, 1027, 48, 53],
      "title": "SKIM LOW THEN SOAR", "sub": "FLY FAST AND LOW. THEN LOOK UP.",
      "alt": "Fly fast and low to fill a small bar, then look up and soar back into the sky."},
-    {"id": "camp", "take": "media/Showcase/out/wi_camp/wi_camp.mp4", "start": 0.7, "end": 5.9, "crop": [1600, 901, 160, 90],
+    {"id": "camp", "take": "media/Showcase/out/wi_camp/wi_camp.mp4", "start": 0.55, "end": 4.9, "crop": [1824, 1027, 48, 26],
      "title": "A CAMPFIRE IS A LIFT", "sub": "PUT HAY UNDER IT TO GO HIGHER.",
      "alt": "Open over a campfire and rise on its heat. A hay bale under the fire sends you higher."},
     {"id": "land", "take": "media/Showcase/out/wi_land/wi_land.mp4", "start": 1.0, "end": 5.6, "crop": [1824, 1027, 48, 53],
