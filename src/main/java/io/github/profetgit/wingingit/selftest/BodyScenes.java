@@ -23,7 +23,7 @@ import net.minecraft.util.Mth;
 /** How the body, the cloth and the camera move. */
 final class BodyScenes {
     private static float low, high, last, biggest, reach;
-    private static int calmAt, t;
+    private static int calmAt, t, hung;
     private static double fov;
 
     private BodyScenes() {}
@@ -46,6 +46,16 @@ final class BodyScenes {
         last = p.trail();
         if (t % 2 == 0) WingingItClient.LOG.info("[selftest] pose t {} open {} trail {} legs {} nose {} bank {} lean {} fill {} snap {} ripple {} flare {}", t,
             f(p.open()), f(p.trail()), f(p.legs()), f(p.nose()), f(p.bank()), f(p.lean()), f(p.fill()), f(p.snap()), f(p.ripple()), f(p.flare()));
+    }
+
+    /** Why a player hangs in the air: is the land there, and where does the server think they are. */
+    private static void hanging(Minecraft mc) {
+        if (++hung % 40 != 0) return;
+        var p = mc.player;
+        var s = mc.getSingleplayerServer().getPlayerList().getPlayers().get(0);
+        WingingItClient.LOG.info("[selftest] hanging at {} motion {} ground {} flying {} land {} server at {} chunks {} glide {}/{} paused {}", p.position(),
+            p.getDeltaMovement(), p.onGround(), p.getAbilities().flying, mc.level.hasChunkAt(p.blockPosition()), s.position(),
+            mc.level.getChunkSource().getLoadedChunksCount(), Scenarios.open(mc), io.github.profetgit.wingingit.flight.Glide.of(s).open(), mc.isPaused());
     }
 
     private static void ready(Minecraft mc) {
@@ -72,9 +82,14 @@ final class BodyScenes {
         // the swing depends on how fast the fall is at opening: set it, or a late teleport on a busy machine changes it
         // the world round the start has to be there again, or the player hangs still while the key is pressed
         s.run(cmd("tp @p 0.5 {g} 0.5 0 0")).waitTicks(60);
+        // the glide scene leaves its glass step up here
+        s.run(cmd("setblock 0 {g59} 0 air"));
         s.run(cmd("tp @p 0.5 {g60} 0.5 0 0")).until("up there", 200, mc -> mc.player.getY() > ground + 50).run(mc -> t = mc.player.tickCount)
             // after a trip from far away the player hangs still until the world is back
-            .until("moving again", 600, mc -> mc.player.tickCount > t + 1 && !mc.player.onGround() && mc.player.getDeltaMovement().y < 0).run(BodyScenes::reset)
+            .until("moving again", 600, mc -> {
+                hanging(mc);
+                return mc.player.tickCount > t + 1 && !mc.player.onGround() && mc.player.getDeltaMovement().y < 0;
+            }).run(BodyScenes::reset)
             .run(mc -> mc.player.setDeltaMovement(0, -0.5, 0.28))
             .run(tap(true)).run(mc -> SelfTest.startCapture("opening", 90)).waitTicks(2).run(tap(false))
             .each(46, BodyScenes::probe)
