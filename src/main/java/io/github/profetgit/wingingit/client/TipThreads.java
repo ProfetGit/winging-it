@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Two threads the wing tips draw behind them in flight, fuller in a swoop, a hard turn, a roll or at great speed.
  * Every tick is kept in {@code FINE} steps of the very pose that is drawn, so a thread is round in a roll and starts at the
- * cloth.
+ * cloth. From some way off, the steps that only lie on a straight line are left out, or many flyers cost too much.
  */
 public final class TipThreads {
     /** Ticks a point of a thread lasts, and points in a tick. */
@@ -21,12 +21,30 @@ public final class TipThreads {
     /** Blocks behind the tip in which a thread appears. */
     private static final double START = 0.35;
 
-    private record Point(Vec3 left, Vec3 right, float strong) {}
+    /** From here on spare points are left out, blocks: past where a thread fades out before the eye. */
+    private static final double FAR = 7;
+    /** How far off the thread a spare point may lie, blocks, and how many ticks a straight piece spans at most. */
+    private static final double SLACK = 0.004;
+    private static final int LONG = 3;
+
+    private static final class Point {
+        final Vec3 left, right;
+        final float strong;
+        /** The points beside it show the thread just as well. */
+        boolean spare;
+
+        Point(Vec3 left, Vec3 right, float strong) {
+            this.left = left;
+            this.right = right;
+            this.strong = strong;
+        }
+    }
 
     private final Deque<Point> points = new ArrayDeque<>();
     private Player owner;
     private GlidePose pose;
     private float was;
+    private int since;
 
     /** Every tick, with how hard the wing works, 0..1. */
     void tick(Player p, GlidePose pose, float strong) {
@@ -43,6 +61,38 @@ public final class TipThreads {
         }
         was = strong;
         while (points.size() > KEEP * FINE + 1) points.removeLast();
+        spare(1);
+        if (++since >= LONG) {
+            since = 0;
+            spare(LONG);
+        }
+    }
+
+    /** Looks through that many ticks before the newest, which grows and fades in point by point. */
+    private void spare(int ticks) {
+        List<Point> all = points.stream().skip(FINE).limit(ticks * FINE + 1).toList();
+        if (all.size() < 3) return;
+        for (int i = 1; i < all.size() - 1; i++) all.get(i).spare = true;
+        split(all, 0, all.size() - 1);
+    }
+
+    private static void split(List<Point> all, int from, int to) {
+        Point a = all.get(from), b = all.get(to);
+        int worst = -1;
+        double most = SLACK;
+        for (int i = from + 1; i < to; i++) {
+            Point p = all.get(i);
+            double t = (i - from) / (double) (to - from);
+            double off = Math.max(p.left.distanceTo(a.left.lerp(b.left, t)), p.right.distanceTo(a.right.lerp(b.right, t)));
+            off = Math.max(off, Math.abs(p.strong - Mth.lerp(t, a.strong, b.strong)) * 0.1);
+            if (off <= most) continue;
+            most = off;
+            worst = i;
+        }
+        if (worst < 0) return;
+        all.get(worst).spare = false;
+        split(all, from, worst);
+        split(all, worst, to);
     }
 
     void clear() {
@@ -96,7 +146,7 @@ public final class TipThreads {
         for (Point p : points) {
             // the newest tick is still being drawn: only as far as the wing has come
             double age = partial - 1 + i++ / (double) FINE;
-            if (age < 0) continue;
+            if (age < 0 || p.spare && (left ? p.left : p.right).distanceToSqr(cam) > FAR * FAR) continue;
             if (last == null && age > 0) {
                 Vec3 tip = GlidePose.tip(owner, pose.at(partial), left ? -1 : 1, partial).subtract(cam);
                 last = tip;

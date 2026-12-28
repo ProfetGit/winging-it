@@ -55,6 +55,8 @@ public final class GliderMesh {
         /** -1 left, 1 right, 0 in the middle; 1..3 for the panels, 0 for the rest; a loose hem. */
         int side, step;
         boolean hem;
+        /** The outermost back corner, once it has been asked for. */
+        Vector3f corner;
         final List<Part> under = new ArrayList<>();
         final List<Quad> quads = new ArrayList<>();
     }
@@ -213,12 +215,13 @@ public final class GliderMesh {
     }
 
     private static Vector3f corner(Part p, int side) {
+        if (p.corner != null) return p.corner;
         Vector3f best = null;
         for (Quad q : p.quads) for (int k = 0; k < 20; k += 5) {
             float x = q.v[k], z = q.v[k + 2];
             if (best == null || x * side + z * 0.25f > best.x * side + best.z * 0.25f) best = new Vector3f(x, q.v[k + 1], z);
         }
-        return best == null ? new Vector3f(p.px, p.py, p.pz) : best;
+        return p.corner = best == null ? new Vector3f(p.px, p.py, p.pz) : best;
     }
 
     private static void quads(Draw d, Part p, boolean cloth, Identifier texture, boolean flat, int color, int below, int light, int through, boolean half) {

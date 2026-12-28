@@ -31,6 +31,8 @@ final class Pilot extends RemotePlayer {
     float yaw, pitch, forward, strafe;
     /** Extra lift the script gives. */
     double lift;
+    /** Flies in formation: where it is after the next tick, whatever its flight says. */
+    Vec3 led;
 
     private Pilot(Minecraft mc) {
         super(mc.level, new GameProfile(UUID.randomUUID(), "Pilot"));
@@ -96,7 +98,7 @@ final class Pilot extends RemotePlayer {
         Vec3 from = position();
         if (g.open() && f != null) {
             f.step(ClientSky.of(level()).rules().flight, new GlidePhysics.Input(pitch, yaw, forward, -strafe, false), new GlidePhysics.Air(lift));
-            setPos(from.add(f.vx * GlidePhysics.DT, f.vy * GlidePhysics.DT, f.vz * GlidePhysics.DT));
+            setPos(led != null ? led : from.add(f.vx * GlidePhysics.DT, f.vy * GlidePhysics.DT, f.vz * GlidePhysics.DT));
             if (getY() <= Scenarios.ground) {
                 setPos(getX(), Scenarios.ground, getZ());
                 fold();

@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.phys.Vec3;
 
 /** What it costs: one flight, the air around it, fifty gliders on screen. Scene {@code perf}, alone on the machine. */
 final class PerfScenes {
@@ -75,11 +76,14 @@ final class PerfScenes {
         }
     }
 
-    /** Keeps them on the spot, before the camera. */
+    /** All fly on together at one pace, the camera behind them. */
     private static void hold(Minecraft mc, boolean flying) {
+        mc.player.setPos(mc.player.getX(), mc.player.getY(), mc.player.getZ() + 0.45);
         for (int i = 0; i < CROWD.size(); i++) {
             Pilot p = CROWD.get(i);
-            p.setPos(mc.player.getX() - 13.5 + i % 10 * 3, mc.player.getY() - 4 + i / 10 * 3, mc.player.getZ() + 14);
+            Vec3 at = new Vec3(mc.player.getX() - 13.5 + i % 10 * 3, mc.player.getY() - 4 + i / 10 * 3, mc.player.getZ() + 14);
+            p.led = at.add(0, 0, 0.45);
+            if (!flying) p.setPos(at);
             p.setDeltaMovement(0, 0, 0);
         }
     }
