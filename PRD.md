@@ -25,7 +25,7 @@ need the mod (new item, new flight state).
 | Opening | Glider in the hand, press jump in mid-air; no new key | 2026-12-24 |
 | Look | M1 flies a stand-in (November patched wool); then four new looks, the user picks | 2026-12-24 |
 | Name | Winging It (store title "Winging It: Gliders") | 2026-12-24 |
-| Earlier art notes | Wool, cozy and immersive, custom Aseprite textures, the user's skin in previews; no triangle shape, few sticks, underside not repainted lighter | 2026-11-27 |
+| Earlier art notes | Wool, cozy and immersive, custom textures, the user's skin in previews; no triangle shape, few sticks, underside not repainted lighter | 2026-11-27 |
 
 My calls, open to veto:
 - Flying never hurts you: a landing under an open glider costs no hearts, a wall means a bounce and a folded glider.
