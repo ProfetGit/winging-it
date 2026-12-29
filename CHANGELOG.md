@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 for Minecraft 26.2 (beta) — 2026-12-29
+
+- The same mod for Minecraft 26.2, on Fabric, Quilt, NeoForge and Forge.
+- A one-time beta: only lightly tested, and new versions of the mod will not come to 26.2.
+
 ## 1.2.0 — 2026-12-29
 
 - Now for NeoForge and Forge too, next to Fabric, and for Quilt on 26.3, 1.21.1 and 1.20.1.

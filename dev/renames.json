@@ -15,8 +15,8 @@
   {"regex": "import net\\.minecraft\\.client\\.renderer\\.entity\\.player\\.AvatarRenderer;", "to": "import io.github.profetgit.wingingit.old.client.HandRenderer;", "when": "<26.1", "files": "^FirstPerson\\."},
   {"regex": "\\bAvatarRenderer<\\?>", "to": "HandRenderer", "when": "<26.1", "files": "^FirstPerson\\."},
   {"regex": "[\\w.]+(\\(\\))?\\.getEntityRenderDispatcher\\(\\)\\.getRenderer\\(state\\)", "to": "HandRenderer.of(state)", "when": "<26.1", "files": "^FirstPerson\\."},
-  {"regex": "(\\bps|\\.pose)\\.rotateDegrees\\((Axis\\.\\w+), ((?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*)\\)", "to": "$1.mulPose($2.rotationDegrees($3))", "groups": "true", "when": "<26.1"},
-  {"regex": "\\bps\\.rotate\\(", "to": "ps.mulPose(", "when": "<26.1"},
+  {"regex": "(\\bps|\\.pose)\\.rotateDegrees\\((Axis\\.\\w+), ((?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*)\\)", "to": "$1.mulPose($2.rotationDegrees($3))", "groups": "true", "when": "<26.3"},
+  {"regex": "\\bps\\.rotate\\(", "to": "ps.mulPose(", "when": "<26.3"},
   {"from": "ByteBufCodecs.LONG", "to": "ByteBufCodecs.VAR_LONG", "when": "<26.1"},
   {"regex": "\\bserverboundPlay\\(\\)", "to": "playC2S()", "when": "<26.1"},
   {"regex": "\\bclientboundPlay\\(\\)", "to": "playS2C()", "when": "<26.1"},
@@ -44,7 +44,7 @@
   {"regex": "\\bgetDeltaTracker\\(\\)\\.getGameTimeDeltaPartialTick\\(false\\)", "to": "getFrameTime()", "when": "<1.21"},
   {"regex": "\\b(sky\\()(player|p)\\.level\\(\\)\\)", "to": "$1$2.serverLevel())", "when": "<1.21.9", "groups": "true", "files": "^GlideServer\\."},
   {"regex": "\\bresizeGui\\(\\)", "to": "resizeDisplay()", "when": "<26.1"},
-  {"regex": "\\.isSwinging\\(\\)", "to": ".swinging", "when": "<26.1"},
+  {"regex": "\\.isSwinging\\(\\)", "to": ".swinging", "when": "<26.3"},
   {"regex": "\\bItems\\.WOOL\\.white\\(\\)", "to": "Items.WHITE_WOOL", "when": "<26.1"},
   {"regex": "\\bItems\\.DYE\\.white\\(\\)", "to": "Items.WHITE_DYE", "when": "<26.1"},
   {"regex": "\\bItems\\.WOOL\\.red\\(\\)", "to": "Items.RED_WOOL", "when": "<26.1"},
@@ -66,5 +66,7 @@
   {"regex": "\\bMth\\.clamp\\(", "to": "Math.clamp(", "when": ">=26.4"},
   {"regex": "net\\.minecraft\\.client\\.renderer\\.RenderPipelines\\b", "to": "net.minecraft.client.gui.GuiPipeline", "when": ">=26.4"},
   {"regex": "\\bRenderPipelines\\.GUI_TEXTURED\\b", "to": "GuiPipeline.TEXTURED", "when": ">=26.4"},
-  {"regex": "\\.render(RightHand|LeftHand)\\(", "to": ".submit$1(", "groups": "1", "when": ">=26.4"}
+  {"regex": "\\.render(RightHand|LeftHand)\\(", "to": ".submit$1(", "groups": "1", "when": ">=26.4"},
+  {"regex": "com\\.mojang\\.renderpearl\\.api\\.textures\\.FilterMode", "to": "com.mojang.blaze3d.textures.FilterMode", "when": ">=26.1 <26.3"},
+  {"regex": "mc\\.getEntityRenderDispatcher\\(\\)\\.getRenderer\\(state\\)", "to": "(AvatarRenderer<?>) (Object) mc.getEntityRenderDispatcher().getRenderer(state)", "when": ">=26.1 <26.3", "files": "^FirstPerson\\."}
 ]

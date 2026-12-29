@@ -49,6 +49,7 @@ final class SurvivalScenes {
     private static long flown;
 
     static void build(Script s, String only) {
+        if (only.contains("recipes")) recipes(s);
         if (!only.equals("all") && !only.contains("survival")) return;
         s.run(Scenarios.cmd("gamerule show_advancement_messages false")).run(Scenarios.cmd("clear @p"))
             .run(Scenarios.cmd("advancement revoke @p everything")).run(Scenarios.cmd("recipe take @p *"))
@@ -136,6 +137,41 @@ final class SurvivalScenes {
             .run(Scenarios.cmd("setblock -101 {g} 2 water_cauldron[level=3]"))
             .run(Scenarios.cmd("item replace entity @p hotbar.0 with wingingit:glider")).waitTicks(20)
             .run(Scenarios.cmd("setblock -101 {g} 2 air"));
+    }
+
+    /** The crafting table with each recipe laid out: pictures for the page (1920x1080). */
+    private static void recipes(Script s) {
+        s.run(Scenarios.cmd("clear @p")).run(Scenarios.cmd("setblock 0 {g} 2 crafting_table")).run(Scenarios.cmd("tp @p 0.5 {g} 0.5 0 30"))
+            .run(mc -> {
+                mc.options.guiScale().set(3);
+                mc.resizeGui();
+            }).waitTicks(20);
+        table(s, "recipe-glider", () -> List.of(of(Items.WOOL.white()), of(Items.WOOL.white()), of(Items.WOOL.white()),
+            of(Items.STRING), of(Items.STICK), of(Items.STRING), ItemStack.EMPTY, of(Items.STICK), ItemStack.EMPTY));
+        table(s, "recipe-dye", () -> List.of(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, of(WingingIt.GLIDER), of(Items.DYE.red())));
+        ItemStack[] banner = new ItemStack[1];
+        s.run(Scenarios.cmd("item replace entity @p hotbar.0 with blue_banner[banner_patterns=[{pattern:\"minecraft:rhombus\",color:\"yellow\"},{pattern:\"minecraft:border\",color:\"yellow\"}]]"))
+            .waitTicks(5).server(server -> banner[0] = player(server).getInventory().getItem(0).copy()).run(Scenarios.cmd("clear @p")).waitTicks(5);
+        table(s, "recipe-banner", () -> List.of(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, of(WingingIt.GLIDER), banner[0]));
+    }
+
+    private static void table(Script s, String name, java.util.function.Supplier<List<ItemStack>> grid) {
+        s.run(mc -> {
+                var at = new net.minecraft.core.BlockPos(0, Scenarios.ground, 2);
+                mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new net.minecraft.world.phys.BlockHitResult(
+                    net.minecraft.world.phys.Vec3.atCenterOf(at), net.minecraft.core.Direction.UP, at, false));
+            })
+            .until("the crafting table", 100, mc -> mc.player.containerMenu instanceof net.minecraft.world.inventory.CraftingMenu)
+            .waitTicks(10)
+            .server(server -> {
+                List<ItemStack> items = grid.get();
+                for (int i = 0; i < items.size(); i++) player(server).containerMenu.getSlot(i + 1).set(items.get(i));
+            })
+            .waitTicks(15)
+            .check(name + " makes a glider", mc -> mc.player.containerMenu.getSlot(0).getItem().is(WingingIt.GLIDER) ? null
+                : "result " + mc.player.containerMenu.getSlot(0).getItem());
+        Scenarios.still(s, name);
+        s.run(mc -> mc.player.closeContainer()).waitTicks(8).run(Scenarios.cmd("clear @p")).waitTicks(5);
     }
 
     // ------------------------------------------------------------------ both hands on the bar

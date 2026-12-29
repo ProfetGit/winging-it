@@ -5,10 +5,14 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 //?}
-//? if >=26.1 {
+//? if >=26.3 {
 import net.minecraft.advancements.triggers.SimpleCriterionTrigger;
 import net.minecraft.core.Holder;
-//?} else if >=1.20.5 {
+//?} else if >=26.1 {
+/*import net.minecraft.advancements.predicates.ContextAwarePredicate;
+import net.minecraft.advancements.predicates.entity.EntityPredicate;
+import net.minecraft.advancements.triggers.SimpleCriterionTrigger;
+*///?} else if >=1.20.5 {
 /*import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.advancements.critereon.ContextAwarePredicate;
 import net.minecraft.advancements.critereon.SimpleCriterionTrigger;
@@ -23,7 +27,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.GsonHelper;
 *///?}
 import net.minecraft.server.level.ServerPlayer;
-//? if >=26.1 {
+//? if >=26.3 {
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 //?}
 
@@ -50,7 +54,7 @@ public final class FlightTrigger extends SimpleCriterionTrigger<FlightTrigger.In
         trigger(player, i -> distance >= i.distance() && climb >= i.climb());
     }
 
-    //? if >=26.1 {
+    //? if >=26.3 {
     public record Instance(Optional<Holder<LootItemCondition>> player, double distance, double climb)
         implements SimpleCriterionTrigger.SimpleInstance {
         public static final Codec<Instance> CODEC = RecordCodecBuilder.create(i -> i.group(

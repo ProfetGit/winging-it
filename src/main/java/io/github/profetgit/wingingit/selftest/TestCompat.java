@@ -93,7 +93,7 @@ final class TestCompat {
 
     /** The drop key's own call, without the key. */
     static void dropHeld(Minecraft mc) {
-//? if >=26.1 {
+//? if >=26.3 {
         mc.gameMode.dropItem(mc.player, false);
 //?} else {
 /*        mc.player.drop(false);

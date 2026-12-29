@@ -92,6 +92,12 @@ tasks.named<ProcessResources>("processResources") {
             json["client"] = (json["client"] as List<String>) + listOf("AddLayer", "PlayerLayerMixin", "LevelDrawMixin", if (old) "ItemModelMixin" else "PoseStateMixin").map { "port.$it" }
             if (loader == "forge" && !atLeast(1, 21)) json["refmap"] = "wingingit.refmap.json"
         }
+        // until 26.3 an advancement names one recipe, not a list of them
+        if (!old && !atLeast(26, 3)) edit("data/wingingit/advancement/recipes/tools/glider.json") { json ->
+            @Suppress("UNCHECKED_CAST")
+            val how = (json["criteria"] as Map<String, MutableMap<String, MutableMap<String, Any?>>>).getValue("has_the_recipe").getValue("conditions")
+            how.remove("recipes")?.let { how["recipe"] = it }
+        }
         if (!old) return@doLast
         edit("wingingit.mixins.json") { json ->
             @Suppress("UNCHECKED_CAST")

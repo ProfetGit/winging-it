@@ -26,6 +26,12 @@ public final class FirstPerson {
         return s.cloth() > 0 ? 0 : s.arms() * 1.1f;
     }
 
+    /** Whether the wing is in your own view now. */
+    public static boolean flying(float partial) {
+        LocalPlayer p = Minecraft.getInstance().player;
+        return p != null && GlidePose.of(p).shown() && GlidePose.of(p).own(partial).cloth() > 0;
+    }
+
     /** True when the glider took the place of the game's own hands. */
     public static boolean submit(PoseStack ps, SubmitNodeCollector collector, AvatarRenderState state, float partial) {
         Minecraft mc = Minecraft.getInstance();

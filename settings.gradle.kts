@@ -23,6 +23,7 @@ stonecutter {
         legacy("1.21.1")
         version("1.21.1-neoforge", "1.21.1").buildscript = "build.neoforge.gradle.kts"
         legacy("1.20.1")
+        target("26.2", "fabric", "neoforge", "forge")
         target("26.3", "fabric", "neoforge", "forge")
         target("26.4.1", "fabric", "neoforge", "forge")
         // Forge 1.21.1 and 1.20.1 are small projects of their own: forge-1.21.1/, forge-1.20.1/

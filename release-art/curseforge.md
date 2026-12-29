@@ -1,6 +1,6 @@
 <p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/banner.webp" alt="Winging It"></p>
 
-<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/tags-45e78ddb.webp" alt="Fabric, Quilt, Forge and NeoForge. Minecraft 1.20.1, 1.21.1, 26.3 and 26.4.1."></p>
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/tags.webp" alt="Fabric, Quilt, Forge and NeoForge. Minecraft 1.20.1, 1.21.1, 26.2, 26.3 and 26.4.1."></p>
 
 <p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/hero.webp" alt="Jump off a cliff, press jump again in mid-air, and the glider opens. Look where you want to go."></p>
 
@@ -21,8 +21,6 @@
 <p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/desc/title-settings.webp" alt="Settings"></p>
 
 <p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/settings.webp" alt="The settings screen: view, sounds and tips, each with a preview. Servers set the flight rules."></p>
-
-**Recipe:** three wool on top, then string, stick, string, then one more stick under the middle.
 
 **Install:** put the jar in the **mods** folder of the server and of every player. On Fabric and Quilt it also needs [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api).
 
