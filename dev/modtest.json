@@ -23,6 +23,31 @@
     "volume": 0.0,
     "render_distance": 6
   },
+  "scenes": ["smoke", "rules", "glide", "campfire", "boost", "open", "low", "lake", "touch", "brake", "roll", "carve", "ground", "splash", "survival", "ui"],
+  "select": {
+    "scenes": {
+      "lib:profet_settings/*/platform/*": ["mp-join"],
+      "lib:profet_settings/*": ["ui"],
+      "src/main/resources/assets/wingingit/textures/gui/preview/*": ["ui"],
+      "src/main/resources/assets/wingingit/lang/*": ["ui", "survival"],
+      "src/main/resources/assets/wingingit/film/*": ["ui"],
+      "src/main/java/**/client/settings/*": ["ui"],
+      "src/main/java/**/client/LandingCard.java": ["survival"],
+      "src/main/java/**/old/BannerRecipe.java": ["survival", "smoke"],
+      "src/main/resources/data/*": ["survival"],
+      "src/main/resources/assets/wingingit/textures/item/*": ["smoke"],
+      "src/main/resources/assets/wingingit/textures/entity/*": ["smoke"],
+      "src/main/java/**/flight/Glide.java": ["*", "mp-climb"],
+      "src/main/java/**/flight/GlidePhysics.java": ["*", "mp-climb"],
+      "src/main/java/**/flight/GlideWatch.java": ["*", "mp-climb"],
+      "src/main/java/**/flight/Trip.java": ["*", "mp-climb"],
+      "src/main/java/**/wind/*": ["*", "mp-climb"],
+      "src/main/java/**/wingingit/Config.java": ["*", "mp-climb"],
+      "src/main/java/**/wingingit/WingingIt.java": ["*", "mp-climb"],
+      "src/main/java/**/item/GliderItem.java": ["*", "mp-join", "mp-climb"],
+      "src/main/java/**/flight/FlightTrigger.java": ["*", "mp-join", "mp-climb"]
+    }
+  },
   "tiers": {
     "quick": {
       "unit": [],
