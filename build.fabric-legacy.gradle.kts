@@ -71,6 +71,7 @@ tasks.test {
 }
 
 tasks.processResources {
+    exclude("META-INF/*.toml", "pack.mcmeta")
     val props = mapOf(
         "version" to project.version.toString(),
         "mc" to mc,

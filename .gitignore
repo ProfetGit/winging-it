@@ -4,6 +4,9 @@ versions/*/build/
 versions/*/run/
 versions/*/run-server/
 run/
+forge-*/build/
+forge-*/run/
+forge-*/.gradle/
 dist/
 *.hprof
 .idea/

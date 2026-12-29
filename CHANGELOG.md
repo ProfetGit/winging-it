@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 — 2026-12-29
+
+- Now for NeoForge and Forge too, next to Fabric, and for Quilt on 26.3, 1.21.1 and 1.20.1.
+- Now for Minecraft 26.3 too, next to 26.4.1, 1.21.1 and 1.20.1.
+- NeoForge and Forge need no other mod. Fabric and Quilt still need Fabric API.
+- The mod does the same on every loader, and it is still needed on the server and on every player's game.
+
 ## 1.1.0 — 2026-12-29
 
 - The settings screen's previews are new: every option now shows a short film of what it does, and follows its slider live.

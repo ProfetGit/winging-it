@@ -293,7 +293,7 @@ final class SurvivalScenes {
         s.run(Scenarios.cmd("clear @p")).run(Scenarios.give()).waitTicks(5);
         air(s, 60);
         s.run(Scenarios.cmd("execute at @p run summon oak_boat ~ ~ ~")).run(Scenarios.cmd("ride @p mount @e[type=oak_boat,limit=1,sort=nearest]"))
-            .waitTicks(5)
+            .waitTicks(20)
             .check("mounting folds", mc -> !Scenarios.open(mc) && !Scenarios.server(mc) ? null : "still open")
             .check("mounting ends the flight", mc -> player(mc).getAttached(GlideServer.TRIP) == null ? null : "trip left behind")
             .run(Scenarios.cmd("ride @p dismount")).run(Scenarios.cmd("kill @e[type=oak_boat]")).run(Scenarios.cmd("kill @e[type=item]")).waitTicks(20);

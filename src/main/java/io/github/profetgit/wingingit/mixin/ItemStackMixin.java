@@ -15,7 +15,11 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(ItemStack.class)
 public abstract class ItemStackMixin {
     //? if >=26.1 {
+    //? if forge {
+    /*@ModifyReturnValue(method = "processDurabilityChange(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;ZLjava/util/function/Consumer;)I", at = @At("RETURN"))
+    *///?} else {
     @ModifyReturnValue(method = "processDurabilityChange", at = @At("RETURN"))
+    //?}
     private int wingingit$neverBreaks(int amount) {
     //?} else if >=1.21 {
     /*@ModifyVariable(method = "hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V", at = @At("HEAD"), argsOnly = true)

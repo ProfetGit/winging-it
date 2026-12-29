@@ -1,9 +1,13 @@
 // What differs per Minecraft version besides the Java code: which files are left out, which mixins the jar lists, and
-// how older versions want their recipes, tags, advancements and item models. Applied from both build scripts.
+// how older versions want their recipes, tags, advancements and item models. Applied from every build script.
+// On NeoForge and Forge it also turns Fabric's names to the mod's own stand-ins (port/Fabric, port/FabricClient).
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 
 val mcv = project.extra["mcVersion"] as String
+val loader = if (project.extra.has("loader")) project.extra["loader"] as String else project.name.substringAfterLast('-')
+val fabric = loader == "fabric"
+val self = generateSequence(rootDir) { it.parentFile }.map { File(it, "dev/port.gradle.kts") }.first { it.exists() }
 val nums = mcv.split(".").map { it.toInt() }
 fun atLeast(vararg v: Int): Boolean {
     for (i in v.indices) {
@@ -24,13 +28,56 @@ if (old) {
     // the unit tests run on the newest version only
 } else left += listOf("**/wingingit/old/**", "**/mixin/old/**")
 
+if (fabric) left += listOf("**/wingingit/port/**", "**/mixin/port/**")
+else {
+    left += listOf("**/settings/ModMenuEntry.java")
+    if (!atLeast(1, 20, 5)) left += listOf("PayloadTypeRegistry", "ServerPlayNetworking", "ClientPlayNetworking").map { "**/old/net/$it.java" }
+}
+
 tasks.withType<JavaCompile>().configureEach { exclude(left) }
+if (!fabric) tasks.matching { it.name == "compileTestJava" || it.name == "test" }.configureEach { enabled = false }
+
+val port = "io.github.profetgit.wingingit.port"
+fun side(path: String, name: String) = if (path.contains(".client") || name.startsWith("Client")) "FabricClient" else "Fabric"
+val turns: List<Pair<Regex, (MatchResult) -> String>> = listOf<Pair<Regex, (MatchResult) -> String>>(
+    Regex("import net\\.fabricmc\\.([\\w.]+)\\.(\\w+);") to { m -> "import $port.${side("." + m.groupValues[1], m.groupValues[2])}.${m.groupValues[2]};" },
+    Regex("import io\\.github\\.profetgit\\.wingingit\\.old\\.net\\.(PayloadTypeRegistry|ServerPlayNetworking|ClientPlayNetworking);") to
+        { m -> "import $port.${side("", m.groupValues[1])}.${m.groupValues[1]};" },
+    Regex("\\bRegistry\\.register\\(") to { _ -> "$port.Fabric.register(" },
+    Regex("\\bStats\\.CUSTOM\\.get\\((GLIDE_ONE_CM, StatFormatter\\.DISTANCE)\\);") to { m -> "$port.Fabric.later(() -> Stats.CUSTOM.get(${m.groupValues[1]}));" },
+    Regex("\\b(player\\((?:server|mc)\\)|player|p)\\.((?:get|set|has|remove)Attached(?:OrElse)?)\\(") to { m -> "$port.Fabric.${m.groupValues[2]}(${m.groupValues[1]}, " },
+    Regex("mc\\.getModelManager\\(\\)\\.getModel\\(model\\(name\\)\\)") to { _ -> "$port.FabricClient.model(model(name))" },
+    Regex("\"fabric\"(, TestCompat)") to { m -> "$port.Fabric.loader${m.groupValues[1]}" },
+) + (if (loader == "neoforge" && old) listOf<Pair<Regex, (MatchResult) -> String>>(
+    // the loader's own version of the method takes any living entity, and the game calls that one
+    Regex("(hurtAndBreak\\(ILnet/minecraft/server/level/ServerLevel;)Lnet/minecraft/server/level/ServerPlayer;") to { m -> "${m.groupValues[1]}Lnet/minecraft/world/entity/LivingEntity;" },
+) else if (loader == "neoforge") listOf<Pair<Regex, (MatchResult) -> String>>(
+    Regex("method = \"processDurabilityChange\"") to { _ -> "method = \"processDurabilityChange(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;)I\"" },
+) else if (loader == "forge" && !atLeast(1, 21)) listOf<Pair<Regex, (MatchResult) -> String>>(
+    // Forge moved the work of changeDimension(level) into one with a teleporter
+    Regex("method = \"changeDimension\", at = @At\\(\"HEAD\"\\)\\)(\\s+private void wingingit.teleport\\(ServerLevel level, )") to { m ->
+        "method = \"changeDimension(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraftforge/common/util/ITeleporter;)Lnet/minecraft/world/entity/Entity;\", at = @At(\"HEAD\"), remap = false)" +
+            "${m.groupValues[1]}net.minecraftforge.common.util.ITeleporter way, " },
+) else emptyList<Pair<Regex, (MatchResult) -> String>>()) + (if (old) emptyList<Pair<Regex, (MatchResult) -> String>>() else listOf<Pair<Regex, (MatchResult) -> String>>(
+    Regex("\\b(a|state)\\.getData\\(GlidePose\\.KEY\\)") to { m -> "$port.FabricClient.data(${m.groupValues[1]})" },
+    Regex("\\bstate\\.setData\\(GlidePose\\.KEY, ") to { _ -> "$port.FabricClient.data(state, " },
+))
+if (!fabric) tasks.matching { it.name == "applyRenames" || it.name == "prepSources" }.configureEach {
+    inputs.file(self)
+    doLast {
+        outputs.files.asFileTree.filter { it.extension == "java" && !it.path.contains("/port/") }.forEach { f ->
+            val before = f.readText()
+            val after = turns.fold(before) { text: String, turn: Pair<Regex, (MatchResult) -> String> -> turn.first.replace(text, turn.second) }
+            if (after != before) f.writeText(after)
+        }
+    }
+}
 
 tasks.named<ProcessResources>("processResources") {
-    inputs.file(rootProject.file("dev/port.gradle.kts"))
+    inputs.file(self)
+    inputs.property("loader", loader)
     if (old) exclude("assets/wingingit/items/**", "data/wingingit/recipe/glider_dyed.json")
     doLast {
-        if (!old) return@doLast
         fun edit(path: String, change: (MutableMap<String, Any?>) -> Unit) {
             val f = File(destinationDir, path)
             @Suppress("UNCHECKED_CAST")
@@ -38,6 +85,14 @@ tasks.named<ProcessResources>("processResources") {
             change(json)
             write(f, json)
         }
+        if (!fabric) edit("wingingit.mixins.json") { json ->
+            @Suppress("UNCHECKED_CAST")
+            json["mixins"] = (json["mixins"] as List<String>) + "port.PlayerDataMixin"
+            @Suppress("UNCHECKED_CAST")
+            json["client"] = (json["client"] as List<String>) + listOf("AddLayer", "PlayerLayerMixin", "LevelDrawMixin", if (old) "ItemModelMixin" else "PoseStateMixin").map { "port.$it" }
+            if (loader == "forge" && !atLeast(1, 21)) json["refmap"] = "wingingit.refmap.json"
+        }
+        if (!old) return@doLast
         edit("wingingit.mixins.json") { json ->
             @Suppress("UNCHECKED_CAST")
             val client = (json["client"] as List<String>).filter { name -> modernMixins.none { name == "client.$it" } }

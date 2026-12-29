@@ -26,6 +26,8 @@
   "scenes": ["smoke", "rules", "glide", "campfire", "boost", "open", "low", "lake", "touch", "brake", "roll", "carve", "ground", "splash", "survival", "ui"],
   "select": {
     "scenes": {
+      "src/main/java/**/port/*": ["smoke", "glide", "survival", "mp-climb", "mp-climb-neoforge", "mp-climb-neoforge-26.3", "mp-climb-forge-26.3", "mp-climb-forge", "mp-climb-neoforge-1.21.1", "mp-climb-forge-1.21.1", "mp-climb-forge-1.20.1"],
+      "src/main/java/**/mixin/ItemStackMixin.java": ["survival"],
       "lib:profet_settings/*/platform/*": ["mp-join"],
       "lib:profet_settings/*": ["ui"],
       "src/main/resources/assets/wingingit/textures/gui/preview/*": ["ui"],
@@ -96,7 +98,9 @@
             "width": 1920,
             "height": 1080
           }
-        }
+        },
+        {"mc": ["26.4.1", "26.3", "1.21.1", "1.20.1"], "loader": ["neoforge", "forge"], "vars": {"scene": "smoke,glide,survival"}},
+        {"mc": ["26.3", "1.21.1", "1.20.1"], "loader": "quilt", "vars": {"scene": "smoke"}}
       ],
       "mp": [
         "join",
@@ -108,6 +112,7 @@
         ":26.4.1-fabric:test"
       ],
       "jobs": [
+        {"mc": "26.3", "loader": "fabric", "vars": {"scene": "smoke"}},
         {
           "mc": "26.4.1",
           "loader": "fabric",
@@ -129,11 +134,20 @@
             "width": 1920,
             "height": 1080
           }
-        }
+        },
+        {"mc": ["26.4.1", "26.3", "1.21.1", "1.20.1"], "loader": ["neoforge", "forge"], "vars": {"scene": "smoke,glide,survival"}},
+        {"mc": ["26.3", "1.21.1", "1.20.1"], "loader": "quilt", "vars": {"scene": "smoke"}}
       ],
       "mp": [
         "join",
-        "climb"
+        "climb",
+        "climb-neoforge-26.3",
+        "climb-forge-26.3",
+        "climb-neoforge",
+        "climb-forge",
+        "climb-neoforge-1.21.1",
+        "climb-forge-1.21.1",
+        "climb-forge-1.20.1"
       ]
     }
   },
@@ -365,6 +379,13 @@
           }
         ]
       },
+      "climb-neoforge": {"mc": "26.4.1", "loader": "neoforge", "jvm_props": {"wingingit.rules": "{\"lift\":{\"hayHeight\":120}}"}, "clients": [{"user": "Pilot", "role": "pilot", "vars": {"mode": "mp-pilot"}, "seconds": 300}, {"user": "Watcher", "role": "watch", "vars": {"mode": "mp-watch"}, "seconds": 300, "after": "PILOT-IS-UP"}], "steps": [{"wait": "Pilot joined the game", "timeout": 240, "send": ["gamerule spawn_mobs false", "gamemode survival Pilot", "setblock 8 -61 8 hay_block", "setblock 8 -60 8 campfire", "item replace entity Pilot weapon.mainhand with wingingit:glider"]}, {"sleep": 2, "send": ["tp Pilot 8.5 -60 6.9 0 0"]}, {"client": "pilot", "wait": "WI-MP pilot aloft", "timeout": 240, "send": ["say PILOT-IS-UP"]}, {"wait": "Watcher joined the game", "timeout": 240, "send": ["gamemode spectator Watcher", "execute at Pilot run tp Watcher ~ ~ ~14"]}, {"client": "watch", "wait": "WI-MP watcher ready", "timeout": 120, "send": ["execute at Pilot run tp Watcher ~5 ~1 ~5"]}, {"client": "pilot", "wait": "WI-MP pilot minute at (-?[\\d.]+)", "timeout": 240}, {"name": "pilot_high_on_server", "send": ["data get entity Pilot Pos[1]"], "expect": "entity data: (-?[\\d.]+)d", "min": -20}], "checks": [{"name": "no_float_kick", "absent": "\\w+ was kicked for floating"}, {"name": "not_corrected", "count": "Pilot moved wrongly", "max": 2}, {"name": "not_folded_by_server", "absent": "climbed without rising air"}]},
+      "climb-forge": {"mc": "26.4.1", "loader": "forge", "jvm_props": {"wingingit.rules": "{\"lift\":{\"hayHeight\":120}}"}, "clients": [{"user": "Pilot", "role": "pilot", "vars": {"mode": "mp-pilot"}, "seconds": 300}, {"user": "Watcher", "role": "watch", "vars": {"mode": "mp-watch"}, "seconds": 300, "after": "PILOT-IS-UP"}], "steps": [{"wait": "Pilot joined the game", "timeout": 240, "send": ["gamerule spawn_mobs false", "gamemode survival Pilot", "setblock 8 -61 8 hay_block", "setblock 8 -60 8 campfire", "item replace entity Pilot weapon.mainhand with wingingit:glider"]}, {"sleep": 2, "send": ["tp Pilot 8.5 -60 6.9 0 0"]}, {"client": "pilot", "wait": "WI-MP pilot aloft", "timeout": 240, "send": ["say PILOT-IS-UP"]}, {"wait": "Watcher joined the game", "timeout": 240, "send": ["gamemode spectator Watcher", "execute at Pilot run tp Watcher ~ ~ ~14"]}, {"client": "watch", "wait": "WI-MP watcher ready", "timeout": 120, "send": ["execute at Pilot run tp Watcher ~5 ~1 ~5"]}, {"client": "pilot", "wait": "WI-MP pilot minute at (-?[\\d.]+)", "timeout": 240}, {"name": "pilot_high_on_server", "send": ["data get entity Pilot Pos[1]"], "expect": "entity data: (-?[\\d.]+)d", "min": -20}], "checks": [{"name": "no_float_kick", "absent": "\\w+ was kicked for floating"}, {"name": "not_corrected", "count": "Pilot moved wrongly", "max": 2}, {"name": "not_folded_by_server", "absent": "climbed without rising air"}]},
+      "climb-neoforge-1.21.1": {"mc": "1.21.1", "loader": "neoforge", "jvm_props": {"wingingit.rules": "{\"lift\":{\"hayHeight\":120}}"}, "clients": [{"user": "Pilot", "role": "pilot", "vars": {"mode": "mp-pilot"}, "seconds": 300}, {"user": "Watcher", "role": "watch", "vars": {"mode": "mp-watch"}, "seconds": 300, "after": "PILOT-IS-UP"}], "steps": [{"wait": "Pilot joined the game", "timeout": 240, "send": ["gamerule doMobSpawning false", "gamemode survival Pilot", "setblock 8 -61 8 hay_block", "setblock 8 -60 8 campfire", "item replace entity Pilot weapon.mainhand with wingingit:glider"]}, {"sleep": 2, "send": ["tp Pilot 8.5 -60 6.9 0 0"]}, {"client": "pilot", "wait": "WI-MP pilot aloft", "timeout": 240, "send": ["say PILOT-IS-UP"]}, {"wait": "Watcher joined the game", "timeout": 240, "send": ["gamemode spectator Watcher", "execute at Pilot run tp Watcher ~ ~ ~14"]}, {"client": "watch", "wait": "WI-MP watcher ready", "timeout": 120, "send": ["execute at Pilot run tp Watcher ~5 ~1 ~5"]}, {"client": "pilot", "wait": "WI-MP pilot minute at (-?[\\d.]+)", "timeout": 240}, {"name": "pilot_high_on_server", "send": ["data get entity Pilot Pos[1]"], "expect": "entity data: (-?[\\d.]+)d", "min": -20}], "checks": [{"name": "no_float_kick", "absent": "\\w+ was kicked for floating"}, {"name": "not_corrected", "count": "Pilot moved wrongly", "max": 2}, {"name": "not_folded_by_server", "absent": "climbed without rising air"}, {"name": "only_the_teleports", "count": "moved too quickly", "max": 2}], "allow": ["moved too quickly! "]},
+      "climb-forge-1.21.1": {"mc": "1.21.1", "loader": "forge", "jvm_props": {"wingingit.rules": "{\"lift\":{\"hayHeight\":120}}"}, "clients": [{"user": "Pilot", "role": "pilot", "vars": {"mode": "mp-pilot"}, "seconds": 300}, {"user": "Watcher", "role": "watch", "vars": {"mode": "mp-watch"}, "seconds": 300, "after": "PILOT-IS-UP"}], "steps": [{"wait": "Pilot joined the game", "timeout": 240, "send": ["gamerule doMobSpawning false", "gamemode survival Pilot", "setblock 8 -61 8 hay_block", "setblock 8 -60 8 campfire", "item replace entity Pilot weapon.mainhand with wingingit:glider"]}, {"sleep": 2, "send": ["tp Pilot 8.5 -60 6.9 0 0"]}, {"client": "pilot", "wait": "WI-MP pilot aloft", "timeout": 240, "send": ["say PILOT-IS-UP"]}, {"wait": "Watcher joined the game", "timeout": 240, "send": ["gamemode spectator Watcher", "execute at Pilot run tp Watcher ~ ~ ~14"]}, {"client": "watch", "wait": "WI-MP watcher ready", "timeout": 120, "send": ["execute at Pilot run tp Watcher ~5 ~1 ~5"]}, {"client": "pilot", "wait": "WI-MP pilot minute at (-?[\\d.]+)", "timeout": 240}, {"name": "pilot_high_on_server", "send": ["data get entity Pilot Pos[1]"], "expect": "entity data: (-?[\\d.]+)d", "min": -20}], "checks": [{"name": "no_float_kick", "absent": "\\w+ was kicked for floating"}, {"name": "not_corrected", "count": "Pilot moved wrongly", "max": 2}, {"name": "not_folded_by_server", "absent": "climbed without rising air"}, {"name": "only_the_teleports", "count": "moved too quickly", "max": 2}], "allow": ["moved too quickly! "]},
+      "climb-forge-1.20.1": {"mc": "1.20.1", "loader": "forge", "jvm_props": {"wingingit.rules": "{\"lift\":{\"hayHeight\":120}}"}, "clients": [{"user": "Pilot", "role": "pilot", "vars": {"mode": "mp-pilot"}, "seconds": 300}, {"user": "Watcher", "role": "watch", "vars": {"mode": "mp-watch"}, "seconds": 300, "after": "PILOT-IS-UP"}], "steps": [{"wait": "Pilot joined the game", "timeout": 240, "send": ["gamerule doMobSpawning false", "gamemode survival Pilot", "setblock 8 -61 8 hay_block", "setblock 8 -60 8 campfire", "item replace entity Pilot weapon.mainhand with wingingit:glider"]}, {"sleep": 2, "send": ["tp Pilot 8.5 -60 6.9 0 0"]}, {"client": "pilot", "wait": "WI-MP pilot aloft", "timeout": 240, "send": ["say PILOT-IS-UP"]}, {"wait": "Watcher joined the game", "timeout": 240, "send": ["gamemode spectator Watcher", "execute at Pilot run tp Watcher ~ ~ ~14"]}, {"client": "watch", "wait": "WI-MP watcher ready", "timeout": 120, "send": ["execute at Pilot run tp Watcher ~5 ~1 ~5"]}, {"client": "pilot", "wait": "WI-MP pilot minute at (-?[\\d.]+)", "timeout": 240}, {"name": "pilot_high_on_server", "send": ["data get entity Pilot Pos[1]"], "expect": "entity data: (-?[\\d.]+)d", "min": -20}], "checks": [{"name": "no_float_kick", "absent": "\\w+ was kicked for floating"}, {"name": "not_corrected", "count": "Pilot moved wrongly", "max": 2}, {"name": "not_folded_by_server", "absent": "climbed without rising air"}, {"name": "only_the_teleports", "count": "moved too quickly", "max": 2}], "allow": ["moved too quickly! "]},
+      "climb-neoforge-26.3": {"mc": "26.3", "loader": "neoforge", "jvm_props": {"wingingit.rules": "{\"lift\":{\"hayHeight\":120}}"}, "clients": [{"user": "Pilot", "role": "pilot", "vars": {"mode": "mp-pilot"}, "seconds": 300}, {"user": "Watcher", "role": "watch", "vars": {"mode": "mp-watch"}, "seconds": 300, "after": "PILOT-IS-UP"}], "steps": [{"wait": "Pilot joined the game", "timeout": 240, "send": ["gamerule spawn_mobs false", "gamemode survival Pilot", "setblock 8 -61 8 hay_block", "setblock 8 -60 8 campfire", "item replace entity Pilot weapon.mainhand with wingingit:glider"]}, {"sleep": 2, "send": ["tp Pilot 8.5 -60 6.9 0 0"]}, {"client": "pilot", "wait": "WI-MP pilot aloft", "timeout": 240, "send": ["say PILOT-IS-UP"]}, {"wait": "Watcher joined the game", "timeout": 240, "send": ["gamemode spectator Watcher", "execute at Pilot run tp Watcher ~ ~ ~14"]}, {"client": "watch", "wait": "WI-MP watcher ready", "timeout": 120, "send": ["execute at Pilot run tp Watcher ~5 ~1 ~5"]}, {"client": "pilot", "wait": "WI-MP pilot minute at (-?[\\d.]+)", "timeout": 240}, {"name": "pilot_high_on_server", "send": ["data get entity Pilot Pos[1]"], "expect": "entity data: (-?[\\d.]+)d", "min": -20}], "checks": [{"name": "no_float_kick", "absent": "\\w+ was kicked for floating"}, {"name": "not_corrected", "count": "Pilot moved wrongly", "max": 2}, {"name": "not_folded_by_server", "absent": "climbed without rising air"}]},
+      "climb-forge-26.3": {"mc": "26.3", "loader": "forge", "jvm_props": {"wingingit.rules": "{\"lift\":{\"hayHeight\":120}}"}, "clients": [{"user": "Pilot", "role": "pilot", "vars": {"mode": "mp-pilot"}, "seconds": 300}, {"user": "Watcher", "role": "watch", "vars": {"mode": "mp-watch"}, "seconds": 300, "after": "PILOT-IS-UP"}], "steps": [{"wait": "Pilot joined the game", "timeout": 240, "send": ["gamerule spawn_mobs false", "gamemode survival Pilot", "setblock 8 -61 8 hay_block", "setblock 8 -60 8 campfire", "item replace entity Pilot weapon.mainhand with wingingit:glider"]}, {"sleep": 2, "send": ["tp Pilot 8.5 -60 6.9 0 0"]}, {"client": "pilot", "wait": "WI-MP pilot aloft", "timeout": 240, "send": ["say PILOT-IS-UP"]}, {"wait": "Watcher joined the game", "timeout": 240, "send": ["gamemode spectator Watcher", "execute at Pilot run tp Watcher ~ ~ ~14"]}, {"client": "watch", "wait": "WI-MP watcher ready", "timeout": 120, "send": ["execute at Pilot run tp Watcher ~5 ~1 ~5"]}, {"client": "pilot", "wait": "WI-MP pilot minute at (-?[\\d.]+)", "timeout": 240}, {"name": "pilot_high_on_server", "send": ["data get entity Pilot Pos[1]"], "expect": "entity data: (-?[\\d.]+)d", "min": -20}], "checks": [{"name": "no_float_kick", "absent": "\\w+ was kicked for floating"}, {"name": "not_corrected", "count": "Pilot moved wrongly", "max": 2}, {"name": "not_folded_by_server", "absent": "climbed without rising air"}]},
       "playtest": {
         "clients": [
           {

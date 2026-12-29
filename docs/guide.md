@@ -67,7 +67,7 @@ The server's `config/wingingit.json` decides how flying works. Change the `rules
 
 ## Compatibility
 
-Needs Fabric API, on the server and on every player's game.
+On Fabric and Quilt it needs Fabric API. NeoForge and Forge need nothing else. The mod goes on the server and on every player's game.
 
 ## Uninstalling
 

@@ -1,6 +1,6 @@
 ![Winging It](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/banner.webp)
 
-![Fabric. Minecraft 1.20.1, 1.21.1 and 26.4.1.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/tags-3f87d204.webp)
+![Fabric, Quilt, Forge and NeoForge. Minecraft 1.20.1, 1.21.1, 26.3 and 26.4.1.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/tags-45e78ddb.webp)
 
 ![Jump off a cliff, press jump again in mid-air, and the glider opens. Look where you want to go.](https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/hero.webp)
 
@@ -22,7 +22,7 @@
 
 **Recipe:** three wool on top, then string, stick, string, then one more stick under the middle.
 
-**Install:** put the jar in the **mods** folder of the server and of every player. Needs [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api).
+**Install:** put the jar in the **mods** folder of the server and of every player. On Fabric and Quilt it also needs [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api).
 
 [Full guide](https://github.com/ProfetGit/winging-it/blob/main/docs/guide.md) · [Changelog](https://github.com/ProfetGit/winging-it/blob/main/CHANGELOG.md)
 
