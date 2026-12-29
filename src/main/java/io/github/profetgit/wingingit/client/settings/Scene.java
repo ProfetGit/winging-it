@@ -1,79 +1,156 @@
 package io.github.profetgit.wingingit.client.settings;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
+import com.google.gson.JsonParser;
 import io.github.profetgit.profetsettings.Ctx;
 import io.github.profetgit.profetsettings.Gfx;
 import io.github.profetgit.profetsettings.Preview;
 import io.github.profetgit.profetsettings.Rows;
 import io.github.profetgit.wingingit.WingingIt;
-import io.github.profetgit.wingingit.client.Draw;
-import io.github.profetgit.wingingit.client.GlidePose;
-import io.github.profetgit.wingingit.client.GliderMesh;
-import io.github.profetgit.wingingit.client.Threads;
 import io.github.profetgit.wingingit.item.GliderItem;
+import java.util.HashMap;
 import java.util.List;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.Util;
-import net.minecraft.world.phys.Vec3;
 
 /**
- * What the previews share: a window of 198 x 150 in a pool of light, a side-on camera over a few blocks, the player with
- * the real wing, streaks of passing air, and the one line that says an option is off.
+ * What the previews share: a film that fills the box, whatever the setting changes drawn live on top of it in step with
+ * the picture on show, and the one line that says an option is off. The films come from {@code dev/preview}.
  */
 abstract class Scene extends Preview {
-    static final int W = 198, H = 150, FULL = 0xF000F0;
-    private static final Identifier GLOW = WingingIt.id("textures/gui/preview/glow.png"), SHADOW = WingingIt.id("textures/gui/preview/shadow_item.png");
+    static final int W = 198, H = 150;
+    /** The size of a film that just fills the box (dev/preview/pack.py). */
+    static final int FILM_W = 592, FILM_H = 448;
+    /** The wing's own picture with its room at the top and sides, and how two rounds of a film join: pictures it takes, dark between them. */
+    private static final int WING_W = 688, WING_H = 208, WING_ROOM = 48, SEAM = 18, GAP = 8;
+    private static final Identifier GLOW = WingingIt.id("textures/gui/preview/glow.png");
     private static final Identifier ICON = WingingIt.id("textures/item/glider.png"), ICON_STRAPS = WingingIt.id("textures/item/glider_overlay.png");
-    static final Identifier STONE = block("stone"), GRASS = block("grass_block_top"), DIRT = block("dirt");
-    static final int GRASS_TINT = 0xFF91BD59;
 
-    /** The preview is small: threads as thin as in the world would hardly show. */
-    private static final double THREAD = 1.6;
-
-    /** Left and top of the window, set each frame. */
-    int ox, oy;
-
-    static Identifier block(String name) {
-        return Identifier.withDefaultNamespace("textures/block/" + name + ".png");
-    }
+    /** The box, set each frame. */
+    int x, y, w, h;
 
     static String t(String key, Object... args) {
         return I18n.get("wingingit.preview." + key, args);
     }
 
-    /** Loop length in ms. */
-    abstract float period();
+    /** Which film runs now. */
+    abstract String film();
 
-    /** Changes when a setting the scene reads changes: the loop then starts over. */
-    abstract int signature();
+    /** Changes when the film should start over. */
+    int signature() {
+        return 0;
+    }
 
     /** The line along the bottom while the option is off, else null. */
     String off() {
         return null;
     }
 
-    abstract void draw(Gfx g, Ctx c, float ms);
+    /** Picture {@code at} of the film. */
+    void picture(Gfx g, Film film, int at) {
+        film(g, film, 1, 0, 0);
+    }
+
+    /** On top of the film, {@code ms} into it. */
+    void draw(Gfx g, Ctx c, float ms) {}
 
     @Override
     public void render(Gfx g, Ctx c, int x, int y, int w, int h) {
-        ox = x + (w - W) / 2;
-        oy = y + (h - H) / 2;
-        g.blit(GLOW, ox, oy, 0, 0, W, H, W * 2, H * 2, W * 2, H * 2);
-        draw(g, c, clock(c, signature(), period()));
+        this.x = x;
+        this.y = y;
+        this.w = w;
+        this.h = h;
+        g.blit(GLOW, x + (w - W) / 2, y + (h - H) / 2, 0, 0, W, H, W * 2, H * 2, W * 2, H * 2);
+        Film film = Film.of(film(), false);
+        int n = film.frames();
+        int at = n == 0 ? -1 : film.show(Math.min(n - 1, (int) (clock(c, signature(), n * 1000f / Film.FPS) * Film.FPS / 1000)));
+        if (at < 0) return;
+        picture(g, film, at);
+        draw(g, c, at * 1000f / Film.FPS);
         String off = off();
         if (off == null) return;
-        List<String> lines = Rows.wrap(g, off, Math.min(w, W) - 8, 2);
-        int top = oy + H - 3 - lines.size() * 10;
-        for (int i = 0; i < lines.size(); i++) g.vanilla(lines.get(i), ox + (W - g.vanillaWidth(lines.get(i))) / 2, top + i * 10 + 1, 0xFFF0A566, true);
+        List<String> lines = Rows.wrap(g, off, w - 8, 2);
+        int top = y + h - 3 - lines.size() * 10;
+        g.rect(x, top - 3, w, y + h - top + 3, 0xC818191B);
+        for (int i = 0; i < lines.size(); i++) g.vanilla(lines.get(i), x + (w - g.vanillaWidth(lines.get(i))) / 2, top + i * 10 + 1, 0xFFF0A566, true);
     }
 
-    void stage(Gfx g, Stage3d.Painter painter) {
-        Stage3d.submit(g, ox, oy, W, H, painter);
+    /**
+     * Fills the box with a film: {@code zoom} 1 just covers it, {@code turn} in radians, {@code up} moves it up by that share of
+     * its height.
+     */
+    void film(Gfx g, Film film, float zoom, float turn, float up) {
+        film(g, film, film.width(), film.height(), zoom, turn, up);
+    }
+
+    /** The same for a film with room around: the middle, {@code inW} x {@code inH}, is what covers the box. */
+    void film(Gfx g, Film film, int inW, int inH, float zoom, float turn, float up) {
+        float scale = (float) Minecraft.getInstance().getWindow().getGuiScale(), k = Math.max(w / (float) inW, h / (float) inH);
+        // close to its own size it is shown pixel for pixel: stretched by half a percent it only gets blurry
+        if (Math.abs(k * scale - 1) < 0.02f) k = 1 / scale;
+        k *= zoom;
+        int fw = film.width(), fh = film.height();
+        float cx = x + w / 2f, cy = y + h / 2f - up * inH * k;
+        if (turn == 0) {
+            cx = Math.round((cx - fw * k / 2) * scale) / scale + fw * k / 2;
+            cy = Math.round((cy - fh * k / 2) * scale) / scale + fh * k / 2;
+        }
+        g.push();
+        g.translate(cx, cy);
+        if (turn != 0) g.rotate(turn);
+        g.scale(k, k);
+        g.translate(-fw / 2f, -fh / 2f);
+        g.blit(film.texture(), 0, 0, 0, 0, fw, fh, fw, fh);
+        g.pop();
+    }
+
+    /**
+     * The wing over a film taken out of your own eyes, lying as it lay in the game at picture {@code at}: one picture moved
+     * about, {@code up} higher by that share of the box's height. Where the next round of the film ({@code wide} pixels) slides
+     * in, its wing comes along.
+     */
+    void wing(Gfx g, String name, int at, int frames, int wide, float up) {
+        float k = Math.max(w / (float) FILM_W, h / (float) FILM_H);
+        int i = at - (frames - SEAM);
+        float q = i < 0 ? 0 : (i + 1) / (SEAM + 1f), gone = (wide + GAP) * q * q * (3 - 2 * q);
+        wing(g, name, at, k, -gone, wide, up);
+        if (i >= 0) wing(g, name, frames + i, k, wide + GAP - gone, wide, up);
+    }
+
+    private void wing(Gfx g, String name, int at, float k, float shift, int wide, float up) {
+        int from = Math.max(x, (int) (x + w / 2f + (shift - wide / 2f) * k)), to = Math.min(x + w, (int) (x + w / 2f + (shift + wide / 2f) * k));
+        if (from >= to) return;
+        g.clip(from, y, to - from, h);
+        g.push();
+        g.translate(x + w / 2f + (shift + note(name, "along", at)) * k, y + h / 2f + (note(name, "down", at) - (0.5f + up) * FILM_H) * k);
+        g.rotate(note(name, "turn", at));
+        g.scale(k * note(name, "size", at), k * note(name, "size", at));
+        g.translate(-WING_W / 2f, -WING_ROOM);
+        g.blit(WingingIt.id("film/" + name + ".png"), 0, 0, 0, 0, WING_W, WING_H, WING_W, WING_H);
+        g.pop();
+        g.unclip();
+    }
+
+    private static final Map<String, Map<String, float[]>> NOTES = new HashMap<>();
+
+    /** One number per picture, kept beside the film: {@code {"bank":[…]}}. */
+    static float note(String film, String what, int at) {
+        float[] v = NOTES.computeIfAbsent(film, n -> {
+            Map<String, float[]> all = new HashMap<>();
+            try (var in = Minecraft.getInstance().getResourceManager().openAsReader(WingingIt.id("film/" + n + ".json"))) {
+                for (var e : JsonParser.parseReader(in).getAsJsonObject().entrySet()) {
+                    var list = e.getValue().getAsJsonArray();
+                    float[] out = new float[list.size()];
+                    for (int i = 0; i < out.length; i++) out[i] = list.get(i).getAsFloat();
+                    all.put(e.getKey(), out);
+                }
+            } catch (Exception e) {
+                WingingIt.LOG.warn("The notes of the preview film {} can't be read", n, e);
+            }
+            return all;
+        }).get(what);
+        return v != null && at < v.length ? v[at] : 0;
     }
 
     static float ease(float ms, float from, float length) {
@@ -85,155 +162,5 @@ abstract class Scene extends Preview {
     static void glider(Gfx g, int x, int y) {
         g.blit(ICON, x, y, 0, 0, 16, 16, 16, 16, 0xFF000000 | GliderItem.CREAM);
         g.blit(ICON_STRAPS, x, y, 0, 0, 16, 16, 16, 16);
-    }
-
-    /** A soft contact shadow centred under something. */
-    void shadow(Gfx g, float cx, float cy, int width) {
-        g.blit(SHADOW, Math.round(ox + cx - width / 2f), Math.round(oy + cy - width / 4f), 0, 0, width, width / 2, 64, 32, 64, 32);
-    }
-
-    /**
-     * Looks at the blocks from the front, a little from above: x runs right, y up, z towards the eye. The world's origin
-     * lands at (cx, cy) of the window, one block is {@code size} pixels.
-     */
-    static void camera(PoseStack ps, float cx, float cy, float size, float pitch) {
-        ps.translate(cx, cy, 0);
-        ps.scale(size, size, size);
-        ps.rotateDegrees(Axis.ZP, 180);
-        ps.rotateDegrees(Axis.XP, -pitch);
-        ps.rotateDegrees(Axis.YP, 180);
-    }
-
-    /** A block, or any box, with its min corner at (x, y, z). */
-    static void box(PoseStack ps, SubmitNodeCollector out, Identifier side, Identifier top, int topTint, int light,
-                    float x, float y, float z, float w, float h, float d) {
-        Draw draw = new Draw(ps, out);
-        float x1 = x + w, y1 = y + h, z1 = z + d, u = Math.min(1, w), v = Math.min(1, h), s = Math.min(1, d);
-        draw.cutout(top, q -> quad(q, topTint, light, 0, 1, 0, x, y1, z, 0, 0, x, y1, z1, 0, s, x1, y1, z1, u, s, x1, y1, z, u, 0));
-        draw.cutout(side, q -> {
-            int c = -1;
-            quad(q, c, light, 0, 0, 1, x, y1, z1, 0, 0, x, y, z1, 0, v, x1, y, z1, u, v, x1, y1, z1, u, 0);
-            quad(q, c, light, 0, 0, -1, x1, y1, z, 0, 0, x1, y, z, 0, v, x, y, z, u, v, x, y1, z, u, 0);
-            quad(q, c, light, -1, 0, 0, x, y1, z, 0, 0, x, y, z, 0, v, x, y, z1, s, v, x, y1, z1, s, 0);
-            quad(q, c, light, 1, 0, 0, x1, y1, z1, 0, 0, x1, y, z1, 0, v, x1, y, z, s, v, x1, y1, z, s, 0);
-        });
-    }
-
-    private static void quad(Draw.Quads q, int argb, int light, float nx, float ny, float nz, float... c) {
-        for (int i = 0; i < 4; i++) q.corner(c[i * 5], c[i * 5 + 1], c[i * 5 + 2], c[i * 5 + 3], c[i * 5 + 4], argb, light, nx, ny, nz);
-    }
-
-    /**
-     * Country seen from high up: a grass top, and stone sides {@code h} deep, shaded by face like the world's blocks but
-     * lit fully, fading towards the sky by {@code haze}.
-     */
-    static void flatBox(PoseStack ps, SubmitNodeCollector out, float x, float y, float z, float w, float h, float d, float lit, float haze) {
-        float x1 = x + w, y1 = y + h, z1 = z + d, alpha = 1 - 0.7f * haze;
-        Stage3d.flat(ps, out, GRASS, q -> both(q, ARGB.colorFromFloat(alpha, 0.5f * lit, 0.68f * lit, 0.32f * lit),
-            x, y1, z, 0, 0, x, y1, z1, 0, 1, x1, y1, z1, 1, 1, x1, y1, z, 1, 0));
-        if (h <= 0) return;
-        float v = h / w;
-        Stage3d.flat(ps, out, STONE, q -> {
-            int front = ARGB.colorFromFloat(alpha, 0.8f * lit, 0.8f * lit, 0.8f * lit), side = ARGB.colorFromFloat(alpha, 0.6f * lit, 0.6f * lit, 0.6f * lit);
-            both(q, front, x, y1, z1, 0, 0, x, y, z1, 0, v, x1, y, z1, 1, v, x1, y1, z1, 1, 0);
-            both(q, side, x, y1, z, 0, 0, x, y, z, 0, v, x, y, z1, 1, v, x, y1, z1, 1, 0);
-            both(q, side, x1, y1, z1, 0, 0, x1, y, z1, 0, v, x1, y, z, 1, v, x1, y1, z, 1, 0);
-        });
-    }
-
-    /** A quad from x, y, z, u, v per corner, wound both ways: whichever faces the eye is drawn. */
-    private static void both(Stage3d.Quad q, int argb, float... c) {
-        for (int i = 0; i < 4; i++) q.corner(c[i * 5], c[i * 5 + 1], c[i * 5 + 2], c[i * 5 + 3], c[i * 5 + 4], argb);
-        for (int i = 3; i >= 0; i--) q.corner(c[i * 5], c[i * 5 + 1], c[i * 5 + 2], c[i * 5 + 3], c[i * 5 + 4], argb);
-    }
-
-    /** A column of stone blocks with grass on top, its top at {@code tall}. */
-    static void pillar(PoseStack ps, SubmitNodeCollector out, float x, float z, int tall) {
-        for (int y = 0; y < tall; y++) {
-            boolean last = y == tall - 1;
-            box(ps, out, last ? block("grass_block_side") : STONE, last ? GRASS : STONE, last ? GRASS_TINT : -1, FULL, x, y, z, 1, 1, 1);
-        }
-    }
-
-    /**
-     * The player, feet at (x, y, z). {@code facing} is degrees: 0 towards the eye, -90 to the right. {@code open} 0..1
-     * unfolds the wing and raises the arms; {@code walk} is the walk cycle's position, NaN standing still.
-     */
-    static void player(PoseStack ps, SubmitNodeCollector out, float x, float y, float z, float facing, float open, float bank, float nose,
-                       float ms, float walk) {
-        AvatarRenderState s = Stage3d.playerState();
-        s.bodyRot = facing;
-        s.ageInTicks = ms / 50;
-        if (!Float.isNaN(walk)) {
-            s.walkAnimationPos = walk;
-            s.walkAnimationSpeed = 0.7f;
-        }
-        s.setData(GlidePose.KEY, open > 0 ? still(open, bank, nose, facing) : null);
-        ps.pushPose();
-        ps.translate(x, y, z);
-        Stage3d.player(ps, out, s);
-        ps.popPose();
-    }
-
-    static void wing(PoseStack ps, SubmitNodeCollector out) {
-        GliderMesh.draw(new Draw(ps, out), still(1, 0, 0, 0), FULL);
-    }
-
-    /** The cloth keeps moving while a loop starts over. */
-    static GlidePose.Shown still(float open, float bank, float nose, float facing) {
-        return GlidePose.Shown.still(open, bank, nose, facing, Util.getMillis() % 3_600_000 / 1000f);
-    }
-
-    interface Path {
-        Vec3 at(double s);
-    }
-
-    /**
-     * One streak of passing air: the mod's own art laid along a path, its head {@code head} blocks along.
-     * {@code eye} is the direction to the camera.
-     */
-    static void stroke(PoseStack ps, SubmitNodeCollector out, Path path, double length, double head, boolean brief, double pixel,
-                       double alpha, Vec3 eye) {
-        double long_ = (brief ? 48 : 96) * pixel, tail = head - long_;
-        double from = Math.max(0, tail), to = Math.min(length, head);
-        if (to - from < pixel || alpha <= 0.02) return;
-        int n = Math.max(1, (int) Math.ceil((to - from) / 0.4));
-        Vec3[] top = new Vec3[n + 1], bottom = new Vec3[n + 1];
-        float[] a = new float[n + 1], u = new float[n + 1];
-        for (int i = 0; i <= n; i++) {
-            double s = from + (to - from) * i / n;
-            Vec3 at = path.at(s), along = path.at(s + 0.2).subtract(path.at(s - 0.2));
-            Vec3 across = along.cross(eye).normalize();
-            if (across.y < 0) across = across.scale(-1);
-            across = across.scale(Threads.TALL * THREAD * pixel / 2);
-            top[i] = at.add(across);
-            bottom[i] = at.subtract(across);
-            u[i] = (float) Math.clamp((s - tail) / long_, 0, 1);
-            double ends = Math.min(1, Math.min(s / 1.5, (length - s) / 1.5));
-            a[i] = (float) (alpha * Math.max(0, ends));
-        }
-        Stage3d.flat(ps, out, Threads.ART, q -> {
-            for (int i = 0; i < n; i++) {
-                int j = i + 1, ci = ARGB.colorFromFloat(a[i], 1, 1, 1), cj = ARGB.colorFromFloat(a[j], 1, 1, 1);
-                // both ways round: whichever faces the eye is the one drawn
-                corner(q, top[i], u[i], 0, ci);
-                corner(q, top[j], u[j], 0, cj);
-                corner(q, bottom[j], u[j], 1, cj);
-                corner(q, bottom[i], u[i], 1, ci);
-                corner(q, bottom[i], u[i], 1, ci);
-                corner(q, bottom[j], u[j], 1, cj);
-                corner(q, top[j], u[j], 0, cj);
-                corner(q, top[i], u[i], 0, ci);
-            }
-        });
-    }
-
-    private static void corner(Stage3d.Quad q, Vec3 p, float u, float v, int argb) {
-        q.corner((float) p.x, (float) p.y, (float) p.z, u, v, argb);
-    }
-
-    static Vec3 eye(float pitch) {
-        double p = Math.toRadians(pitch);
-        return new Vec3(0, Math.sin(p), Math.cos(p));
     }
 }

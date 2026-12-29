@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 — 2026-12-29
+
+- The settings screen's previews are new: every option now shows a short film of what it does, and follows its slider live.
+- The mod file is bigger because of them, about 10 MB.
+
 ## 1.0.9 — 2026-12-28
 
 First release, for Fabric on Minecraft 26.4.1, 1.21.1 and 1.20.1. Needed on the server and on every player's game, with Fabric API.

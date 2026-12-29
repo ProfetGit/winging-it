@@ -56,12 +56,6 @@ public final class GlidePose {
             return smooth(cloth());
         }
 
-        /** A steady pose with no air of its own, for the settings screen's previews. */
-        public static Shown still(float open, float bank, float nose, float course, float seconds) {
-            return new Shown(open, bank, nose, 12, 0, 0.75f, 0, 0.1f, seconds * 9, 0, 0, 0, 0, 0, 0, course, GliderItem.CREAM, false, 0,
-                bank * FirstPerson.LEAN, RISE * ((float) Math.hypot(bank, 15) - 15), List.of());
-        }
-
         private static float smooth(float t) {
             t = Mth.clamp(t, 0, 1);
             return t * t * (3 - 2 * t);

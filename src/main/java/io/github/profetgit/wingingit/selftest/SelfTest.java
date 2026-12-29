@@ -1,5 +1,7 @@
 package io.github.profetgit.wingingit.selftest;
 
+import io.github.profetgit.profetsettings.Preview;
+import io.github.profetgit.wingingit.client.settings.WingingSettings;
 import com.mojang.blaze3d.platform.NativeImage;
 import io.github.profetgit.wingingit.client.WingingItClient;
 import java.io.IOException;
@@ -10,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -25,7 +28,7 @@ public final class SelfTest {
     private static String mode = System.getProperty("wingingit.selftest.mode", "full");
     private static final List<String> RESULTS = new ArrayList<>();
     private static final boolean WARM = ModTestHook.warm();
-    private static ExecutorService writer = Executors.newFixedThreadPool(2);
+    private static ExecutorService writer = Executors.newFixedThreadPool(4);
 
     private static boolean finished = WARM;
     private static boolean leaving, keepWorld;
@@ -35,6 +38,8 @@ public final class SelfTest {
     private static int index;
     private static String captureName;
     private static int captureLeft, captureFrame;
+    private static float capturePace;
+    private static final AtomicInteger UNSAVED = new AtomicInteger();
 
     private SelfTest() {}
 
@@ -82,24 +87,34 @@ public final class SelfTest {
 
     public static void onFrame(Minecraft mc) {
         PerfScenes.frame();
-        if (captureLeft <= 0) return;
+        if (captureLeft <= 0 || capturePace > 0 && (UNSAVED.get() > 12 || !WingingSettings.debugSettled())) return;
+        if (capturePace > 0) Preview.debugTime += capturePace;
         Path file = Path.of(out, "frames", captureName, String.format("f%03d.png", captureFrame++));
         captureLeft--;
+        UNSAVED.incrementAndGet();
         TestCompat.screenshot(mc.gameRenderer.mainRenderTarget(), (NativeImage img) -> writer.execute(() -> {
             try (img) {
                 Files.createDirectories(file.getParent());
                 img.writeToFile(file);
             } catch (IOException e) {
                 WingingItClient.LOG.warn("[selftest] frame write failed: {}", e.toString());
+            } finally {
+                UNSAVED.decrementAndGet();
             }
         }));
     }
 
     static boolean capturing() {
-        return captureLeft > 0;
+        return captureLeft > 0 || capturePace > 0 && UNSAVED.get() > 0;          // the game must not quit before they are on disk
     }
 
     static void startCapture(String name, int frames) {
+        startCapture(name, frames, 0);
+    }
+
+    /** {@code pace}: a preview film is stepped by that many ms a picture, however slow the game runs; 0 = as it comes. */
+    static void startCapture(String name, int frames, float pace) {
+        capturePace = pace;
         captureName = name;
         captureLeft = frames;
         captureFrame = 0;
@@ -150,12 +165,13 @@ public final class SelfTest {
             mc.resizeGui();
         }
         RESULTS.clear();
-        writer = Executors.newFixedThreadPool(2);
+        writer = Executors.newFixedThreadPool(4);
         steps = null;
         index = 0;
         titleTicks = 0;
         captureName = null;
         captureLeft = captureFrame = 0;
+        UNSAVED.set(0);
         leaving = false;
         finished = false;
         WingingItClient.LOG.info("[selftest] warm request {} out={}", request.get("id"), out);

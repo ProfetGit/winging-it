@@ -80,18 +80,9 @@
     },
     "release": {
       "unit": [
-        ":26.3-fabric:test",
         ":26.4.1-fabric:test"
       ],
       "jobs": [
-        {
-          "mc": "26.3",
-          "loader": "fabric",
-          "vars": {
-            "width": 1920,
-            "height": 1080
-          }
-        },
         {
           "mc": "26.4.1",
           "loader": "fabric",
@@ -207,6 +198,7 @@
     },
     "cases": {
       "join": {
+        "mc": "26.4.1",
         "clients": [
           {
             "user": "Host",
@@ -253,6 +245,7 @@
         ]
       },
       "climb": {
+        "mc": "26.4.1",
         "jvm_props": {
           "wingingit.rules": "{\"lift\":{\"hayHeight\":120}}"
         },

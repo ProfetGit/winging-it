@@ -76,8 +76,12 @@ final class Script {
     }
 
     Script capture(String name, int frames) {
+        return capture(name, frames, 0);
+    }
+
+    Script capture(String name, int frames, float pace) {
         steps.add(mc -> {
-            SelfTest.startCapture(name, frames);
+            SelfTest.startCapture(name, frames, pace);
             return true;
         });
         return this;

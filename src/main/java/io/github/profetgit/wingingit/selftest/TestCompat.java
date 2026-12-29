@@ -126,7 +126,8 @@ final class TestCompat {
 //?} else if >=1.21.2 {
 /*        mc.disconnect(new net.minecraft.client.gui.screens.GenericMessageScreen(msg), false);
 *///?} else if >=1.21 {
-/*        mc.disconnect(new net.minecraft.client.gui.screens.GenericMessageScreen(msg));
+/*        mc.level.disconnect();
+        mc.disconnect(new net.minecraft.client.gui.screens.GenericMessageScreen(msg));
 *///?} else {
 /*        mc.level.disconnect();
         mc.clearLevel(new net.minecraft.client.gui.screens.GenericMessageScreen(msg));

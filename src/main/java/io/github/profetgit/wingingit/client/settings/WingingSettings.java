@@ -32,12 +32,16 @@ public final class WingingSettings {
     private WingingSettings() {}
 
     public static void register() {
-        Stage3d.register();
         ProfetSettings.register(WingingIt.ID, WingingSettings::create);
     }
 
     public static void debugServer(Config.@Nullable Rules rules) {
         testServer = rules;
+    }
+
+    /** Tests: the preview shows the moment it was asked for. */
+    public static boolean debugSettled() {
+        return Film.settled();
     }
 
     private static boolean remote() {
@@ -116,10 +120,10 @@ public final class WingingSettings {
             view("sound", v -> v.sound, (v, x) -> v.sound = x));
         m.group(t(remote() ? "group.server" : "group.rules"), remote() ? serverRows() : ownRows());
 
-        m.scene("hint", d -> new ViewScenes.Hint())
-            .scene("card", d -> new ViewScenes.Card()).scene("chase", d -> new ViewScenes.Chase()).scene("widen", d -> new ViewScenes.Widen()).scene("lean", d -> new ViewScenes.Lean())
-            .scene("wing", d -> new ViewScenes.Wing())
-            .scene("sound", d -> new ViewScenes.Sound()).scene("speed", d -> new RuleScenes.Speed()).scene("wear", d -> new RuleScenes.Wear());
+        m.scene("hint", d -> new ViewScenes.Hint()).scene("chase", d -> new ViewScenes.Chase())
+            .scene("card", d -> new ViewScenes.Card()).scene("widen", d -> new ViewScenes.Widen()).scene("lean", d -> new ViewScenes.Lean())
+            .scene("wing", d -> new ViewScenes.Wing()).scene("sound", d -> new ViewScenes.Sound())
+            .scene("speed", d -> new RuleScenes.Speed()).scene("wear", d -> new RuleScenes.Wear());
 
         m.preset(t("preset.default"));
         m.presetPreview(t("preset.default"), "hint", t("preset.default.note"));

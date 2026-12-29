@@ -30,6 +30,7 @@ final class UiScenes {
     private UiScenes() {}
 
     static void build(Script s, String only) {
+        if (only.contains("films")) films(s, only);
         if (!only.equals("all") && !only.contains("ui")) return;
         int[] scale = new int[1];
         s.run(mc -> {
@@ -185,29 +186,84 @@ final class UiScenes {
         s.check("ui: " + key + " " + label + " is the preview on show", mc -> key.equals(hub(mc).debugPreviewKind()) ? null
             : "preview " + hub(mc).debugPreviewKind());
         for (int t : times) {
-            s.run(mc -> Preview.debugTime = t).waitTicks(3);
+            s.run(mc -> Preview.debugTime = t).waitTicks(3).until("the " + key + " film at " + t, 400, mc -> WingingSettings.debugSettled()).waitTicks(1);
             still(s, "ui-pv-" + key + "-" + label + "-" + t);
         }
     }
 
+    /** Only the previews named in the scene (films-hint-chase; all without a name), at GUI scale 3, and each one moving. */
+    private static void films(Script s, String only) {
+        int[] scale = new int[1];
+        s.run(mc -> {
+            scale[0] = mc.options.guiScale().get();
+            before = copy(Config.get());
+            gui(mc, 3);
+        });
+        for (String key : KEYS) {
+            if (java.util.Arrays.stream(KEYS).anyMatch(only::contains) && !only.contains(key)) continue;
+            stills(s, key);
+            live(s, key, "on", () -> {
+                Config.get().view.chase = true;
+                if (key.equals("widen") || key.equals("lean")) slide(key, 1);
+            });
+            if (key.equals("chase")) live(s, key, "off", () -> Config.get().view.chase = false);
+        }
+        s.run(mc -> {
+            Preview.debugTime = -1;
+            restore(before);
+            mc.gui.setScreen(null);
+            gui(mc, scale[0]);
+        });
+    }
+
+    /** One round and a bit, picture by picture. */
+    private static void live(Script s, String key, String label, Runnable set) {
+        preview(s, key, "live" + label, set, 0);
+        s.capture("ui-live-" + key + "-" + label, 310, 1000f / 60).until(key + " frames", 2400, mc -> !SelfTest.capturing()).waitTicks(2);
+    }
+
+    private static void stills(Script s, String key) {
+        switch (key) {
+            case "hint" -> {
+                preview(s, key, "on", () -> {}, 900, 1450, 2000, 2300, 3400, 4700);
+                preview(s, key, "off", () -> Config.get().view.hint = false, 1450);
+            }
+            case "chase" -> {
+                preview(s, key, "on", () -> Config.get().view.chase = true, 300, 1300, 2600, 4300);
+                preview(s, key, "off", () -> Config.get().view.chase = false, 2600);
+            }
+            case "card" -> {
+                preview(s, key, "on", () -> {}, 60, 700, 2200, 4600);
+                preview(s, key, "off", () -> Config.get().view.landing = false, 700);
+            }
+            case "speed" -> {
+                for (int i = 0; i < 3; i++) {
+                    int n = i;
+                    preview(s, key, "" + n, () -> setSpeed(n), 900);
+                }
+            }
+            case "wear" -> {
+                preview(s, key, "on", () -> {}, 200, 3700, 5000);
+                preview(s, key, "off", () -> Config.get().rules.wear = false, 3700);
+            }
+            default -> {
+                for (int v : new int[] {0, 50, 100}) preview(s, key, "" + v, () -> slide(key, v / 100.0), key.equals("widen") ? 3200 : key.equals("lean") ? 2500 : 700);
+            }
+        }
+    }
+
+    private static void slide(String key, double v) {
+        Config.View view = Config.get().view;
+        switch (key) {
+            case "widen" -> view.widen = v;
+            case "lean" -> view.lean = v;
+            case "wing" -> view.wing = v;
+            default -> view.sound = v;
+        }
+    }
+
     private static void previews(Script s) {
-        preview(s, "hint", "on", () -> {}, 200, 1000, 1700, 2500, 3400);
-        preview(s, "hint", "off", () -> Config.get().view.hint = false, 2500);
-        preview(s, "card", "on", () -> {}, 700, 1700, 2300, 3200, 4300);
-        preview(s, "card", "off", () -> Config.get().view.landing = false, 3200);
-        for (int v : new int[] {0, 50, 100}) {
-            preview(s, "widen", "" + v, () -> Config.get().view.widen = v / 100.0, 1900);
-            preview(s, "lean", "" + v, () -> Config.get().view.lean = v / 100.0, 700, 1900);
-            preview(s, "wing", "" + v, () -> Config.get().view.wing = v / 100.0, 700);
-            preview(s, "sound", "" + v, () -> Config.get().view.sound = v / 100.0, 700);
-        }
-        preview(s, "widen", "level", () -> {}, 100);
-        for (int i = 0; i < 3; i++) {
-            int n = i;
-            preview(s, "speed", "" + i, () -> setSpeed(n), 900);
-        }
-        preview(s, "wear", "on", () -> {}, 200, 3000);
-        preview(s, "wear", "off", () -> Config.get().rules.wear = false, 3000);
+        for (String key : KEYS) stills(s, key);
         // the same screen at GUI scale 3
         s.run(mc -> gui(mc, Math.max(1, mc.getWindow().getWidth() / 640)));
         for (String key : KEYS) preview(s, key, "gs3", () -> {}, key.equals("hint") || key.equals("card") ? 2600 : 1500);
@@ -216,7 +272,7 @@ final class UiScenes {
         for (String key : new String[] {"hint", "speed"}) {
             preview(s, key, "live", () -> {}, 0);
             s.run(mc -> Preview.debugTime = -1).waitTicks(10)
-                .capture("ui-live-" + key, 90).until(key + " frames", 1200, mc -> !SelfTest.capturing()).waitTicks(2);
+                .capture("ui-live-" + key, 90).until(key + " frames", 2400, mc -> !SelfTest.capturing()).waitTicks(2);
         }
     }
 

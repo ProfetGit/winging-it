@@ -1,49 +1,25 @@
 package io.github.profetgit.wingingit.client.settings;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import io.github.profetgit.profetsettings.Ctx;
 import io.github.profetgit.profetsettings.Gfx;
 import io.github.profetgit.wingingit.Config;
-import io.github.profetgit.wingingit.client.FirstPerson;
 import io.github.profetgit.wingingit.client.FlightView;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.entity.player.AvatarRenderer;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.phys.Vec3;
 
 /** The previews of what only this player sees and hears. */
 final class ViewScenes {
     private ViewScenes() {}
 
-    /** Where the hotbar sits in the scenes that show the game's own text above it. */
-    private abstract static class Hud extends Scene {
-        static final int BAR_X = 8, BAR_Y = 112;
+    /** The one-time tip at an edge, and the jump it asks for. */
+    static final class Hint extends Scene {
+        /** When the film's hero hops off and when the wing opens (dev/preview/shots/hint.py). */
+        private static final float HOP = 1420, OPEN = 1780, NEXT = 4560;
 
-        void hotbar(Gfx g) {
-            int x = ox + BAR_X, y = oy + BAR_Y;
-            g.sprite(Identifier.withDefaultNamespace("hud/hotbar"), x, y, 182, 22);
-            g.sprite(Identifier.withDefaultNamespace("hud/hotbar_selection"), x - 1, y - 1, 24, 23);
-            glider(g, x + 3, y + 3);
-        }
-
-        void line(Gfx g, String text, float alpha) {
-            if (alpha < 0.05f) return;
-            float was = g.alpha;
-            g.alpha *= alpha;
-            g.vanilla(text, ox + (W - g.vanillaWidth(text)) / 2, oy + BAR_Y - 13, 0xFFFFFFFF, true);
-            g.alpha = was;
-        }
-    }
-
-    /** The one-time tip, then the jump it asks for. */
-    static final class Hint extends Hud {
         @Override
-        float period() {
-            return 4600;
+        String film() {
+            return "hint";
         }
 
         @Override
@@ -58,60 +34,51 @@ final class ViewScenes {
 
         @Override
         void draw(Gfx g, Ctx c, float ms) {
-            boolean jumping = ms >= 1400 && ms < 2000, second = ms >= 1900 && ms < 2050;
-            shadow(g, 33, 102, 58);
-            stage(g, (ps, out) -> {
-                camera(ps, 0, 88, 13, 8);
-                for (int x = 1; x < 4; x++) box(ps, out, block("grass_block_side"), GRASS, GRASS_TINT, FULL, x, -1, -0.5f, 1, 1, 1);
-                float x, y, open = 0, nose = 0, walk = Float.NaN;
-                if (ms < 600) {
-                    // walks on from the left
-                    x = -0.8f + 3.6f * ms / 600;
-                    y = 0;
-                    walk = x * 1.6f;
-                } else if (ms < 1400) {
-                    x = 2.8f;
-                    y = 0;
-                } else if (ms < 1900) {
-                    float u = (ms - 1400) / 500;
-                    x = 2.8f + 2.6f * u;
-                    y = 2.0f * u * (1.7f - u);
-                } else {
-                    float u = (ms - 1900) / 1000;
-                    x = 5.4f + 3.6f * u;
-                    y = 1.4f - 0.35f * u;
-                    open = ease(ms, 1900, 260);
-                    nose = -4;
-                }
-                player(ps, out, x, y, 0, -90, open, 0, nose, ms, walk);
-            });
-            hotbar(g);
-            if (signature() == 1) toast(g, Math.min(ease(ms, 300, 350), 1 - ease(ms, 3700, 400)));
-            g.binding(Minecraft.getInstance().options.keyJump, ox + W - 30, oy + 86, c.sz.fs, jumping && ms < 1550 || second);
-        }
-
-        /** The tip as the game shows it, sliding in from the right. */
-        private void toast(Gfx g, float in) {
+            var jump = Minecraft.getInstance().options.keyJump;
+            g.binding(jump, x + w - 28, y + h - (off() == null ? 20 : 34), c.sz.fs, ms >= HOP && ms < HOP + 140 || ms >= OPEN && ms < OPEN + 160);
+            // it comes as he folds the wing, over the loop's seam, and goes as the next one opens
+            float in = signature() * Math.max(ease(ms, NEXT, 350), 1 - ease(ms, OPEN + 60, 300));
             if (in <= 0) return;
-            int x = ox + W - Math.round(160 * in), y = oy + 1;
-            g.clip(ox, oy, W, 34);
+            // the tip as the game shows it, sliding in from the right
+            int left = x + w - Math.round(160 * in);
+            g.nextStratum();
             //? if >=1.20.2 {
-            g.sprite(Identifier.withDefaultNamespace("toast/tutorial"), x, y, 160, 32);
+            g.sprite(Identifier.withDefaultNamespace("toast/tutorial"), left, y, 160, 32);
             //?} else {
-            /*g.blit(Identifier.withDefaultNamespace("textures/gui/toasts.png"), x, y, 0, 96, 160, 32, 256, 256);
+            /*g.blit(Identifier.withDefaultNamespace("textures/gui/toasts.png"), left, y, 0, 96, 160, 32, 256, 256);
             *///?}
-            glider(g, x + 8, y + 8);
-            g.vanilla(I18n.get("hint.wingingit.title"), x + 30, y + 7, 0xFF500050, false);
-            g.vanilla(t("hint.text", Minecraft.getInstance().options.keyJump.getTranslatedKeyMessage().getString()), x + 30, y + 18, 0xFF000000, false);
-            g.unclip();
+            glider(g, left + 8, y + 8);
+            g.vanilla(I18n.get("hint.wingingit.title"), left + 30, y + 7, 0xFF500050, false);
+            g.vanilla(t("hint.text", jump.getTranslatedKeyMessage().getString()), left + 30, y + 18, 0xFF000000, false);
         }
     }
 
-    /** A flight that ends on a ledge, and the distance it made. */
-    static final class Card extends Hud {
+    /** The same flight, seen from behind or through your own eyes. */
+    static final class Chase extends Scene {
         @Override
-        float period() {
-            return 4600;
+        String film() {
+            return Config.get().view.chase ? "chase" : "eyes";
+        }
+
+        @Override
+        int signature() {
+            return Config.get().view.chase ? 1 : 0;
+        }
+
+        @Override
+        String off() {
+            return signature() == 0 ? t("off.chase") : null;
+        }
+    }
+
+    /** A landing, and the line that tells how far it was. */
+    static final class Card extends Scene {
+        /** The film starts as he touches down (dev/preview/shots/card.py). */
+        private static final float IN = 120, GONE = 1500;
+
+        @Override
+        String film() {
+            return "card";
         }
 
         @Override
@@ -126,248 +93,118 @@ final class ViewScenes {
 
         @Override
         void draw(Gfx g, Ctx c, float ms) {
-            shadow(g, 127, 93, 110);
-            stage(g, (ps, out) -> {
-                camera(ps, 0, 77, 15, 8);
-                for (int x = 6; x < 11; x++) box(ps, out, block("grass_block_side"), GRASS, GRASS_TINT, FULL, x, -1, -0.5f, 1, 1, 1);
-                float x, y, open = 0, nose = 0, walk = Float.NaN;
-                if (ms < 2200) {
-                    float u = ms / 2200;
-                    x = -1.0f + 8.4f * u;
-                    y = 2.7f * (1 - u) * (1 - u * 0.35f);
-                    open = 1;
-                    nose = -10 + 22 * ease(ms, 1700, 450);
-                } else {
-                    // runs out the last of the speed, stands, walks off
-                    float run = ease(ms, 2200, 500), away = Math.max(0, ms - 3900) / 700;
-                    x = 7.4f + 1.1f * run + 6 * away;
-                    y = 0;
-                    open = 1 - ease(ms, 2200, 260);
-                    walk = ms < 2700 || away > 0 ? x * 1.6f : Float.NaN;
-                }
-                player(ps, out, x, y, 0, -90, open, 0, nose, ms, walk);
-            });
-            hotbar(g);
-            if (signature() == 1) line(g, I18n.get("card.wingingit.distance", 412) + "  §7" + I18n.get("card.wingingit.high", 38), Math.min(ease(ms, 2450, 200), 1 - ease(ms, 4100, 400)));
+            int bar = x + (w - 182) / 2, top = y + h - (off() == null ? 24 : 38);
+            //? if >=1.20.2 {
+            g.sprite(Identifier.withDefaultNamespace("hud/hotbar"), bar, top, 182, 22);
+            g.sprite(Identifier.withDefaultNamespace("hud/hotbar_selection"), bar - 1, top - 1, 24, 23);
+            //?} else {
+            /*g.blit(Identifier.withDefaultNamespace("textures/gui/widgets.png"), bar, top, 0, 0, 182, 22, 256, 256);
+            g.blit(Identifier.withDefaultNamespace("textures/gui/widgets.png"), bar - 1, top - 1, 0, 22, 24, 23, 256, 256);
+            *///?}
+            glider(g, bar + 3, top + 3);
+            float in = signature() * Math.min(ease(ms, IN, 200), 1 - ease(ms, GONE, 350));
+            if (in < 0.03f) return;
+            String line = I18n.get("card.wingingit.distance", 412) + "  §7" + I18n.get("card.wingingit.high", 38);
+            g.vanilla(line, x + (w - g.vanillaWidth(line)) / 2, top - 14, (int) (255 * in) << 24 | 0xFFFFFF, true);
         }
     }
 
-    /** The framed view out of your own eyes. */
-    private abstract static class Eyes extends Scene {
-        static final int X = 14, Y = 9, WIDE = 170, TALL = 108;
-
-        void frame(Gfx g, Stage3d.Painter painter) {
-            g.rect(ox + X - 2, oy + Y - 2, WIDE + 4, TALL + 4, 0xFF4A4A4F);
-            g.rect(ox + X - 1, oy + Y - 1, WIDE + 2, TALL + 2, 0xFF08080A);
-            g.g.fillGradient(ox + X, oy + Y, ox + X + WIDE, oy + Y + TALL, g.a(0xFF5F86C4), g.a(0xFFB4CDEB));
-            Stage3d.submit(g, ox + X, oy + Y, WIDE, TALL, painter);
-        }
-
-        /** Country far below, sliding under you; {@code gone} blocks of it have passed. */
-        static void country(PoseStack ps, SubmitNodeCollector out, float gone, float dim) {
-            float shift = gone % 2;
-            int first = (int) (gone / 2);
-            for (int row = 0; row < 26; row++) {
-                float z = -row * 2 + shift - 2;
-                int cell = Math.floorMod(row + first, 14);
-                for (int col = -13; col < 13; col++) {
-                    int h = Math.floorMod(cell * 31 + col * 17 + cell * col * 7, 11);
-                    float lit = (0.88f + h * 0.012f) * dim;
-                    boolean cliff = (col == -7 || col == 6) && cell % 7 < 3;
-                    float top = cliff ? -6 + (cell % 3) : -11;
-                    // the far country pales into the sky
-                    float haze = Math.clamp((row - 10) / 16f, 0, 1);
-                    flatBox(ps, out, col * 2, -11, z, 2, top + 11, 2, lit, haze);
-                }
-            }
-        }
-    }
-
-    /** A dive, and how far the view opens up in it. */
-    static final class Widen extends Eyes {
+    /** A dive over the lake, and how far the view opens up in it. */
+    static final class Widen extends Scene {
         @Override
-        float period() {
-            return 3600;
-        }
-
-        @Override
-        int signature() {
-            return (int) Math.round(Config.get().view.widen * 100);
+        String film() {
+            return "widen";
         }
 
         @Override
         String off() {
-            return signature() == 0 ? t("off.widen") : null;
+            return Config.get().view.widen <= 0 ? t("off.widen") : null;
         }
 
+        /** Filmed at the widest: less of it is the middle of the picture. */
         @Override
-        void draw(Gfx g, Ctx c, float ms) {
-            float dive = ease(ms, 500, 600) - ease(ms, 2700, 700);
-            float fov = 70 * (1 + 0.16f * signature() / 100f * dive);
-            frame(g, (ps, out) -> {
-                Stage3d.perspective(ps, fov);
-                ps.rotateDegrees(Axis.XP, 6 + 26 * dive);
-                country(ps, out, ms / period() * 56, 1);
-            });
-            // the corners of the view without widening
-            float inset = (float) (1 - Math.tan(Math.toRadians(35)) / Math.tan(Math.toRadians(fov / 2))) / 2;
-            int dx = Math.round(inset * WIDE), dy = Math.round(inset * TALL);
-            for (int i = 0; i < 4; i++) {
-                int sx = (i & 1) == 0 ? 1 : -1, sy = i < 2 ? 1 : -1;
-                int x = ox + X + ((i & 1) == 0 ? dx + 2 : WIDE - dx - 3), y = oy + Y + (i < 2 ? dy + 2 : TALL - dy - 3);
-                g.rect(sx > 0 ? x : x - 11, y, 12, 1, 0xD0FFFFFF);
-                g.rect(x, sy > 0 ? y : y - 11, 1, 12, 0xD0FFFFFF);
-            }
+        void picture(Gfx g, Film film, int at) {
+            float full = note("widen", "fov", at), share = (float) Config.get().view.widen, fov = 70 + (full - 70) * share;
+            film(g, film, half(full) / half(fov), 0, 0);
+        }
+
+        private static float half(float fov) {
+            return (float) Math.tan(Math.toRadians(fov / 2));
         }
     }
 
-    /** Two turns and a barrel roll, and how much of them the view goes along with. */
-    static final class Lean extends Eyes {
+    /** Left and right along the cliff, and how much of it the view goes along with. */
+    static final class Lean extends Scene {
         @Override
-        float period() {
-            return 5200;
-        }
-
-        @Override
-        int signature() {
-            return (int) Math.round(Config.get().view.lean * 100);
+        String film() {
+            return "lean";
         }
 
         @Override
         String off() {
-            return signature() == 0 ? t("off.lean") : null;
+            return Config.get().view.lean <= 0 ? t("off.lean") : null;
         }
 
         @Override
-        void draw(Gfx g, Ctx c, float ms) {
-            float share = signature() / 100f;
-            float bank = 42 * (ease(ms, 200, 500) - 2 * ease(ms, 1500, 700) + ease(ms, 3000, 500));
-            float t = Math.clamp((ms - 3800) / 750, 0, 1), spin = share > 0 ? 360 * t * t * t * (t * (t * 6 - 15) + 10) : 0;
-            frame(g, (ps, out) -> {
-                Stage3d.perspective(ps, 70);
-                ps.pushPose();
-                ps.rotateDegrees(Axis.ZP, FlightView.OWN * bank * share + spin);
-                ps.rotateDegrees(Axis.XP, 12);
-                country(ps, out, ms / period() * 56, 0.9f);
-                ps.popPose();
-                AvatarRenderState state = Stage3d.playerState();
-                AvatarRenderer<?> r = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(state);
-                FirstPerson.draw(ps, out, state, r, still(1, bank, 0, 0), (float) Config.get().view.wing);
-            });
-        }
-    }
-
-    /** The camera leaving your eyes for a place behind you, and coming back. */
-    static final class Chase extends Eyes {
-        @Override
-        float period() {
-            return 4400;
-        }
-
-        @Override
-        int signature() {
-            return Config.get().view.chase ? 1 : 0;
-        }
-
-        @Override
-        String off() {
-            return signature() == 0 ? t("off.chase") : null;
-        }
-
-        @Override
-        void draw(Gfx g, Ctx c, float ms) {
-            float out = signature() * (ease(ms, 700, 900) - ease(ms, 3100, 800));
-            frame(g, (ps, painter) -> {
-                Stage3d.perspective(ps, 70);
-                ps.pushPose();
-                ps.rotateDegrees(Axis.XP, 12 + 8 * out);
-                country(ps, painter, ms / period() * 56, 0.9f);
-                ps.popPose();
-                if (out > 0.02f) return;
-                AvatarRenderState state = Stage3d.playerState();
-                AvatarRenderer<?> r = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(state);
-                FirstPerson.draw(ps, painter, state, r, still(1, 0, 0, 0), (float) Config.get().view.wing);
-            });
-            if (out <= 0.02f) return;
-            float size = 110 - 68 * out;
-            stage(g, (ps, painter) -> {
-                camera(ps, W / 2f, 52 + size * (1.9f - 0.9f * out), size, 16);
-                player(ps, painter, 0, 0, 0, 180, 1, 0, 0, ms, Float.NaN);
-            });
+        void picture(Gfx g, Film film, int at) {
+            film(g, film, FILM_W, FILM_H, 1, (float) -Math.toRadians(note("lean", "bank", at) * FlightView.OWN * Config.get().view.lean), 0);
+            wing(g, "leanwing", at, film.frames(), film.width(), 0);
         }
     }
 
     /** As much of the wing and your hands as the slider lets in. */
-    static final class Wing extends Eyes {
-        @Override
-        float period() {
-            return 3000;
-        }
+    static final class Wing extends Scene {
+        /** What FirstPerson lifts it by at 0, in heights of the picture as far off as the bar is. */
+        private static final float LIFT = 0.45f / (2 * 1.1f * 0.7002f);
 
         @Override
-        int signature() {
-            return (int) Math.round(Config.get().view.wing * 100);
+        String film() {
+            return "wing";
         }
 
         @Override
         String off() {
-            return signature() == 0 ? t("off.wing") : null;
+            return Config.get().view.wing <= 0 ? t("off.wing") : null;
         }
 
         @Override
-        void draw(Gfx g, Ctx c, float ms) {
-            float share = signature() / 100f, turn = (float) (ms / period() * Math.PI * 2);
-            frame(g, (ps, out) -> {
-                Stage3d.perspective(ps, 70);
-                ps.pushPose();
-                ps.rotateDegrees(Axis.XP, 8);
-                country(ps, out, ms / period() * 28, 0.8f);
-                ps.popPose();
-                AvatarRenderState state = Stage3d.playerState();
-                AvatarRenderer<?> r = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(state);
-                FirstPerson.draw(ps, out, state, r, still(1, -5 * (float) Math.sin(turn), 0, 0), share);
-            });
+        void picture(Gfx g, Film film, int at) {
+            super.picture(g, film, at);
+            float share = (float) Config.get().view.wing;
+            if (share > 0) wing(g, "wingwing", at, film.frames(), film.width(), LIFT * (1 - share));
         }
     }
 
     /** Sound leaving the cloth: more and wider rings the louder it is. */
     static final class Sound extends Scene {
         @Override
-        float period() {
-            return 2400;
-        }
-
-        @Override
-        int signature() {
-            return (int) Math.round(Config.get().view.sound * 100);
+        String film() {
+            return "sound";
         }
 
         @Override
         String off() {
-            return signature() == 0 ? t("off.sound") : null;
+            return Config.get().view.sound <= 0 ? t("off.sound") : null;
         }
 
         @Override
         void draw(Gfx g, Ctx c, float ms) {
-            float loud = signature() / 100f;
-            float bob = (float) Math.sin(ms / period() * Math.PI * 2);
-            stage(g, (ps, out) -> {
-                camera(ps, 99, 116, 25, 12);
-                player(ps, out, 0, 0.1f * bob, 0, 0, 1, 7 * bob, 0, ms, Float.NaN);
-            });
+            float loud = (float) Config.get().view.sound;
             if (loud <= 0) return;
-            int rings = 1 + (int) Math.ceil(loud * 4);
-            float cy = oy + 66 - 2.5f * bob;
+            int rings = 1 + (int) Math.ceil(loud * 3);
+            float half = 0.22f + 0.33f * loud;
+            int cx = x + w / 2, cy = y + 40;
             for (int i = 0; i < rings; i++) {
-                float p = (ms / 1200 + (float) i / rings) % 1;
-                float radius = 40 + p * (14 + 40 * loud);
+                float p = (ms / 1500 + (float) i / rings) % 1, radius = 68 + p * (6 + 24 * loud);
                 int alpha = (int) (255 * (0.35f + 0.65f * loud) * Math.min(1, p * 6) * (1 - p));
-                float half = 0.25f + 0.4f * loud;
-                for (float a = -half; a <= half; a += 2 / radius) {
-                    float x = (float) Math.cos(a) * radius, y = (float) Math.sin(a) * radius;
-                    int px = Math.round(x), py = Math.round(cy + y);
-                    g.rect(ox + 99 + px, py, 2, 2, alpha << 24 | 0xF2EBDD);
-                    g.rect(ox + 97 - px, py, 2, 2, alpha << 24 | 0xF2EBDD);
+                if (alpha < 4) continue;
+                int last = Integer.MIN_VALUE;
+                for (float a = -half; a <= half; a += 1 / radius) {
+                    int py = Math.round((float) Math.sin(a) * radius / 2) * 2, px = Math.round((float) Math.cos(a) * radius / 2) * 2;
+                    if (py == last) continue;
+                    last = py;
+                    g.rect(cx + px, cy + py, 2, 2, alpha << 24 | 0xF2EBDD);
+                    g.rect(cx - px - 2, cy + py, 2, 2, alpha << 24 | 0xF2EBDD);
                 }
             }
         }
