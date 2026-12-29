@@ -4,6 +4,8 @@
 
 <p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/hero.webp" alt="Jump off a cliff, press jump again in mid-air, and the glider opens. Look where you want to go."></p>
 
+<p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/recipes.webp" alt="How to craft it: three wool on top, then string, stick, string, then one stick under the middle. Any wool works. Craft the glider with a dye to colour it, or with a banner to fly your own design."></p>
+
 <p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/desc/title-features.webp" alt="Features"></p>
 
 <p style="text-align: center"><img src="https://raw.githubusercontent.com/ProfetGit/winging-it/main/docs/page/soar.webp" alt="Fly fast and low to fill a small bar, then look up and soar back into the sky."></p>

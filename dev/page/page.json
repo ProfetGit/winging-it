@@ -25,6 +25,13 @@
      "title": "FLARE AND LAND ON YOUR FEET", "sub": "HOLD BACK TO SLOW DOWN. THEN RUN ON.",
      "alt": "Hold back to slow down, land on your feet and run on. The glider here is dyed red."}
   ],
+  "pics": [
+    {"id": "recipes", "window": 75, "shots": [
+      {"shot": "mods/WingingIt/dev/page/stills/recipe-glider.png", "crop": [370, 220, 775, 285], "title": "CRAFT IT", "sub": "WOOL, STRING, STICKS."},
+      {"shot": "mods/WingingIt/dev/page/stills/recipe-dye.png", "crop": [370, 220, 775, 285], "title": "DYE IT", "sub": "GLIDER + ANY DYE."},
+      {"shot": "mods/WingingIt/dev/page/stills/recipe-banner.png", "crop": [370, 220, 775, 285], "title": "YOUR DESIGN", "sub": "GLIDER + ANY BANNER."}],
+     "alt": "How to craft it: three wool on top, then string, stick, string, then one stick under the middle. Any wool works. Craft the glider with a dye to colour it, or with a banner to fly your own design."}
+  ],
   "strips": {
     "moves": {"cols": [["BARREL ROLL", "PRESS JUMP IN FLIGHT"], ["SKIP OFF WATER", "A LIGHT TOUCH IS FINE"], ["FALLING? OPEN LATE", "IT STILL SAVES YOU"]],
                 "alt": "Press jump in flight for a barrel roll. A light touch on water only makes you skip. Open late in a long fall and it still saves you."},
@@ -43,7 +50,7 @@
     "Mod by **Profet**, developed with the help of an AI assistant."
   ],
   "license": "All rights reserved. Free on any server. Modpacks: credit Profet and link here. No re-uploading or selling. Not an official Minecraft product.",
-  "layout": ["tags", "clip:hero", "title:Features", "clip:soar", "strip:moves", "clip:camp", "clip:land", "strip:care",
+  "layout": ["tags", "clip:hero", "pic:recipes", "title:Features", "clip:soar", "strip:moves", "clip:camp", "clip:land", "strip:care",
              "title:Settings", "settings", "install", "title:More from Profet", "promo",
              "title:Support", "support", "title:License", "license", "divider"]
 }
