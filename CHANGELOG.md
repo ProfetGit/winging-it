@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1 — 2026-12-31
+
+- 1.21.1: with Punchy Moves installed, your body no longer sways from side to side under the glider.
+- 1.21.1: ParCool's dive key no longer stops your body leaning with the glider.
+- 1.20.1 has the same fix, but it has not been tried there with those two mods yet.
+- Nothing changes on 26.4.1 and 26.3, or without those two mods.
+
 ## 1.2.0 for Minecraft 26.2 (beta) — 2026-12-29
 
 - The same mod for Minecraft 26.2, on Fabric, Quilt, NeoForge and Forge.

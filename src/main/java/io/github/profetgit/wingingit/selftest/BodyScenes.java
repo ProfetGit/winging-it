@@ -14,17 +14,28 @@ import static io.github.profetgit.wingingit.selftest.Scenarios.*;
 
 import io.github.profetgit.wingingit.Config;
 import io.github.profetgit.wingingit.client.GlidePose;
+//? if >=26.1 {
+import io.github.profetgit.wingingit.client.GliderLayer;
+//?}
 import io.github.profetgit.wingingit.client.WingingItClient;
 import java.util.Locale;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+//? if >=26.1 {
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.player.AbstractClientPlayer;
+//?}
 import net.minecraft.util.Mth;
 
 /** How the body, the cloth and the camera move. */
 final class BodyScenes {
     private static float low, high, last, biggest, reach;
     private static int calmAt, t, hung;
-    private static double fov;
+    private static double fov, from;
+    private static float armsOff, bodyOff;
 
     private BodyScenes() {}
 
@@ -32,6 +43,7 @@ final class BodyScenes {
         if (only.equals("all") || only.contains("open")) open(s);
         if (only.contains("cloth")) cloth(s);
         if (only.contains("eyes")) eyes(s);
+        if (only.contains("longfall")) longfall(s);
     }
 
     private static void probe(Minecraft mc) {
@@ -132,6 +144,93 @@ final class BodyScenes {
         still(s, "roof");
         s.run(camera(CameraType.FIRST_PERSON)).run(cmd("tp @p 0.5 {g} 0.5"));
     }
+
+    /** Opened far down a fall, seen from behind: mods with a falling pose of their own have started it by then. */
+    private static void longfall(Script s) {
+        s.run(give()).run(heal()).run(camera(CameraType.THIRD_PERSON_BACK)).run(cmd("time set 2000")).run(ParCoolSeen::learnAll);
+        s.run(cmd("tp @p 0.5 {g} 0.5 0 0"))// a mod's first-run guide would pause the game
+            .each(100, mc -> mc.gui.setScreen(null)).run(cmd("tp @p 0.5 {g80} 0.5 0 0")).run(look(0, 10))
+            .until("up there", 200, mc -> mc.player.getY() > ground + 70).run(mc -> from = mc.player.getY())
+            .until("falling far", 600, mc -> from - mc.player.getY() > 26)
+            .run(mc -> SelfTest.startCapture("longfall", 180))
+            .run(ParCoolSeen.dive(true)).waitTicks(2).run(ParCoolSeen.dive(false))
+            .until("falling farther", 100, mc -> {
+                ParCoolSeen.log(mc);
+                return from - mc.player.getY() > 36;
+            })
+            .run(mc -> WingingItClient.LOG.info("[selftest] longfall opens after {} blocks", f((float) (from - mc.player.getY()))))
+            .run(tap(true)).waitTicks(2).run(tap(false)).each(10, ParCoolSeen::log)
+            .run(mc -> armsOff = bodyOff = 0)
+            //? if <26.1 {
+            /*.run(OldPose::watch)
+            *///?}
+            .each(28, BodyScenes::compare)
+            .check("opens in a long fall", mc -> Scenarios.open(mc) && GlidePose.of(mc.player).at(1).up() >= 1 ? null : "open " + GlidePose.of(mc.player).at(1).open())
+            .check("the arms stay on the bar", mc -> armsOff < 2 ? null : "another mod moved them " + armsOff + " degrees")
+            .check("the body and legs stay posed", mc -> bodyOff < 2 ? null : "another mod moved them " + bodyOff + " degrees")
+            .run(mc -> WingingItClient.LOG.info("[selftest] longfall pose off by: arms {} body and legs {}", f(armsOff), f(bodyOff)))
+            //? if <26.1 {
+            /*.check("the player is drawn by the game", mc -> OldPose.frames > 0 ? null : "none of the usual drawings seen")
+            .check("the whole body tilts with the wing", mc -> OldPose.tiltOff < 4 ? null : "off by " + OldPose.tiltOff + " degrees, asked " + OldPose.asked)
+            .run(mc -> WingingItClient.LOG.info("[selftest] longfall tilt off by {} of {} asked, over {} drawings", f(OldPose.tiltOff), f(OldPose.asked), OldPose.frames))
+            .run(OldPose::stop)
+            *///?}
+            .until("frames", 1200, mc -> !SelfTest.capturing()).waitTicks(2);
+        //? if <26.1 {
+        /*// ParCool only dives when falling fast, so the glider has to be diving
+        s.run(cmd("tp @p 0.5 {g150} 0.5 0 0")).run(look(0, 10)).run(mc -> from = mc.player.getY()).waitTicks(5)
+            .run(mc -> from = mc.player.getY()).until("falling again", 600, mc -> from - mc.player.getY() > 26)
+            .run(tap(true)).waitTicks(2).run(tap(false)).waitTicks(10).run(look(0, 70)).waitTicks(30).run(mc -> SelfTest.startCapture("longfall_dive", 60))
+            .run(mc -> armsOff = bodyOff = 0).run(OldPose::watch).run(ParCoolSeen.dive(true)).each(3, BodyScenes::compare).run(ParCoolSeen.dive(false))
+            .each(25, BodyScenes::compare)
+            .check("still on the glider in a steep dive", mc -> Scenarios.open(mc) && armsOff < 2 && bodyOff < 2 && OldPose.tiltOff < 4 ? null
+                : "open " + Scenarios.open(mc) + ", off by: arms " + armsOff + " body and legs " + bodyOff + " tilt " + OldPose.tiltOff)
+            .run(mc -> WingingItClient.LOG.info("[selftest] longfall dive off by: arms {} body and legs {} tilt {}", f(armsOff), f(bodyOff), f(OldPose.tiltOff)))
+            .run(OldPose::stop).until("dive frames", 1200, mc -> !SelfTest.capturing()).waitTicks(2);
+        *///?}
+        s.run(BodyScenes::ready).run(camera(CameraType.FIRST_PERSON)).run(cmd("tp @p 0.5 {g} 0.5"));
+    }
+
+    /** Sets the player's model up as it is for drawing, every mod's pose included, and holds it against ours alone. */
+    private static void compare(Minecraft mc) {
+        ParCoolSeen.log(mc);
+        //? if <26.1 {
+        /*armsOff = OldPose.armsOff;
+        bodyOff = OldPose.bodyOff;
+        *///?}
+        //? if >=26.1 {
+        @SuppressWarnings("unchecked")
+        var renderer = (AvatarRenderer<AbstractClientPlayer>) (Object) mc.getEntityRenderDispatcher().getRenderer(mc.player);
+        AvatarRenderState state = renderer.createRenderState((AbstractClientPlayer) mc.player, 1);
+        GlidePose.Shown shown = state.getData(GlidePose.KEY);
+        if (shown == null) return;
+        PlayerModel model = renderer.getModel();
+        model.setupAnim(state);
+        ModelPart[] arms = {model.rightArm, model.leftArm}, rest = {model.root(), model.body, model.rightLeg, model.leftLeg};
+        float[] armsLeft = angles(arms), restLeft = angles(rest);
+        GliderLayer.pose(model, shown, state.xRot, state.yRot);
+        armsOff = Math.max(armsOff, apart(armsLeft, angles(arms)));
+        bodyOff = Math.max(bodyOff, apart(restLeft, angles(rest)));
+        //?}
+    }
+
+    //? if >=26.1 {
+    private static float[] angles(ModelPart[] parts) {
+        float[] a = new float[parts.length * 3];
+        for (int i = 0; i < parts.length; i++) {
+            a[i * 3] = parts[i].xRot;
+            a[i * 3 + 1] = parts[i].yRot;
+            a[i * 3 + 2] = parts[i].zRot;
+        }
+        return a;
+    }
+
+    private static float apart(float[] a, float[] b) {
+        float most = 0;
+        for (int i = 0; i < a.length; i++) most = Math.max(most, Math.abs(Mth.wrapDegrees((a[i] - b[i]) * Mth.RAD_TO_DEG)));
+        return most;
+    }
+    //?}
 
     /** What the pilot sees: opening, level, turning, diving, and the wing setting turned down. */
     private static void eyes(Script s) {
